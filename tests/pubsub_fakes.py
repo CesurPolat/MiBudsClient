@@ -3,9 +3,9 @@
 import asyncio
 import threading
 
-from ui.app_subscriptions import subscribe_ui_events
-from ui.page_updates import refresh_page
-from utils.app.app_shutdown import ApplicationShutdown
+from app.events.subscriptions import subscribe_ui_events
+from app.ui.page_updates import refresh_page
+from app.shutdown import ApplicationShutdown
 
 
 def subscribe_test_ui(*, page, window_manager, **kwargs):

@@ -10,11 +10,11 @@ from types import SimpleNamespace
 from unittest.mock import Mock, call, patch
 
 from pubsub_fakes import subscribe_test_ui
-from ui.app_subscriptions import subscribe_ui_topic
-from ui.components.dialogs.update_notification import show_update_notification
-from controllers.battery.stream import BATTERY_UNKNOWN
-from ui.constants import GITHUB_URL
-from utils.app.pubsub_topics import PubSubTopic
+from app.events.subscriptions import subscribe_ui_topic
+from features.updates.view import show_update_notification
+from features.battery.stream import BATTERY_UNKNOWN
+from app.ui.constants import GITHUB_URL
+from app.events.topics import PubSubTopic
 
 
 class AppSubscriptionTests(unittest.TestCase):
@@ -33,13 +33,13 @@ class AppSubscriptionTests(unittest.TestCase):
         self.tray = Mock()
         self.debug = Mock()
         self.reconnect = Mock()
-        self.timer_patch = patch("ui.battery_notifications.threading.Timer")
+        self.timer_patch = patch("features.battery.notifications.threading.Timer")
         self.timer_patch.start()
         self.addCleanup(self.timer_patch.stop)
-        self.melody_patch = patch("ui.battery_notifications.play_connection_melody")
+        self.melody_patch = patch("features.battery.notifications.play_connection_melody")
         self.melody = self.melody_patch.start()
         self.addCleanup(self.melody_patch.stop)
-        self.disconnect_melody_patch = patch("ui.battery_notifications.play_disconnection_melody")
+        self.disconnect_melody_patch = patch("features.battery.notifications.play_disconnection_melody")
         self.disconnect_melody = self.disconnect_melody_patch.start()
         self.addCleanup(self.disconnect_melody_patch.stop)
         self.identity = None
@@ -160,7 +160,7 @@ class AppSubscriptionTests(unittest.TestCase):
 
     def test_debug_toggle_is_debounced(self):
         self.debug.toggle_console.return_value = "opened"
-        with patch("ui.app_events.time.monotonic", side_effect=[10, 10.1, 10.5]):
+        with patch("app.events.application.time.monotonic", side_effect=[10, 10.1, 10.5]):
             for _ in range(3):
                 self.deliver("debug_console", action="toggle")
         self.assertEqual(self.debug.toggle_console.call_count, 2)
@@ -194,16 +194,16 @@ class AppSubscriptionTests(unittest.TestCase):
         self.assertTrue(snack.open)
         checkbox = snack.content.controls[1].controls[0]
         download = snack.content.controls[2]
-        with patch("ui.components.dialogs.update_notification.suppress_update_notification") as suppress:
+        with patch("features.updates.view.suppress_update_notification") as suppress:
             checkbox.on_change(SimpleNamespace(control=SimpleNamespace(value=True)))
             suppress.assert_called_once_with("v1.2.3")
-        with patch("ui.components.dialogs.update_notification.webbrowser.open") as open_url:
+        with patch("features.updates.view.webbrowser.open") as open_url:
             download.on_click(None)
             open_url.assert_called_once_with(GITHUB_URL + "/releases/latest")
         self.assertFalse(snack.open)
 
     def test_startup_mounts_home_controls_before_subscribing(self):
-        import main
+        from app import application as main
 
         self.page.reset_mock()
         with ExitStack() as stack:
@@ -215,7 +215,7 @@ class AppSubscriptionTests(unittest.TestCase):
             stack.enter_context(patch.object(main, "threading", SimpleNamespace(
                 Thread=Mock(), RLock=threading.RLock)))
             main.CatalogSync.return_value.cached_device = ('Saved earbuds', 'assets/images/MiBuds6Play.png')
-            stack.enter_context(patch("controllers.settings.controller.reconcile_startup", return_value=False))
+            stack.enter_context(patch("features.settings.controller.reconcile_startup", return_value=False))
             latency = stack.enter_context(patch.object(main, "LatencyController")).return_value
             latency.state = {"selected_mode": "off", "hold_until_app_close_enabled": False}
             latency.platform_key = "windows"

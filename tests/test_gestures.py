@@ -8,13 +8,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from controllers.bluetooth.controller import BTController
-from controllers.gestures.protocol import (
+from infrastructure.bluetooth.controller import BTController
+from features.gestures.protocol import (
     build_gesture_request, build_gesture_assignment, parse_gesture_records,
     gesture_capabilities,
 )
-from controllers.gestures.transport import GestureTransport
-from controllers.bluetooth.rcsp import DeviceIdentity, RcspStreamParser
+from features.gestures.transport import GestureTransport
+from infrastructure.bluetooth.rcsp import DeviceIdentity, RcspStreamParser
 
 
 RECORDS = bytes.fromhex("0b 00 02 01 01 03 02 02 03 03 00 08")
@@ -220,7 +220,7 @@ class GestureTransportTests(unittest.TestCase):
 
 class GestureControllerTests(unittest.TestCase):
     def test_entrypoint_and_ui_import_in_fresh_processes(self):
-        for entrypoint in ("main", "controllers.bluetooth", "ui.components.settings.gestures"):
+        for entrypoint in ("main", "infrastructure.bluetooth", "features.gestures.view"):
             with self.subTest(entrypoint=entrypoint):
                 result = subprocess.run([sys.executable, "-c", f"import {entrypoint}"],
                                         cwd=Path(__file__).resolve().parents[1],

@@ -4,9 +4,9 @@ import unittest
 from unittest.mock import Mock, patch
 
 from pubsub_fakes import subscribe_test_ui
-from ui.battery_notifications import BatteryNotificationState
-from controllers.battery.stream import battery_state
-from utils.app.i18n import LANGUAGES, set_language, t
+from features.battery.notifications import BatteryNotificationState
+from features.battery.stream import battery_state
+from app.i18n import LANGUAGES, set_language, t
 
 
 class BatteryNotificationStateTests(unittest.TestCase):
@@ -97,10 +97,10 @@ class BatteryNotificationRoutingTests(unittest.TestCase):
         set_language("en")
         self.addCleanup(set_language, "en")
         self.page, self.tray, self.latency = Mock(), Mock(), Mock()
-        self.timer_patch = patch("ui.battery_notifications.threading.Timer")
+        self.timer_patch = patch("features.battery.notifications.threading.Timer")
         self.timer = self.timer_patch.start()
         self.addCleanup(self.timer_patch.stop)
-        melody_patch = patch("ui.battery_notifications.play_connection_melody")
+        melody_patch = patch("features.battery.notifications.play_connection_melody")
         melody_patch.start()
         self.addCleanup(melody_patch.stop)
         self.deliver = subscribe_test_ui(

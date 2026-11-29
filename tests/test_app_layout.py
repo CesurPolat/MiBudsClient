@@ -3,13 +3,22 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from ui.components import AppLayout, DeviceStatusCard, SettingsCard
+from features.equalizer.view import EqualizerSettings
+from features.gestures.view import GestureSettings
+from features.latency.view import LowLatencyModeSettingItem
+from app.ui.shell.layout import AppLayout
+from app.ui.shell.settings_card import SettingsCard
+from features.device.status import DeviceStatusCard
+from features.settings.view import GeneralSection
 
 
 class AppLayoutTests(unittest.TestCase):
     def test_navigation_keeps_controls_and_their_state(self):
         device = DeviceStatusCard()
-        settings = SettingsCard(startup_enabled=True, low_latency_mode="auto")
+        settings = SettingsCard(
+            general=GeneralSection(startup_enabled=True),
+            latency_item=LowLatencyModeSettingItem(value="auto"),
+        )
         settings.set_device_identity_result("Redmi Buds 6 Play")
         device.update_battery(70, 80, 90)
         update = Mock()
@@ -71,9 +80,12 @@ class AppLayoutTests(unittest.TestCase):
         self.assertEqual(update.call_count, 4)
 
     def test_settings_sections_trigger_reads_and_fall_back_on_disconnect(self):
-        from controllers.catalog.capabilities import resolve_capabilities
+        from features.device.catalog.capabilities import resolve_capabilities
         gesture_read, eq_action = Mock(), Mock()
-        settings = SettingsCard(on_gesture_refresh=gesture_read, on_eq_action=eq_action)
+        settings = SettingsCard(
+            gestures=GestureSettings(on_refresh=gesture_read),
+            equalizer=EqualizerSettings(on_action=eq_action),
+        )
         settings.set_capabilities(resolve_capabilities("Redmi Buds 6 Play"))
         settings.update_connection_state("connected")
         self.assertEqual(settings._selected_section, "general")
@@ -91,9 +103,9 @@ class AppLayoutTests(unittest.TestCase):
         self.assertTrue(settings._sections["general"].visible)
 
     def test_settings_navigation_resize_keeps_selection_and_tooltips(self):
-        from utils.app.i18n import set_language
-        from ui.localization import refresh_translations
-        settings = SettingsCard(startup_enabled=True)
+        from app.i18n import set_language
+        from app.ui.localization import refresh_translations
+        settings = SettingsCard(general=GeneralSection(startup_enabled=True))
         settings.select_section("identity")
         settings.set_viewport_width(420)
         self.assertEqual(settings._selected_section, "identity")
@@ -123,7 +135,7 @@ class AppLayoutTests(unittest.TestCase):
         self.assertFalse(settings._sections["general"].visible)
 
     def test_device_info_uses_connected_catalog_data_and_clears_on_disconnect(self):
-        from controllers.catalog.capabilities import resolve_capabilities
+        from features.device.catalog.capabilities import resolve_capabilities
         settings = SettingsCard()
         settings.set_capabilities(resolve_capabilities("Redmi Buds 6 Play"))
         settings.update_connection_state("connected")

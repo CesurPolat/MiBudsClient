@@ -2,11 +2,12 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from controllers.catalog.capabilities import DeviceCapabilities, resolve_capabilities
-from controllers.noise.protocol import NoiseState, noise_backend_enabled
-from controllers.bluetooth.controller import BTController
-from ui.components.settings.settings_card import SettingsCard
-from utils.app.i18n import get_language, set_language, t
+from features.device.catalog.capabilities import DeviceCapabilities, resolve_capabilities
+from features.noise.protocol import NoiseState, noise_backend_enabled
+from features.noise.view import NoiseSettings
+from infrastructure.bluetooth.controller import BTController
+from app.ui.shell.settings_card import SettingsCard
+from app.i18n import get_language, set_language, t
 
 
 class NoiseHomeTests(unittest.TestCase):
@@ -15,7 +16,7 @@ class NoiseHomeTests(unittest.TestCase):
                      if button.visible and button.style.bgcolor == "#2463FF"), None)
 
     def make_card(self, name="Redmi Buds 5 Pro", action=None):
-        card = SettingsCard(on_noise_action=action)
+        card = SettingsCard(noise=NoiseSettings(on_action=action))
         card.set_capabilities(resolve_capabilities(name))
         card.update_connection_state("connected")
         return card

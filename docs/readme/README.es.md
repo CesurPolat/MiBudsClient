@@ -142,7 +142,7 @@ Al [informar de un problema](https://github.com/CesurPolat/MiBudsClient/issues),
 
 ## Desarrollo
 
-`main.py` inicia y conecta los componentes. `controllers/` contiene Bluetooth, estado del dispositivo, latencia y ajustes; `ui/`, la interfaz Flet, bandeja y notificaciones; `utils/`, utilidades de plataforma. Los recursos están en `assets/`, las pruebas en `tests/` y la documentación en `docs/`.
+`main.py` inicia la aplicación. `app/` contiene la interfaz Flet compartida y el flujo de la aplicación. Las vistas y los controladores están en `features/`. Las integraciones de Bluetooth, HTTP y escritorio están en `infrastructure/`. Los recursos están en `assets/`, las pruebas en `tests/` y la documentación en `docs/`.
 
 Ejecuta desde la raíz del repositorio en tu entorno de desarrollo:
 

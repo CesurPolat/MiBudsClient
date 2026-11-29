@@ -1,4 +1,4 @@
-from controllers.catalog.capabilities import resolve_capabilities
+from features.device.catalog.capabilities import resolve_capabilities
 """Live language changes preserve controls, pending requests, and user input."""
 
 import unittest
@@ -10,25 +10,30 @@ import msgpack
 from flet.controls.base_control import BaseControl
 from flet.messaging.protocol import configure_encode_object_for_msgpack
 
-from controllers.gestures.protocol import GestureResult
+from features.gestures.protocol import GestureResult
+from features.gestures.view import GestureSettings
 from pubsub_fakes import subscribe_test_ui
-from ui.components import AppLayout, DeviceStatusCard, SettingsCard
-from ui.components.dialogs.update_notification import show_update_notification
-from ui.localization import refresh_translations
-from ui.system_tray import SystemTray
-from utils.app.i18n import LANGUAGES, get_language, message, set_language, t
+from app.ui.shell.layout import AppLayout
+from app.ui.shell.settings_card import SettingsCard
+from features.device.status import DeviceStatusCard
+from features.updates.view import show_update_notification
+from app.ui.localization import refresh_translations
+from app.ui.system_tray import SystemTray
+from app.i18n import LANGUAGES, get_language, message, set_language, t
 
 
 class LocalizedUITests(unittest.TestCase):
     def setUp(self):
         set_language("en")
-        self.preference_patch = patch("ui.components.settings.general.get_language_preference", return_value="system")
+        self.preference_patch = patch("features.settings.view.get_language_preference", return_value="system")
         self.preference_patch.start()
         self.addCleanup(self.preference_patch.stop)
         self.addCleanup(set_language, "en")
         self.assign = Mock()
         self.refresh = Mock()
-        self.settings = SettingsCard(on_gesture_assignment=self.assign, on_gesture_refresh=self.refresh)
+        self.settings = SettingsCard(
+            gestures=GestureSettings(on_refresh=self.refresh, on_assignment=self.assign),
+        )
         self.settings.set_capabilities(resolve_capabilities("Redmi Buds 6 Play"))
         self.device = DeviceStatusCard()
         self.layout = AppLayout(self.device, self.settings, Mock())
@@ -41,7 +46,7 @@ class LocalizedUITests(unittest.TestCase):
         )
 
     def switch(self, language):
-        with patch("ui.app_events.set_language_preference") as save:
+        with patch("app.events.application.set_language_preference") as save:
             self.deliver("language", language=language)
         save.assert_called_once_with(language)
 
@@ -150,7 +155,7 @@ class LocalizedUITests(unittest.TestCase):
         self.refresh.assert_not_called()
 
     def test_invalid_language_events_do_not_save_or_refresh(self):
-        with patch("ui.app_events.set_language_preference") as save:
+        with patch("app.events.application.set_language_preference") as save:
             for value in (None, "zz", [], {}):
                 self.deliver("language", language=value)
         save.assert_not_called()
@@ -173,7 +178,7 @@ class LocalizedUITests(unittest.TestCase):
             tray.notify(message("tray.connected"), silent=False)
             api.Icon.return_value.notify.assert_called_once_with("Kulaklık bağlandı", "Mi Buds Client")
         api.Icon.return_value.run.side_effect = run
-        with patch("ui.system_tray.pystray", api):
+        with patch("app.ui.system_tray.pystray", api):
             tray.run()
         self.assertFalse(tray.available)
 

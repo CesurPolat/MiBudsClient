@@ -4,8 +4,8 @@ import threading
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 
-from controllers.bluetooth.connection import BluetoothConnection
-from controllers.bluetooth.sdp import (
+from infrastructure.bluetooth.connection import BluetoothConnection
+from infrastructure.bluetooth.sdp import (
     ConnectionCancelled, PlatformBackend, SERVICE_UUIDS, _linux_record_channel,
 )
 
@@ -60,14 +60,14 @@ class LinuxRecordTests(unittest.TestCase):
 
 class LinuxQueryTests(unittest.TestCase):
     def setUp(self):
-        self.platform_patch = patch('controllers.bluetooth.sdp.sys.platform', 'linux')
+        self.platform_patch = patch('infrastructure.bluetooth.sdp.sys.platform', 'linux')
         self.platform_patch.start()
         self.addCleanup(self.platform_patch.stop)
         self.process = MagicMock(returncode=0)
         self.process.__enter__.return_value = self.process
         self.process.poll.return_value = 0
         self.process.communicate.return_value = (record(SERVICE_UUIDS[0], 24), b'')
-        context = patch('controllers.bluetooth.sdp.subprocess.Popen', return_value=self.process)
+        context = patch('infrastructure.bluetooth.sdp.subprocess.Popen', return_value=self.process)
         self.popen = context.start()
         self.addCleanup(context.stop)
         self.cancel = threading.Event()
@@ -129,7 +129,7 @@ class LinuxQueryTests(unittest.TestCase):
 
     def test_timeout_kills_and_reaps_query(self):
         self.process.poll.return_value = None
-        with patch('controllers.bluetooth.sdp.time.monotonic', side_effect=[0, 2]):
+        with patch('infrastructure.bluetooth.sdp.time.monotonic', side_effect=[0, 2]):
             with self.assertRaises(TimeoutError):
                 self.resolve()
         self.process.kill.assert_called_once()

@@ -9,9 +9,9 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import flet as ft
 
-from ui.window_manager import WindowManager
-from utils.desktop.window_geometry import fit_window_size
-from utils.desktop import window_geometry
+from app.ui.window_manager import WindowManager
+from infrastructure.desktop.window_geometry import fit_window_size
+from infrastructure.desktop import window_geometry
 
 
 class WindowGeometryTests(unittest.TestCase):
@@ -19,7 +19,7 @@ class WindowGeometryTests(unittest.TestCase):
         page = SimpleNamespace(
             window=ft.Window(), platform=ft.PagePlatform.WINDOWS, run_task=Mock(),
         )
-        with patch("ui.window_manager.get_work_area_size") as work_area:
+        with patch("app.ui.window_manager.get_work_area_size") as work_area:
             manager = WindowManager(page)
         self.assertEqual((page.window.width, page.window.height), (655, 400))
         self.assertEqual((page.window.min_height, page.window.max_height), (400, 400))
@@ -46,7 +46,7 @@ class WindowGeometryTests(unittest.TestCase):
                                         ((400, 360), (376, 336))):
                 with self.subTest(platform=platform, work_area=work_area):
                     page = SimpleNamespace(window=ft.Window(), platform=platform)
-                    with patch("ui.window_manager.get_work_area_size", return_value=work_area):
+                    with patch("app.ui.window_manager.get_work_area_size", return_value=work_area):
                         WindowManager(page, auto_resize=True)
                     self.assertEqual((page.window.width, page.window.height), expected)
                     self.assertEqual(page.window.resizable, platform == ft.PagePlatform.LINUX)
@@ -80,7 +80,7 @@ class WindowGeometryTests(unittest.TestCase):
     def test_content_height_includes_padding_and_native_title_bar(self):
         page = SimpleNamespace(window=ft.Window(), platform=ft.PagePlatform.WINDOWS, run_task=Mock(), height=369, update=Mock())
         with patch(
-            "ui.window_manager.get_work_area_size", return_value=(1920, 1080)
+            "app.ui.window_manager.get_work_area_size", return_value=(1920, 1080)
         ):
             manager = WindowManager(page, auto_resize=True)
         # Only the PNG signature and IHDR dimensions are read by the fitter.
@@ -95,7 +95,7 @@ class WindowGeometryTests(unittest.TestCase):
     def test_new_layout_cancels_an_in_flight_measurement(self):
         page = SimpleNamespace(window=ft.Window(), platform=ft.PagePlatform.LINUX,
                                run_task=Mock(), height=369, update=Mock())
-        with patch("ui.window_manager.get_work_area_size", return_value=None):
+        with patch("app.ui.window_manager.get_work_area_size", return_value=None):
             manager = WindowManager(page, auto_resize=True)
         async def superseded_capture(**kwargs):
             manager._fit_revision += 1
@@ -107,7 +107,7 @@ class WindowGeometryTests(unittest.TestCase):
 
     def test_stale_measurement_and_maximized_window_are_ignored(self):
         page = SimpleNamespace(window=ft.Window(), platform=ft.PagePlatform.WINDOWS, run_task=Mock(), height=369, update=Mock())
-        with patch("ui.window_manager.get_work_area_size", return_value=(1280, 720)):
+        with patch("app.ui.window_manager.get_work_area_size", return_value=(1280, 720)):
             manager = WindowManager(page, auto_resize=True)
         measurement = SimpleNamespace(capture=AsyncMock())
         manager.set_content_measurement(measurement)

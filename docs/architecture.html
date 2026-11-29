@@ -65,7 +65,7 @@
 <section id="genel" aria-labelledby="genel-baslik">
   <div class="section-head">
     <h2 id="genel-baslik">Sistem haritası</h2>
-    <p><code>main.py</code> arayüzü, controller’ları ve işçileri kurar. Komutlar ilgili özellik controller’ından Bluetooth’a gider. Bluetooth callback’leri ve arka plan sonuçları Flet olay akışında yeniden birleşir.</p>
+    <p><code>app/application.py</code> arayüzü, controller’ları ve işçileri kurar. Komutlar ilgili özellik controller’ından Bluetooth’a gider. Bluetooth callback’leri ve arka plan sonuçları Flet olay akışında yeniden birleşir.</p>
   </div>
   <figure>
     <div class="diagram-container" tabindex="0" role="region" aria-label="MiBudsClient sistem haritası">
@@ -103,7 +103,7 @@
 </g>
 <g>
   <rect x="480" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="116" class="node-meta">controllers/{settings,equalizer,…}</text>
+  <text x="496" y="116" class="node-meta">features/</text>
   <text x="496" y="143" class="node-title">Özellik controller’ları</text>
   <text x="496" y="168" class="node-copy">İstekler ve arka plan işlemleri</text>
   <text x="496" y="186" class="node-copy">Otomatik Oyun Modu kararları</text>
@@ -117,7 +117,7 @@
 </g>
 <g>
   <rect x="48" y="296" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="320" class="node-meta">ui/components · system_tray.py</text>
+  <text x="64" y="320" class="node-meta">app/ui/components · system_tray.py</text>
   <text x="64" y="347" class="node-title">Home, Settings ve tepsi</text>
   <text x="64" y="372" class="node-copy">Pil, bağlantı ve ayar görünümleri</text>
   <text x="64" y="390" class="node-copy">Tepsiye oturuma ait durum kopyası</text>
@@ -134,7 +134,7 @@
   <text x="928" y="320" class="node-meta">bluetooth/link/session.py</text>
   <text x="928" y="347" class="node-title">Bluetooth oturumu</text>
   <text x="928" y="372" class="node-copy">Cihaz seçimi, bağlantı ve yeniden deneme</text>
-  <text x="928" y="390" class="node-copy">Callback’ler main.py üzerinden yayınlanır</text>
+  <text x="928" y="390" class="node-copy">Callback’ler uygulama katmanında yayınlanır</text>
 </g>
 <g>
   <rect x="48" y="504" width="320" height="112" rx="8" class="node"/>
@@ -164,9 +164,9 @@
 </svg>
 </div>
     <figcaption class="notes">
-      <div><h3>Başlatma ve kapanış</h3><p>Tek örnek kontrolü 65432 portunu kullanır. <code>ApplicationShutdown</code> kayıtlı kapatma işlemlerini ters sırada yürütür.</p><a href="../main.py">main.py</a> · <a href="../utils/app/app_shutdown.py">app_shutdown.py</a></div>
-      <div><h3>Özellik sınırı</h3><p><code>DeviceCommands</code> katalog ve oturum koşullarını değerlendirir. Özellik transport’ları komutu ortak RFCOMM bağlantısına yazar. Oturum yönetimi bağlantıyı açma, yeniden deneme ve kapatma işlerini yürütür.</p><a href="../controllers/bluetooth/controller.py">BTController</a> · <a href="../controllers/bluetooth/commands.py">DeviceCommands</a></div>
-      <div><h3>Yerel kaynaklar</h3><p>Seçili cihaz, dil ve otomatik mod kuralları kullanıcı tercihlerindedir. Çeviri, görseller ve çevrimdışı katalog <code>assets/</code> altında durur.</p><a href="../utils/app/user_preferences.py">Kullanıcı tercihleri</a> · <a href="../assets/device_catalog.json">Paket kataloğu</a></div>
+      <div><h3>Başlatma ve kapanış</h3><p>Tek örnek kontrolü 65432 portunu kullanır. <code>ApplicationShutdown</code> kayıtlı kapatma işlemlerini ters sırada yürütür.</p><a href="../main.py">main.py</a> · <a href="../app/shutdown.py">shutdown.py</a></div>
+      <div><h3>Özellik sınırı</h3><p><code>DeviceCommands</code> katalog ve oturum koşullarını değerlendirir. Özellik transport’ları komutu ortak RFCOMM bağlantısına yazar. Oturum yönetimi bağlantıyı açma, yeniden deneme ve kapatma işlerini yürütür.</p><a href="../infrastructure/bluetooth/controller.py">BTController</a> · <a href="../infrastructure/bluetooth/commands.py">DeviceCommands</a></div>
+      <div><h3>Yerel kaynaklar</h3><p>Seçili cihaz, dil ve otomatik mod kuralları kullanıcı tercihlerindedir. Çeviri, görseller ve çevrimdışı katalog <code>assets/</code> altında durur.</p><a href="../app/preferences.py">Kullanıcı tercihleri</a> · <a href="../assets/device_catalog.json">Paket kataloğu</a></div>
     </figcaption>
   </figure>
 </section>
@@ -268,9 +268,9 @@
 </svg>
 </div>
     <figcaption class="notes">
-      <div><h3>Bağlantı sınırı</h3><p>Kullanılabilir servis kanalı bulunamazsa deneme başarısız olur. Auth hatasında socket kapanır. Bir sonraki yeniden bağlanma denemesini <code>BluetoothSession</code> yönetir.</p><a href="../controllers/bluetooth/link/session.py">Oturum ve yeniden deneme</a> · <a href="../controllers/bluetooth/link/connection.py">RFCOMM ve auth</a></div>
-      <div><h3>Paket sırası ve oturum</h3><p>Tek dinleyici gelen baytları <code>PacketDispatcher</code>’a verir. Kimlik ve pil kayıtları tamamlanmış çerçevelerden okunur. Ortak yapılandırma kanalı bekleyen yanıtı eşleştirir. Bildirim ACK’sini dağıtıcı gönderir.</p><a href="../controllers/bluetooth/packets/dispatch.py">Paket dağıtımı</a> · <a href="../controllers/bluetooth/packets/config_transport.py">Yapılandırma kanalı</a></div>
-      <div><h3>Pil kontrolü</h3><p>Otomatik sorgu uygulama etkinliğine bağlıdır. Üç yanıtsız denemeden sonra pil göstergesi ve bağlantı sağlığı ayrı değerlendirilir. Sağlık kararı son RFCOMM trafiğini dikkate alır.</p><a href="../controllers/battery/polling.py">BatteryPolling</a> · <a href="battery-management.html">Ayrıntılı pil diyagramı</a></div>
+      <div><h3>Bağlantı sınırı</h3><p>Kullanılabilir servis kanalı bulunamazsa deneme başarısız olur. Auth hatasında socket kapanır. Bir sonraki yeniden bağlanma denemesini <code>BluetoothSession</code> yönetir.</p><a href="../infrastructure/bluetooth/link/session.py">Oturum ve yeniden deneme</a> · <a href="../infrastructure/bluetooth/link/connection.py">RFCOMM ve auth</a></div>
+      <div><h3>Paket sırası ve oturum</h3><p>Tek dinleyici gelen baytları <code>PacketDispatcher</code>’a verir. Kimlik ve pil kayıtları tamamlanmış çerçevelerden okunur. Ortak yapılandırma kanalı bekleyen yanıtı eşleştirir. Bildirim ACK’sini dağıtıcı gönderir.</p><a href="../infrastructure/bluetooth/packets/dispatch.py">Paket dağıtımı</a> · <a href="../infrastructure/bluetooth/packets/config_transport.py">Yapılandırma kanalı</a></div>
+      <div><h3>Pil kontrolü</h3><p>Otomatik sorgu uygulama etkinliğine bağlıdır. Üç yanıtsız denemeden sonra pil göstergesi ve bağlantı sağlığı ayrı değerlendirilir. Sağlık kararı son RFCOMM trafiğini dikkate alır.</p><a href="../features/battery/polling.py">BatteryPolling</a> · <a href="battery-management.html">Ayrıntılı pil diyagramı</a></div>
     </figcaption>
   </figure>
 </section>
@@ -305,7 +305,7 @@
 <rect x="748.5" y="440" width="103" height="16" rx="2" class="paper"/><text x="800" y="452" text-anchor="middle" class="edge-label">DURUM KOPYASI</text>
 <g>
   <rect x="48" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="116" class="node-meta">main.py · controller callback’leri</text>
+  <text x="64" y="116" class="node-meta">app/application.py · controller callback’leri</text>
   <text x="64" y="143" class="node-title">Olay üreticileri</text>
   <text x="64" y="168" class="node-copy">Bluetooth, katalog, oyun izleyicisi</text>
   <text x="64" y="186" class="node-copy">Pencere ve sistem tepsisi</text>
@@ -319,7 +319,7 @@
 </g>
 <g>
   <rect x="912" y="92" width="320" height="112" rx="8" class="focal"/>
-  <text x="928" y="116" class="node-meta">ui/app_subscriptions.py</text>
+  <text x="928" y="116" class="node-meta">app/events/subscriptions.py</text>
   <text x="928" y="143" class="node-title">Konu abonelikleri</text>
   <text x="928" y="168" class="node-copy">Asenkron abone ve ortak UI kilidi</text>
   <text x="928" y="186" class="node-copy">Konu → ilgili işleyici</text>
@@ -333,15 +333,15 @@
 </g>
 <g>
   <rect x="480" y="296" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="320" class="node-meta">ui/battery_notifications.py</text>
+  <text x="496" y="320" class="node-meta">features/battery/notifications.py</text>
   <text x="496" y="347" class="node-title">Pil ve bağlantı bildirimi</text>
   <text x="496" y="372" class="node-copy">Bağlandı bildirimi en çok 3 sn bekler</text>
   <text x="496" y="390" class="node-copy">Kutu geçişleri ve son bilinen pil</text>
 </g>
 <g>
   <rect x="912" y="296" width="320" height="112" rx="8" class="focal"/>
-  <text x="928" y="320" class="node-meta">ui/device_events.py</text>
-  <text x="928" y="347" class="node-title">DeviceEvents</text>
+  <text x="928" y="320" class="node-meta">app/events/device.py</text>
+  <text x="928" y="347" class="node-title">DeviceEvents · BatteryEvents</text>
   <text x="928" y="372" class="node-copy">Pil, katalog, kimlik ve cihaz ayarları</text>
   <text x="928" y="390" class="node-copy">Cihaz verisini bileşenlere dağıtır</text>
 </g>
@@ -365,9 +365,9 @@
 </svg>
 </div>
     <figcaption class="notes">
-      <div><h3>Tek pil örneği</h3><p><code>BatteryUpdates</code> geçici temizleme ve gerçek örnek için iki mesaj üretir. <code>DeviceEvents</code> gerçek örneği tepsi, bildirimler ve Home için işler. Geçici mesaj Home’da gösterilir.</p><a href="../controllers/battery/updates.py">Pil yayını</a> · <a href="../ui/device_events.py">Cihaz olayları</a></div>
-      <div><h3>Komutun tepsiden dönüşü</h3><p>Tepsi eylemi durum kopyasının oturum numarasını taşır. İşleyici aktif oturumu ve özelliğin desteğini kontrol eder. Profil 10 tepsi seçimlerine açılmaz.</p><a href="../ui/tray_device.py">Tepsi durum kopyası ve eylemleri</a></div>
-      <div><h3>Görünürlük ve Oyun Modu</h3><p>Home ve Settings kullanılabilir kontrolleri katalog yeteneklerinden seçer. Desteklenen EQ için ilk okuma, bağlantı panelinin durumunu etkiler. Tam ekran olayları düşük gecikme controller’ına gider.</p><a href="../ui/components/settings/settings_card.py">Cihaz kontrolleri</a> · <a href="../ui/latency_events.py">Düşük gecikme olayları</a></div>
+      <div><h3>Tek pil örneği</h3><p><code>BatteryUpdates</code> geçici temizleme ve gerçek örnek için iki mesaj üretir. <code>BatteryEvents</code> gerçek örneği tepsi, bildirimler ve Home için işler. Geçici mesaj Home’da gösterilir.</p><a href="../features/battery/updates.py">Pil yayını</a> · <a href="../features/battery/events.py">Pil olayları</a></div>
+      <div><h3>Komutun tepsiden dönüşü</h3><p>Tepsi eylemi durum kopyasının oturum numarasını taşır. İşleyici aktif oturumu ve özelliğin desteğini kontrol eder. Profil 10 tepsi seçimlerine açılmaz.</p><a href="../app/events/tray_device.py">Tepsi durum kopyası ve eylemleri</a></div>
+      <div><h3>Görünürlük ve Oyun Modu</h3><p>Home ve Settings kullanılabilir kontrolleri katalog yeteneklerinden seçer. Desteklenen EQ için ilk okuma, bağlantı panelinin durumunu etkiler. Tam ekran olayları düşük gecikme controller’ına gider.</p><a href="../app/ui/shell/settings_card.py">Cihaz kontrolleri</a> · <a href="../features/latency/events.py">Düşük gecikme olayları</a></div>
     </figcaption>
   </figure>
 </section>
@@ -400,14 +400,14 @@
 <rect x="1089.5" y="442" width="75" height="16" rx="2" class="paper"/><text x="1127" y="454" text-anchor="middle" class="edge-label">HTTP POST</text>
 <g>
   <rect x="48" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="116" class="node-meta">controllers/device/catalog_sync.py</text>
+  <text x="64" y="116" class="node-meta">features/device/catalog_sync.py</text>
   <text x="64" y="143" class="node-title">CatalogSync</text>
   <text x="64" y="168" class="node-copy">Tarama ve cihaz kimliğiyle katalog eşleme</text>
   <text x="64" y="186" class="node-copy">Yetenek ve katalog görseli olayları</text>
 </g>
 <g>
   <rect x="480" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="116" class="node-meta">utils/api/error_reporting.py</text>
+  <text x="496" y="116" class="node-meta">infrastructure/api/error_reporting.py</text>
   <text x="496" y="143" class="node-title">CatalogClient</text>
   <text x="496" y="168" class="node-copy">Katalog sürümü, veri ve görsel istekleri</text>
   <text x="496" y="186" class="node-copy">Doğrulama ve yerel görsel önbelleği</text>
@@ -442,7 +442,7 @@
 </g>
 <g>
   <rect x="480" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="528" class="node-meta">ui/components/dialogs/error_report.py</text>
+  <text x="496" y="528" class="node-meta">features/diagnostics/error_report_view.py</text>
   <text x="496" y="555" class="node-title">Flet onay diyaloğu</text>
   <text x="496" y="580" class="node-copy">Önizleme, açıklama, Gönder veya İptal</text>
   <text x="496" y="598" class="node-copy">Gönder seçilirse kuyruğa ekler</text>
@@ -460,9 +460,9 @@
 </svg>
 </div>
     <figcaption class="notes">
-      <div><h3>Katalog yayını</h3><p><code>CatalogSync</code> kurulu kataloğu günceller ve cihaz için gerekirse <code>capabilities_changed</code> ve <code>catalog_device</code> olaylarını yayınlar. Yetenekler seçili modelin <code>func_list</code> ve <code>extra_data</code> alanlarından gelir.</p><a href="../controllers/device/catalog_sync.py">Katalog işçisi</a> · <a href="../controllers/catalog/capabilities.py">Yetenek çözümü</a></div>
-      <div><h3>Normal bağlantısızlık</h3><p>Keşifte uygun bağlı cihaz bulunmaması veya işletim sisteminin kesintiyi doğrulaması bağlantı durumu olarak gösterilir. Bu yollar yeni hata raporu üretmez.</p><a href="../controllers/bluetooth/link/session.py">Bağlantı ve hata ayrımı</a> · <a href="diagnostics.html">Ayrıntılı tanılama diyagramı</a></div>
-      <div><h3>Kalıcı gönderim</h3><p>Gönderimden önce deneme kayda yazılır. Geçici hatalar 1, 5, 30 ve 120 dakika sonra yeniden denenir. <code>Retry-After</code> beklemeyi uzatabilir. Kayıtlar en fazla yedi gün tutulur.</p><a href="../utils/diagnostics/error_reports.py">Rapor kuyruğu</a> · <a href="../utils/api/error_reporting.py">HTTP istemcisi</a></div>
+      <div><h3>Katalog yayını</h3><p><code>CatalogSync</code> kurulu kataloğu günceller ve cihaz için gerekirse <code>capabilities_changed</code> ve <code>catalog_device</code> olaylarını yayınlar. Yetenekler seçili modelin <code>func_list</code> ve <code>extra_data</code> alanlarından gelir.</p><a href="../features/device/catalog_sync.py">Katalog işçisi</a> · <a href="../features/device/catalog/capabilities.py">Yetenek çözümü</a></div>
+      <div><h3>Normal bağlantısızlık</h3><p>Keşifte uygun bağlı cihaz bulunmaması veya işletim sisteminin kesintiyi doğrulaması bağlantı durumu olarak gösterilir. Bu yollar yeni hata raporu üretmez.</p><a href="../infrastructure/bluetooth/link/session.py">Bağlantı ve hata ayrımı</a> · <a href="diagnostics.html">Ayrıntılı tanılama diyagramı</a></div>
+      <div><h3>Kalıcı gönderim</h3><p>Gönderimden önce deneme kayda yazılır. Geçici hatalar 1, 5, 30 ve 120 dakika sonra yeniden denenir. <code>Retry-After</code> beklemeyi uzatabilir. Kayıtlar en fazla yedi gün tutulur.</p><a href="../features/diagnostics/error_reports.py">Rapor kuyruğu</a> · <a href="../infrastructure/api/error_reporting.py">HTTP istemcisi</a></div>
     </figcaption>
   </figure>
 </section>
@@ -475,27 +475,27 @@
   <div class="recommendations">
     <article>
       <div><span class="priority">Yüksek öncelik</span><h3>Pil animasyonunu UI döngüsüne taşı</h3></div>
-      <div><p><strong>Bulgu.</strong> Bluetooth okuyucusu <code>_rx_lock</code> içinden pil callback’ini çağırıyor. <code>BatteryUpdates.update()</code> geçici ve gerçek pil mesajları arasında 200 ms uyuyor. Bu sırada aynı okuyucu yeni RCSP verisini dağıtamıyor.</p><p><strong>Öneri.</strong> Gerçek örneği hemen yayınla. Mevcut temizleme görünümü isteniyorsa gecikmeyi Home bileşenine al ve yeni örnekte veya oturum değişiminde iptal et. Tepsi ile bildirimler gerçek örneği hemen kullanabilsin.</p><p><strong>Doğrulama.</strong> Art arda pil ve EQ yanıtları geldiğinde pil görünümünün geçişi EQ yanıtını geciktirmesin.</p><p class="refs"><a href="../controllers/bluetooth/controller.py#L157">Okuma yolu</a> · <a href="../controllers/battery/updates.py#L29">Pil callback’i</a></p></div>
+      <div><p><strong>Bulgu.</strong> Bluetooth okuyucusu <code>_rx_lock</code> içinden pil callback’ini çağırıyor. <code>BatteryUpdates.update()</code> geçici ve gerçek pil mesajları arasında 200 ms uyuyor. Bu sırada aynı okuyucu yeni RCSP verisini dağıtamıyor.</p><p><strong>Öneri.</strong> Gerçek örneği hemen yayınla. Mevcut temizleme görünümü isteniyorsa gecikmeyi Home bileşenine al ve yeni örnekte veya oturum değişiminde iptal et. Tepsi ile bildirimler gerçek örneği hemen kullanabilsin.</p><p><strong>Doğrulama.</strong> Art arda pil ve EQ yanıtları geldiğinde pil görünümünün geçişi EQ yanıtını geciktirmesin.</p><p class="refs"><a href="../infrastructure/bluetooth/controller.py#L157">Okuma yolu</a> · <a href="../features/battery/updates.py#L29">Pil callback’i</a></p></div>
     </article>
     <article>
       <div><span class="priority">Yüksek öncelik</span><h3>Asenkron olaylara cihaz oturumu ekle</h3></div>
-      <div><p><strong>Bulgu.</strong> Tepsi eylemleri ve bazı yapılandırma olayları oturum doğruluyor. Pil mesajları ve katalog görseli güncellemeleri oturum numarası taşımıyor. <code>CatalogSync</code> cihazı okuyup görsel I/O’sundan sonra yeniden doğrulamadan yayınlayabiliyor.</p><p><strong>Öneri.</strong> Olay üretilirken aktif oturumu sabitle. Pil ve katalog olaylarını aynı oturum denetimiyle uygula. Görsel indirildikten sonra cihazı yeniden doğrula. Dil gibi uygulama genelindeki olaylar bağımsız kalsın.</p><p><strong>Doğrulama.</strong> A cihazından B’ye geçerken geç gelen A örneği veya görseli B’nin Home ve tepsi durumuna uygulanmasın.</p><p class="refs"><a href="../controllers/battery/updates.py">Pil mesajları</a> · <a href="../controllers/device/catalog_sync.py#L34">Katalog yayını</a> · <a href="../ui/tray_device.py#L49">Mevcut oturum denetimi</a></p></div>
+      <div><p><strong>Bulgu.</strong> Tepsi eylemleri ve bazı yapılandırma olayları oturum doğruluyor. Pil mesajları ve katalog görseli güncellemeleri oturum numarası taşımıyor. <code>CatalogSync</code> cihazı okuyup görsel I/O’sundan sonra yeniden doğrulamadan yayınlayabiliyor.</p><p><strong>Öneri.</strong> Olay üretilirken aktif oturumu sabitle. Pil ve katalog olaylarını aynı oturum denetimiyle uygula. Görsel indirildikten sonra cihazı yeniden doğrula. Dil gibi uygulama genelindeki olaylar bağımsız kalsın.</p><p><strong>Doğrulama.</strong> A cihazından B’ye geçerken geç gelen A örneği veya görseli B’nin Home ve tepsi durumuna uygulanmasın.</p><p class="refs"><a href="../features/battery/updates.py">Pil mesajları</a> · <a href="../features/device/catalog_sync.py#L34">Katalog yayını</a> · <a href="../app/events/tray_device.py#L49">Mevcut oturum denetimi</a></p></div>
     </article>
     <article>
       <div><span class="priority">Orta öncelik</span><h3>Dokunma bildirimini bir kez ayrıştır</h3></div>
-      <div><p><strong>Bulgu.</strong> <code>PacketDispatcher</code> dokunma kaydını ayrıştırıp <code>GestureTransport._last_read</code> alanına yazıyor. <code>DeviceEvents</code> aynı veriden tekrar protokol baytları oluşturup ikinci kez ayrıştırıyor.</p><p><strong>Öneri.</strong> <code>GestureTransport</code> geçerli oturuma ait dokunma durumunu tek yerde çözsün ve yapılandırılmış atamayı yayınlasın. UI sonucu doğrudan uygulasın.</p><p><strong>Doğrulama.</strong> 0x0002 ve 0x0050 kayıtları aynı atamaları üretmeye devam etsin ve bozuk kayıtlar UI’a ulaşmasın.</p><p class="refs"><a href="../controllers/bluetooth/packets/dispatch.py#L56">Paket dağıtıcısı</a> · <a href="../ui/device_events.py#L147">UI ayrıştırması</a> · <a href="../controllers/gestures/transport.py">GestureTransport</a></p></div>
+      <div><p><strong>Bulgu.</strong> <code>PacketDispatcher</code> dokunma kaydını ayrıştırıp <code>GestureTransport._last_read</code> alanına yazıyor. <code>DeviceEvents</code> aynı veriden tekrar protokol baytları oluşturup ikinci kez ayrıştırıyor.</p><p><strong>Öneri.</strong> <code>GestureTransport</code> geçerli oturuma ait dokunma durumunu tek yerde çözsün ve yapılandırılmış atamayı yayınlasın. UI sonucu doğrudan uygulasın.</p><p><strong>Doğrulama.</strong> 0x0002 ve 0x0050 kayıtları aynı atamaları üretmeye devam etsin ve bozuk kayıtlar UI’a ulaşmasın.</p><p class="refs"><a href="../infrastructure/bluetooth/packets/dispatch.py#L56">Paket dağıtıcısı</a> · <a href="../app/events/device.py#L133">UI ayrıştırması</a> · <a href="../features/gestures/transport.py">GestureTransport</a></p></div>
     </article>
     <article>
       <div><span class="priority">Orta öncelik</span><h3>UI yenilemelerini olay bazında birleştir</h3></div>
-      <div><p><strong>Bulgu.</strong> Genel sayfa yenilemesi tepsiyi eşitliyor, çevirileri dolaşıyor ve pencere ölçümü istiyor. Pil işleyicisi yenilemeden önce de tepsiyi eşitliyor. Gecikme kaydı içeren yapılandırma bildiriminde iç ve dış işleyici sayfayı ayrı ayrı yeniliyor.</p><p><strong>Öneri.</strong> Önce değişen bileşenleri ve durum kopyasını hazırla. Aynı olay için tek sayfa güncellemesi yap. Çeviri ve içerik ölçümünü bunları etkileyen değişikliklere bağla.</p><p><strong>Doğrulama.</strong> Bir pil veya birleşik yapılandırma olayı bir kez commit edilsin. Dil, pencere boyutu ve tepsi güncellemeleri doğru çalışmaya devam etsin.</p><p class="refs"><a href="../ui/page_updates.py#L6">Ortak yenileme</a> · <a href="../ui/device_events.py#L49">Pil işleyicisi</a> · <a href="../ui/latency_events.py#L26">Düşük gecikme görünümü</a></p></div>
+      <div><p><strong>Bulgu.</strong> Genel sayfa yenilemesi tepsiyi eşitliyor, çevirileri dolaşıyor ve pencere ölçümü istiyor. Pil işleyicisi yenilemeden önce de tepsiyi eşitliyor. Gecikme kaydı içeren yapılandırma bildiriminde iç ve dış işleyici sayfayı ayrı ayrı yeniliyor.</p><p><strong>Öneri.</strong> Önce değişen bileşenleri ve durum kopyasını hazırla. Aynı olay için tek sayfa güncellemesi yap. Çeviri ve içerik ölçümünü bunları etkileyen değişikliklere bağla.</p><p><strong>Doğrulama.</strong> Bir pil veya birleşik yapılandırma olayı bir kez commit edilsin. Dil, pencere boyutu ve tepsi güncellemeleri doğru çalışmaya devam etsin.</p><p class="refs"><a href="../app/ui/page_updates.py#L6">Ortak yenileme</a> · <a href="../features/battery/events.py#L19">Pil işleyicisi</a> · <a href="../features/latency/events.py#L26">Düşük gecikme görünümü</a></p></div>
     </article>
     <article>
       <div><span class="priority">Orta öncelik</span><h3>PubSub sözleşmesini belirt</h3></div>
-      <div><p><strong>Bulgu.</strong> Konu adları ortak enum’da tanımlı ve Flet abonelikleri konu bazında kayıtlı. İşleyicinin beklediği mesaj alanları için üreticiyle paylaşılan bir tip tanımı bulunmuyor.</p><p><strong>Öneri.</strong> Önce oturum taşıyan olayların mesaj alanlarını <code>TypedDict</code> veya veri sınıfı ile tanımla.</p><p><strong>Doğrulama.</strong> Yanlış alan adı geliştirme sırasında fark edilsin.</p><p class="refs"><a href="../ui/app_subscriptions.py#L10">Konu aboneliği</a> · <a href="../main.py#L178">Olay üreticileri</a></p></div>
+      <div><p><strong>Bulgu.</strong> Konu adları ortak enum’da tanımlı ve Flet abonelikleri konu bazında kayıtlı. İşleyicinin beklediği mesaj alanları için üreticiyle paylaşılan bir tip tanımı bulunmuyor.</p><p><strong>Öneri.</strong> Önce oturum taşıyan olayların mesaj alanlarını <code>TypedDict</code> veya veri sınıfı ile tanımla.</p><p><strong>Doğrulama.</strong> Yanlış alan adı geliştirme sırasında fark edilsin.</p><p class="refs"><a href="../app/events/subscriptions.py#L12">Konu aboneliği</a> · <a href="../app/application.py#L164">Olay üreticileri</a></p></div>
     </article>
     <article>
       <div><span class="priority">API sözleşmesine bağlı</span><h3>Rapor tekrarlarını sunucuyla birlikte yönet</h3></div>
-      <div><p><strong>Bulgu.</strong> Kuyruk sabit bir yerel dosya adına sahip. HTTP istemcisi bu kimliği istekle göndermiyor. Sunucu raporu kabul edip yanıt istemciye ulaşmazsa, istemci aynı kaydı yeniden gönderebilir. Sunucu tarafındaki tekrar yönetimi bu istemci deposundan doğrulanamıyor.</p><p><strong>Öneri.</strong> Sunucu sözleşmesi destekliyorsa yerel rapor kimliğini her denemede aynı idempotency anahtarı olarak kullan. Önce mevcut API davranışını doğrula.</p><p><strong>Doğrulama.</strong> Başarılı yazımdan sonra HTTP yanıtı kaybolduğunda yeniden deneme ikinci rapor oluşturmadan tamamlanabilsin.</p><p class="refs"><a href="../utils/diagnostics/error_reports.py#L194">Kuyruk kaydı ve denemeler</a> · <a href="../utils/api/error_reporting.py#L30">HTTP isteği</a></p></div>
+      <div><p><strong>Bulgu.</strong> Kuyruk sabit bir yerel dosya adına sahip. HTTP istemcisi bu kimliği istekle göndermiyor. Sunucu raporu kabul edip yanıt istemciye ulaşmazsa, istemci aynı kaydı yeniden gönderebilir. Sunucu tarafındaki tekrar yönetimi bu istemci deposundan doğrulanamıyor.</p><p><strong>Öneri.</strong> Sunucu sözleşmesi destekliyorsa yerel rapor kimliğini her denemede aynı idempotency anahtarı olarak kullan. Önce mevcut API davranışını doğrula.</p><p><strong>Doğrulama.</strong> Başarılı yazımdan sonra HTTP yanıtı kaybolduğunda yeniden deneme ikinci rapor oluşturmadan tamamlanabilsin.</p><p class="refs"><a href="../features/diagnostics/error_reports.py#L194">Kuyruk kaydı ve denemeler</a> · <a href="../infrastructure/api/error_reporting.py#L30">HTTP isteği</a></p></div>
     </article>
   </div>
   <p class="invariants">Refactor sırasında tam UUID ile servis çözümünü, servise göre auth seçimini, tek RFCOMM okuyucusunu, tek Flet UI aboneliğini ve katalog destekli kontrolleri koru. Özel EQ kapalı kalır.</p>

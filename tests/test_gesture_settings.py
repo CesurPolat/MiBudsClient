@@ -1,14 +1,14 @@
-from controllers.catalog.capabilities import resolve_capabilities
+from features.device.catalog.capabilities import resolve_capabilities
 """Flet states and background gesture completion routing without hardware."""
 
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from controllers.gestures.protocol import GestureResult, gesture_capabilities
-from controllers.gestures.controller import GestureSettingsController
-from ui.components.settings.gestures import GestureSettings
-from ui.components.settings.settings_card import SettingsCard
+from features.gestures.protocol import GestureResult, gesture_capabilities
+from features.gestures.controller import GestureSettingsController
+from features.gestures.view import GestureSettings
+from app.ui.shell.settings_card import SettingsCard
 from pubsub_fakes import subscribe_test_ui
 
 
@@ -39,7 +39,7 @@ class GestureSettingsTests(unittest.TestCase):
         self.assertEqual(self.refresh.call_count, 3)
 
     def test_loaded_status_is_hidden_but_loading_errors_and_empty_remain_visible(self):
-        from utils.app.i18n import message
+        from app.i18n import message
         token = self.panel.begin(message("gesture.reading"))
         self.assertTrue(self.panel.status.visible)
         self.panel.complete(token, GestureResult(True, {1: (1, 3)}, message("gesture.loaded")), {1: (1, 3)})
@@ -76,8 +76,8 @@ class GestureSettingsTests(unittest.TestCase):
             self.assign.assert_called_with(4, side, 1)
 
     def test_single_tap_title_is_localized_in_all_languages(self):
-        from utils.app.i18n import render
-        from ui.components.settings.gestures import GESTURE_NAMES
+        from app.i18n import render
+        from features.gestures.view import GESTURE_NAMES
         for language, expected in (("en", "Single tap"), ("tr", "Tek dokunuş"), ("zh-CN", "单击")):
             self.assertEqual(render(GESTURE_NAMES[4], language), expected)
 
@@ -144,7 +144,7 @@ class GestureSettingsTests(unittest.TestCase):
         device.gesture_capabilities = {1: (1, 3)}
         device.request_gesture_settings.return_value = GestureResult(True, {1: (1, 3)}, "Loaded")
         worker = GestureSettingsController(device, self.panel, publish)
-        with patch("controllers.gestures.controller.threading.Thread") as thread:
+        with patch("features.gestures.controller.threading.Thread") as thread:
             worker.refresh()
             worker.refresh()
             thread.assert_called_once()
@@ -161,7 +161,7 @@ class GestureSettingsTests(unittest.TestCase):
         device, publish = Mock(), Mock()
         device.request_gesture_settings.side_effect = RuntimeError("Failed")
         worker = GestureSettingsController(device, self.panel, publish)
-        with patch("controllers.gestures.controller.threading.Thread") as thread:
+        with patch("features.gestures.controller.threading.Thread") as thread:
             worker.refresh()
             thread.call_args.kwargs["target"]()
         message = publish.call_args.kwargs

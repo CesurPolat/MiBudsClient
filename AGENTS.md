@@ -24,17 +24,17 @@
 
 ## Repo-specific conventions
 
-- **Protocol payloads are hex strings.** Follow the `.fromhex()` convention in `controllers/bluetooth/packets/protocol.py` for Bluetooth command/response data.
-- **Battery encoding.** `0xFF` means unknown. Valid raw values >= 128 indicate charging (subtract 128 for actual %). Use `battery_state()` in `controllers/battery/stream.py`.
+- **Protocol payloads are hex strings.** Follow the `.fromhex()` convention in `infrastructure/bluetooth/packets/protocol.py` for Bluetooth command/response data.
+- **Battery encoding.** `0xFF` means unknown. Valid raw values >= 128 indicate charging (subtract 128 for actual %). Use `battery_state()` in `features/battery/stream.py`.
 - **Callbacks over events.** BT controller uses callback functions (`status_callback`, `battery_callback`) instead of events. Maintain this pattern.
-- **Resource paths via `get_resource_path()`** in `utils/app/resource_manager.py`. Use this for assets in UI code.
-- **Version string format.** Semantic versioning with optional pre-release tags: `v1.2.3`, `v1.2.3-alpha.1`, `v1.2.3-beta.2`, `v1.2.3-rc1`. Parser in `utils/app/updater.py` supports these formats.
+- **Resource paths via `get_resource_path()`** in `app/resources.py`. Use this for assets in UI code.
+- **Version string format.** Semantic versioning with optional pre-release tags: `v1.2.3`, `v1.2.3-alpha.1`, `v1.2.3-beta.2`, `v1.2.3-rc1`. Parser in `features/updates/updater.py` supports these formats.
 
 ## Important locations
 
-- **Device protocol details:** `controllers/bluetooth/packets/protocol.py` (BATTERY_PATTERN, MODE_COMMAND_TEMPLATE) and `controllers/bluetooth/link/connection.py` (socket timeout)
+- **Device protocol details:** `infrastructure/bluetooth/packets/protocol.py` (BATTERY_PATTERN, MODE_COMMAND_TEMPLATE) and `infrastructure/bluetooth/link/connection.py` (socket timeout)
 - **Build config:** `MiBudsClient.spec` (assets bundling, icon path)
-- **UI constants (colors, sizes):** `ui/constants.py`
+- **UI constants (colors, sizes):** `app/ui/constants.py`
 
 ## Change safety rules
 

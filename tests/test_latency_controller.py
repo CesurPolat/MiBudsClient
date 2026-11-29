@@ -6,8 +6,9 @@ from types import SimpleNamespace
 from threading import Event, Thread
 from unittest.mock import Mock, patch
 
-from controllers.latency.controller import LatencyController
-from ui.components import SettingsCard
+from features.latency.controller import LatencyController
+from features.latency.view import LowLatencyModeSettingItem
+from app.ui.shell.settings_card import SettingsCard
 
 
 class LatencyControllerTests(unittest.TestCase):
@@ -22,14 +23,14 @@ class LatencyControllerTests(unittest.TestCase):
         }
         for name, value in defaults.items():
             owner = "rules" if name.startswith("get_all_") else "controller"
-            self.stack.enter_context(patch(f"controllers.latency.{owner}.{name}", return_value=value))
+            self.stack.enter_context(patch(f"features.latency.{owner}.{name}", return_value=value))
         self.saves = {}
         for owner, names in (
             ("controller", ("set_low_latency_mode", "set_low_latency_hold_until_app_close")),
             ("rules", ("set_low_latency_exceptions", "set_low_latency_includes")),
         ):
             for name in names:
-                self.saves[name] = self.stack.enter_context(patch(f"controllers.latency.{owner}.{name}"))
+                self.saves[name] = self.stack.enter_context(patch(f"features.latency.{owner}.{name}"))
         self.stack.enter_context(patch("threading.Thread"))
         self.device = Mock()
         self.device.latency_state = None
@@ -126,7 +127,9 @@ class LatencyControllerTests(unittest.TestCase):
         self.assertIsNone(self.controller.get_display_state()["error"])
 
     def test_same_ui_button_retries_failure_but_not_successful_commands(self):
-        card = SettingsCard(on_low_latency_mode_change=self.controller.on_latency_mode_change)
+        card = SettingsCard(latency_item=LowLatencyModeSettingItem(
+            on_change=self.controller.on_latency_mode_change,
+        ))
         self.device.send_command.return_value = (False, "Disconnected")
         with patch.object(card.latency_item, "update"):
             card.latency_item._mode_buttons["on"].on_click(None)
@@ -242,7 +245,7 @@ class LatencyControllerTests(unittest.TestCase):
         c = self.controller
         c.state.update(selected_mode="auto", hold_until_app_close_enabled=True,
                        latency_hold_app_id="game.exe")
-        with patch("controllers.latency.hold.threading.Thread") as thread, patch.object(
+        with patch("features.latency.hold.threading.Thread") as thread, patch.object(
             c, "is_process_running", return_value=False,
         ):
             c.start_hold_watcher_if_needed()
@@ -258,8 +261,8 @@ class LatencyControllerTests(unittest.TestCase):
             ("win32", SimpleNamespace(stdout="game.exe 123", returncode=0), "tasklist"),
             ("linux", SimpleNamespace(stdout="123", returncode=0), "pgrep"),
         ):
-            with self.subTest(platform=platform), patch("controllers.latency.hold.sys.platform", platform), patch(
-                "controllers.latency.hold.subprocess.run", return_value=result,
+            with self.subTest(platform=platform), patch("features.latency.hold.sys.platform", platform), patch(
+                "features.latency.hold.subprocess.run", return_value=result,
             ) as run:
                 self.assertTrue(self.controller.is_process_running(" GAME.EXE "))
                 self.assertEqual(run.call_args.args[0][0], expected_command)

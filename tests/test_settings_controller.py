@@ -1,11 +1,11 @@
-from controllers.catalog.capabilities import resolve_capabilities
+from features.device.catalog.capabilities import resolve_capabilities
 """Settings callbacks preserve startup and device identity behavior."""
 
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from controllers.settings.controller import SettingsController
+from app.ui.shell.settings_card import create_settings_card
 
 
 class SettingsControllerTests(unittest.TestCase):
@@ -19,16 +19,16 @@ class SettingsControllerTests(unittest.TestCase):
         latency.platform_key = "windows"
         latency.low_latency_exceptions_by_platform = {"windows": ["excluded.exe"]}
         latency.low_latency_includes_by_platform = {"linux": ["included"]}
-        with patch("controllers.settings.controller.reconcile_startup", return_value=True):
-            self.settings = SettingsController(
-                controller=self.device, latency=latency, device_connection=self.connection,
+        with patch("features.settings.controller.reconcile_startup", return_value=True):
+            self.card = create_settings_card(
+                controller=self.device, latency=latency, update_status=self.connection.update_status,
                 publish=self.publish, on_update=self.update,
             )
 
     def test_startup_failure_restores_switch_value(self):
         event = SimpleNamespace(control=SimpleNamespace(value=False))
-        with patch("controllers.settings.controller.set_startup", return_value=False) as save:
-            self.settings.on_startup_change(event)
+        with patch("features.settings.controller.set_startup", return_value=False) as save:
+            self.card.startup_switch.on_change(event)
         save.assert_called_once_with(False)
         self.assertTrue(event.control.value)
         self.connection.update_status.assert_called_once_with("Failed to change startup setting", "red")
@@ -36,17 +36,17 @@ class SettingsControllerTests(unittest.TestCase):
 
     def test_startup_success_keeps_switch_value_and_publishes_status(self):
         event = SimpleNamespace(control=SimpleNamespace(value=False))
-        with patch("controllers.settings.controller.set_startup", return_value=True):
-            self.settings.on_startup_change(event)
+        with patch("features.settings.controller.set_startup", return_value=True):
+            self.card.startup_switch.on_change(event)
         self.assertFalse(event.control.value)
         self.connection.update_status.assert_called_once_with("Startup disabled", "white")
 
     def test_identity_query_runs_in_background_and_blocks_duplicate_clicks(self):
         self.device.request_device_identity.return_value = (True, "Redmi Buds 6 Play")
-        with patch("controllers.settings.controller.threading.Thread") as thread:
-            self.settings.card.identity_item.on_click(None)
-            self.settings.card.identity_item.on_click(None)
-            self.assertTrue(self.settings.card.identity_item.disabled)
+        with patch("features.device.identity.threading.Thread") as thread:
+            self.card.identity_item.on_click(None)
+            self.card.identity_item.on_click(None)
+            self.assertTrue(self.card.identity_item.disabled)
             self.device.request_device_identity.assert_not_called()
             thread.assert_called_once()
             self.assertTrue(thread.call_args.kwargs["daemon"])
@@ -60,17 +60,17 @@ class SettingsControllerTests(unittest.TestCase):
             ((False, "Disconnected"), None, "Disconnected"),
             (None, RuntimeError("No connection"), "Device identity request failed: No connection"),
         ):
-            with self.subTest(error=error), patch("controllers.settings.controller.threading.Thread") as thread:
-                self.settings.card.set_device_identity_result("Not queried")
+            with self.subTest(error=error), patch("features.device.identity.threading.Thread") as thread:
+                self.card.set_device_identity_result("Not queried")
                 self.device.request_device_identity.return_value = result
                 self.device.request_device_identity.side_effect = error
-                self.settings.on_check_device_identity(None)
+                self.card.identity_item.on_click(None)
                 thread.call_args.kwargs["target"]()
                 self.publish.assert_called_with("device_identity", text=expected)
                 self.connection.update_status.assert_called_with(expected, "red")
 
     def test_initial_settings_and_automatic_battery_layout_remain_wired(self):
-        card = self.settings.card
+        card = self.card
         card.set_capabilities(resolve_capabilities("Redmi Buds 6 Play"))
         card.update_connection_state("connected")
         self.assertFalse(hasattr(card, "battery_item"))

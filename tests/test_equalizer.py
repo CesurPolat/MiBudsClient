@@ -5,18 +5,18 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from controllers.bluetooth.controller import BTController
-from controllers.equalizer.protocol import (
+from infrastructure.bluetooth.controller import BTController
+from features.equalizer.protocol import (
     EqBand, EqState, EqResult, build_eq_request, build_profile, build_custom_mode,
     build_custom_eq, build_eq_reset, parse_custom_eq, parse_profile, eq_profiles,
 )
-from controllers.equalizer.transport import EqTransport
-from controllers.gestures.transport import GestureTransport
-from controllers.bluetooth.rcsp import DeviceIdentity
-from controllers.bluetooth.rcsp import RcspStreamParser
-from ui.components.shared.equalizer import EqualizerSettings
+from features.equalizer.transport import EqTransport
+from features.gestures.transport import GestureTransport
+from infrastructure.bluetooth.rcsp import DeviceIdentity
+from infrastructure.bluetooth.rcsp import RcspStreamParser
+from features.equalizer.view import EqualizerSettings
 from pubsub_fakes import subscribe_test_ui
-from utils.app.i18n import message as m, set_language, t
+from app.i18n import message as m, set_language, t
 
 
 def record(config, value):
@@ -243,8 +243,8 @@ class EqUITests(unittest.TestCase):
         self.action.reset_mock()
 
     def test_all_model_specific_buttons_are_selectable(self):
-        from controllers.catalog.capabilities import resolve_capabilities
-        from controllers.catalog.device_catalog import _APP_CATALOG
+        from features.device.catalog.capabilities import resolve_capabilities
+        from features.device.catalog.device_catalog import _APP_CATALOG
         for model in _APP_CATALOG["result"]["tw_product_list"]:
             caps = resolve_capabilities(model["name"])
             if not caps.supports("eq"):
@@ -390,7 +390,7 @@ class EqUITests(unittest.TestCase):
         self.assertFalse(self.panel._feedback_active)
 
     def test_quick_controls_translate_with_settings_without_losing_selection(self):
-        from ui.components.settings.settings_card import SettingsCard
+        from app.ui.shell.settings_card import SettingsCard
         self.load()
         card = SettingsCard()
         card.equalizer = self.panel
@@ -429,9 +429,9 @@ class EqUITests(unittest.TestCase):
 
     def test_settings_card_disables_custom_eq_even_if_device_supports_it(self):
         from dataclasses import replace
-        from controllers.catalog.capabilities import DeviceCapabilities
-        from ui.components.settings.settings_card import SettingsCard
-        card = SettingsCard(on_eq_action=self.action)
+        from features.device.catalog.capabilities import DeviceCapabilities
+        from app.ui.shell.settings_card import SettingsCard
+        card = SettingsCard(equalizer=EqualizerSettings(on_action=self.action))
         caps = replace(DeviceCapabilities(), available=frozenset({"eq", "custom_eq"}))
         card.set_capabilities(caps)
         card.update_connection_state("connected")

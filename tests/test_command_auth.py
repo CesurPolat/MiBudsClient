@@ -3,12 +3,12 @@ import socket
 import unittest
 from unittest.mock import Mock, patch
 
-from controllers.bluetooth.auth_codec import encode_auth
-from controllers.bluetooth.auth_session import AuthError, AuthPolicy, CommandAuthSession, profile_auth_policy
-from controllers.bluetooth.connection import BluetoothConnection
-from controllers.bluetooth.sdp import ConnectionCancelled
-from controllers.bluetooth.rcsp import RcspStreamParser, build_identity_request
-from controllers.bluetooth.safer_plus import challenge_response, _EXP, _LOG
+from infrastructure.bluetooth.auth_codec import encode_auth
+from infrastructure.bluetooth.auth_session import AuthError, AuthPolicy, CommandAuthSession, profile_auth_policy
+from infrastructure.bluetooth.connection import BluetoothConnection
+from infrastructure.bluetooth.sdp import ConnectionCancelled
+from infrastructure.bluetooth.rcsp import RcspStreamParser, build_identity_request
+from infrastructure.bluetooth.safer_plus import challenge_response, _EXP, _LOG
 
 VECTORS = (
     ("9762e8a1836d32cc4b7b8605c553545f", "f7fe2d0211bab715efe4c33ac740574d"),
@@ -150,7 +150,7 @@ class AuthConnectionTests(unittest.TestCase):
         normal = build_identity_request(99)
         self.sock.recv.return_value = encode_auth(0x50, 0, b"\x01" + ANSWER, request=False) + encode_auth(0x50, 16, b"\x01" + B) + encode_auth(0x51, 17, b"\x01\x00") + normal
         connection = BluetoothConnection(backend)
-        with patch('controllers.bluetooth.auth_session.secrets.token_bytes', return_value=A):
+        with patch('infrastructure.bluetooth.auth_session.secrets.token_bytes', return_value=A):
             connection.connect('AA:BB:CC:DD:EE:FF', session_policy='command_auth')
         self.assertTrue(connection.session_ready)
         self.assertTrue(connection.session_authenticated)
@@ -230,7 +230,7 @@ class AuthConnectionTests(unittest.TestCase):
             self.sock.close.assert_called_once()
 
     def test_controller_supplies_explicit_or_model_policy(self):
-        from controllers.bluetooth.controller import BTController
+        from infrastructure.bluetooth.controller import BTController
         for name, override, expected in (
             ('Redmi Buds 6 Play', None, AuthPolicy.AUTO),
             ('Redmi Buds 5 Pro', None, AuthPolicy.AUTO),

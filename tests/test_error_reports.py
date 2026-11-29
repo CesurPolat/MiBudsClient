@@ -9,17 +9,17 @@ import unittest
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 
-from utils.diagnostics.error_reports import (DeliveryError, ErrorReportClient, ErrorReportManager,
+from features.diagnostics.error_reports import (DeliveryError, ErrorReportClient, ErrorReportManager,
                                  ReportQueue, encode_report, make_report, redact,
                                  guard_ui_callbacks, queue_directory)
-from ui.components.dialogs.error_report import ErrorReportDialog
-from utils.diagnostics.debug_console import DebugConsoleManager
+from features.diagnostics.error_report_view import ErrorReportDialog
+from features.diagnostics.debug_console import DebugConsoleManager
 
 
 class ErrorReportTests(unittest.TestCase):
     def test_pubsub_dispatch_serializes_control_updates(self):
-        from ui.app_subscriptions import subscribe_ui_topic
-        from utils.app.pubsub_topics import PubSubTopic
+        from app.events.subscriptions import subscribe_ui_topic
+        from app.events.topics import PubSubTopic
 
         pubsub = Mock()
         lock = threading.RLock()
@@ -61,9 +61,9 @@ class ErrorReportTests(unittest.TestCase):
         self.assertIsInstance(capture.call_args.args[0], ValueError)
 
     def test_platform_queue_paths(self):
-        with patch('utils.diagnostics.error_reports.sys.platform', 'win32'), patch.dict('os.environ', {'LOCALAPPDATA': 'local-data'}):
+        with patch('features.diagnostics.error_reports.sys.platform', 'win32'), patch.dict('os.environ', {'LOCALAPPDATA': 'local-data'}):
             self.assertEqual(queue_directory(), Path('local-data/MiBudsClient/error_reports'))
-        with patch('utils.diagnostics.error_reports.sys.platform', 'linux'), patch.dict('os.environ', {'XDG_DATA_HOME': 'linux-data'}):
+        with patch('features.diagnostics.error_reports.sys.platform', 'linux'), patch.dict('os.environ', {'XDG_DATA_HOME': 'linux-data'}):
             self.assertEqual(queue_directory(), Path('linux-data/MiBudsClient/error_reports'))
 
     def test_redaction_and_stack_excludes_source(self):

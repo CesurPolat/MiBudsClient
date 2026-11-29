@@ -142,7 +142,7 @@ Linux 需要 BlueZ 的 `bluetoothctl` 进行发现，并需要 PyGObject（`gi`�
 
 ## 开发
 
-`main.py` 负责启动和连接组件。`controllers/` 包含蓝牙、设备状态、低延迟及设置逻辑；`ui/` 包含 Flet 界面、托盘和通知；`utils/` 包含平台辅助工具。资源在 `assets/`，测试在 `tests/`，文档在 `docs/`。
+`main.py` 启动应用。`app/` 包含共享的 Flet 界面和应用流程，`features/` 包含各功能的视图和控制器，`infrastructure/` 包含蓝牙、HTTP 和桌面集成。资源在 `assets/`，测试在 `tests/`，文档在 `docs/`。
 
 在开发环境中，从仓库根目录运行：
 

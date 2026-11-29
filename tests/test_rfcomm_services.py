@@ -3,9 +3,9 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from controllers.bluetooth.connection import BluetoothConnection
-from controllers.bluetooth.controller import BTController
-from controllers.bluetooth.sdp import ConnectionCancelled, PlatformBackend, SERVICE_UUIDS
+from infrastructure.bluetooth.connection import BluetoothConnection
+from infrastructure.bluetooth.controller import BTController
+from infrastructure.bluetooth.sdp import ConnectionCancelled, PlatformBackend, SERVICE_UUIDS
 
 
 class ServiceConnectionTests(unittest.TestCase):
@@ -67,7 +67,7 @@ class ServiceConnectionTests(unittest.TestCase):
         report = Mock(side_effect=capture)
         controller = BTController(error_callback=report)
         controller._connection = connection
-        with patch("controllers.bluetooth.link.session.time.sleep",
+        with patch("infrastructure.bluetooth.link.session.time.sleep",
                    side_effect=lambda _: setattr(controller, "_running", False)):
             controller.listen()
         report.assert_called_once()
@@ -127,7 +127,7 @@ class ServiceConnectionTests(unittest.TestCase):
 
     def test_total_budget_prevents_opening_socket(self):
         backend = self.backend([24])
-        with patch("controllers.bluetooth.connection.time.monotonic", side_effect=[0, 0, 20, 20]):
+        with patch("infrastructure.bluetooth.connection.time.monotonic", side_effect=[0, 0, 20, 20]):
             with self.assertRaises(TimeoutError):
                 BluetoothConnection(backend).connect("AA:BB:CC:DD:EE:FF", timeout=1)
         backend.create_rfcomm_socket.assert_not_called()
@@ -143,7 +143,7 @@ class WindowsQueryLifecycleTests(unittest.TestCase):
             process.poll.return_value = returncode
             process.returncode = returncode
             process.communicate.return_value = (output, b"native query failed" if returncode else b"")
-            with patch("controllers.bluetooth.sdp.sys.platform", "win32"), patch("controllers.bluetooth.sdp.subprocess.Popen", return_value=process):
+            with patch("infrastructure.bluetooth.sdp.sys.platform", "win32"), patch("infrastructure.bluetooth.sdp.subprocess.Popen", return_value=process):
                 if returncode:
                     with self.assertRaises(OSError):
                         PlatformBackend().resolve_rfcomm_channel("AA:BB:CC:DD:EE:FF", SERVICE_UUIDS[0], 1, threading.Event())
@@ -160,7 +160,7 @@ class WindowsQueryLifecycleTests(unittest.TestCase):
             cancel = threading.Event()
             if cancelled:
                 cancel.set()
-            with patch("controllers.bluetooth.sdp.sys.platform", "win32"), patch("controllers.bluetooth.sdp.subprocess.Popen", return_value=process):
+            with patch("infrastructure.bluetooth.sdp.sys.platform", "win32"), patch("infrastructure.bluetooth.sdp.subprocess.Popen", return_value=process):
                 with self.assertRaises(ConnectionCancelled if cancelled else TimeoutError):
                     PlatformBackend().resolve_rfcomm_channel("AA:BB:CC:DD:EE:FF", SERVICE_UUIDS[0], 0, cancel)
             process.kill.assert_called_once()

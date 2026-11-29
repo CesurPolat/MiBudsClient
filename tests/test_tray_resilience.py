@@ -6,9 +6,9 @@ from unittest.mock import Mock, patch
 
 import flet as ft
 from tray_fakes import fake_tray_api
-from utils.desktop import tray_backend
-from ui.system_tray import SystemTray
-from ui.window_manager import WindowManager
+from infrastructure.desktop import tray_backend
+from app.ui.system_tray import SystemTray
+from app.ui.window_manager import WindowManager
 
 
 class TrayLoaderTests(unittest.TestCase):
@@ -69,15 +69,15 @@ class TrayLifecycleTests(unittest.TestCase):
         self.api = fake_tray_api()
         self.notifications = Mock()
         self.tray._image_notifications = self.notifications
-        self.context = patch('ui.system_tray.pystray', self.api)
+        self.context = patch('app.ui.system_tray.pystray', self.api)
         self.context.start()
         self.addCleanup(self.context.stop)
-        self.image_context = patch('ui.system_tray.load_pil_image', return_value=Mock())
+        self.image_context = patch('app.ui.system_tray.load_pil_image', return_value=Mock())
         self.image_context.start()
         self.addCleanup(self.image_context.stop)
 
     def test_missing_pystray_keeps_application_running(self):
-        with patch('ui.system_tray.pystray', None):
+        with patch('app.ui.system_tray.pystray', None):
             self.tray.run()
             self.tray.refresh_menu()
             self.tray.notify('test')

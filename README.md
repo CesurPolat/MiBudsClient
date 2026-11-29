@@ -145,19 +145,17 @@ When [reporting an issue](https://github.com/CesurPolat/MiBudsClient/issues), in
 
 ## Development
 
-The project separates Bluetooth communication, application controllers, and Flet UI components:
+Feature packages group their views and controller logic.
 
 ```text
-main.py                 Application startup and wiring
-controllers/bluetooth/  Discovery, RFCOMM transport, and device protocol
-controllers/device/     Connection state, catalog sync, and battery updates
-controllers/latency/    Manual and automatic low-latency control
-controllers/settings/   Gesture and EQ operations
-ui/                     Flet screens, components, tray, and notifications
-utils/                  Preferences, localization, updates, and platform helpers
-assets/                 Bundled icons, images, device catalog, and locale files
-tests/                  Automated tests
-docs/                   Preview assets and technical notes
+main.py                    Desktop entry point and single-instance check
+app/                       Application wiring, shared Flet UI, events, and preferences
+features/                  Battery, device, settings, gestures, EQ, noise, latency, diagnostics, and updates
+infrastructure/bluetooth/  Discovery, RFCOMM, authentication, and device protocol
+infrastructure/            HTTP services and desktop platform integrations
+assets/                    Bundled icons, images, device catalog, and locale files
+tests/                     Automated tests
+docs/                      Preview assets and technical notes
 ```
 
 Run the automated suite from the repository root in your development environment:

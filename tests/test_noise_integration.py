@@ -7,12 +7,13 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch, Mock
 
-from controllers.catalog.capabilities import resolve_capabilities
-from controllers.bluetooth.config_transport import RcspConfigTransport
-from controllers.noise.protocol import noise_backend_enabled, noise_capabilities, NoiseState
-from controllers.noise.transport import NoiseTransport
-from ui.components.settings.settings_card import SettingsCard
-from controllers.noise.capture import record
+from features.device.catalog.capabilities import resolve_capabilities
+from infrastructure.bluetooth.config_transport import RcspConfigTransport
+from features.noise.protocol import noise_backend_enabled, noise_capabilities, NoiseState
+from features.noise.transport import NoiseTransport
+from features.noise.view import NoiseSettings
+from app.ui.shell.settings_card import SettingsCard
+from features.noise.capture import record
 
 
 MODEL = "miwear.headphone.n76g"
@@ -92,7 +93,7 @@ class NoiseIntegrationTests(unittest.TestCase):
 
     def test_ui_requires_read_and_ignores_old_results(self):
         action = Mock()
-        card = SettingsCard(on_noise_action=action)
+        card = SettingsCard(noise=NoiseSettings(on_action=action))
         card.set_capabilities(resolve_capabilities("Redmi Buds 5 Pro"))
         card.update_connection_state("connected")
         panel = card.noise

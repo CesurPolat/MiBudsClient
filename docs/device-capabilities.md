@@ -1,6 +1,6 @@
 # Device capabilities
 
-`controllers/catalog/capabilities.py` separates APK UI function IDs from
+`features/device/catalog/capabilities.py` separates APK UI function IDs from
 Bluetooth configuration IDs. `FUNCTIONS` records the constants supplied by
 `com.mi.earphone.device.manager.export.Function`; unspecified IDs such as 1001
 remain raw metadata. No command is derived from a function number.

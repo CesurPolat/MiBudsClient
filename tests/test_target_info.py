@@ -3,8 +3,8 @@
 import unittest
 from unittest.mock import Mock
 
-from controllers.bluetooth.controller import BTController
-from controllers.bluetooth.rcsp import RcspStreamParser, build_identity_request, parse_identity_fields, decode_version
+from infrastructure.bluetooth.controller import BTController
+from infrastructure.bluetooth.rcsp import RcspStreamParser, build_identity_request, parse_identity_fields, decode_version
 
 
 class TargetInfoTests(unittest.TestCase):

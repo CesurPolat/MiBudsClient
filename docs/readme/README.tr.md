@@ -143,7 +143,7 @@ Dinamik RFCOMM servis keşfi için BlueZ'nin `sdptool` aracı da gerekir; bazı 
 
 ## Geliştirme
 
-`main.py` başlangıcı yönetir. `controllers/` Bluetooth, cihaz durumu, düşük gecikme ve ayar işlemlerini; `ui/` Flet arayüzünü, tepsiyi ve bildirimleri; `utils/` platform yardımcılarını içerir. Kaynaklar `assets/`, testler `tests/`, belgeler `docs/` altındadır.
+`main.py` uygulamayı başlatır. Ortak Flet arayüzü ve uygulama akışı `app/` altında, özelliklerin arayüzleri ve controller’ları `features/` altında bulunur. Bluetooth, HTTP ve masaüstü entegrasyonları `infrastructure/` altındadır. Kaynaklar `assets/`, testler `tests/`, belgeler `docs/` altındadır.
 
 Geliştirme ortamında depo kökünden çalıştır:
 

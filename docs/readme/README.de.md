@@ -142,7 +142,7 @@ Gib bei einer [Fehlermeldung](https://github.com/CesurPolat/MiBudsClient/issues)
 
 ## Entwicklung
 
-`main.py` verbindet die Anwendungsteile. `controllers/` enthält Bluetooth, Gerätestatus, Latenz- und Einstellungslogik; `ui/` die Flet-Oberfläche, den Infobereich und Meldungen; `utils/` Plattformhelfer. Ressourcen liegen in `assets/`, Tests in `tests/` und Dokumente in `docs/`.
+`main.py` startet die Anwendung. `app/` enthält die gemeinsame Flet-Oberfläche und den Anwendungsablauf. Ansichten und Controller liegen in `features/`. Bluetooth, HTTP und Desktop-Integration liegen in `infrastructure/`. Ressourcen liegen in `assets/`, Tests in `tests/` und Dokumente in `docs/`.
 
 Tests in der Entwicklungsumgebung vom Repository-Stamm aus starten:
 

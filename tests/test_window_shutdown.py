@@ -5,12 +5,12 @@ import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
 import flet as ft
-from ui.window_manager import WindowManager
+from app.ui.window_manager import WindowManager
 
 
 class WindowShutdownTests(unittest.TestCase):
     def setUp(self):
-        sound_patch = patch('ui.window_manager.play_exit_melody')
+        sound_patch = patch('app.ui.window_manager.play_exit_melody')
         self.exit_melody = sound_patch.start()
         self.addCleanup(sound_patch.stop)
 

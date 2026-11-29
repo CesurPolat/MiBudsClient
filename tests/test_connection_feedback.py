@@ -3,16 +3,17 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from controllers.bluetooth.controller import BTController
-from controllers.equalizer.protocol import EqResult, EqState
-from ui.components.home.device_status import DeviceStatusCard
-from ui.components.home.connection import ConnectionPanel
-from ui.components.settings.settings_card import SettingsCard
+from infrastructure.bluetooth.controller import BTController
+from features.equalizer.protocol import EqResult, EqState
+from features.latency.view import LowLatencyModeSettingItem
+from features.device.status import DeviceStatusCard
+from features.device.connection_panel import ConnectionPanel
+from app.ui.shell.settings_card import SettingsCard
 
 
 class ConnectionFeedbackTests(unittest.TestCase):
     def test_settings_navigation_items_survive_reconnect_without_duplicates(self):
-        from controllers.catalog.capabilities import resolve_capabilities
+        from features.device.catalog.capabilities import resolve_capabilities
         card = SettingsCard()
         items = list(card._menu.controls)
         caps = resolve_capabilities(device_name="Redmi Buds 6 Play")
@@ -26,7 +27,7 @@ class ConnectionFeedbackTests(unittest.TestCase):
         self.assertEqual(len(card._menu.controls), len(card._menu_items))
 
     def test_home_quick_controls_and_settings_automation_placement(self):
-        from controllers.catalog.capabilities import resolve_capabilities
+        from features.device.catalog.capabilities import resolve_capabilities
         card = SettingsCard()
         card.set_capabilities(resolve_capabilities(device_name="Redmi Buds 6 Play"))
         card.update_connection_state("connected")
@@ -48,7 +49,7 @@ class ConnectionFeedbackTests(unittest.TestCase):
         self.assertTrue(card.connection_card.visible)
 
     def test_eq_failure_retries_read_and_ignores_old_connection_result(self):
-        from controllers.catalog.capabilities import resolve_capabilities
+        from features.device.catalog.capabilities import resolve_capabilities
         card = SettingsCard()
         card.set_capabilities(resolve_capabilities("Redmi Buds 6 Play"))
         card.update_connection_state("connected")
@@ -74,14 +75,14 @@ class ConnectionFeedbackTests(unittest.TestCase):
         self.assertEqual(card.connection_card.height, 292)
 
     def test_listener_publishes_retry_countdown_and_final_failure(self):
-        from utils.app.i18n import t
+        from app.i18n import t
         controller, feedback = self.make_controller()
         controller.reconnect = Mock(return_value=False)
         controller._max_reconnect_attempts = 2
         def sleep(_):
             if controller._reconnect_paused:
                 controller._running = False
-        with patch("controllers.bluetooth.link.session.time.sleep", side_effect=sleep):
+        with patch("infrastructure.bluetooth.link.session.time.sleep", side_effect=sleep):
             controller.listen()
         retries = [call.args for call in feedback.call_args_list if call.args[0] == "retrying"]
         self.assertEqual(len(retries), 5)
@@ -90,7 +91,7 @@ class ConnectionFeedbackTests(unittest.TestCase):
         feedback.assert_called_with("failed", t("connection.retry_limit"))
 
     def test_latency_state_survives_detached_selector_and_reconnect(self):
-        from controllers.catalog.capabilities import resolve_capabilities
+        from features.device.catalog.capabilities import resolve_capabilities
         card = SettingsCard()
         caps = resolve_capabilities(device_name='Redmi Buds 6 Play')
         card.set_capabilities(caps)
@@ -108,7 +109,7 @@ class ConnectionFeedbackTests(unittest.TestCase):
         self.assertEqual(card.latency_item.value, 'on')
 
     def test_controls_only_appear_after_connection_and_survive_reconnect(self):
-        card = SettingsCard(low_latency_mode="auto")
+        card = SettingsCard(latency_item=LowLatencyModeSettingItem(value="auto"))
         self.assertTrue(card.connection_panel.visible)
         self.assertTrue(card.connection_panel.connection_progress.visible)
         self.assertFalse(card.connected_controls.visible)
@@ -135,7 +136,7 @@ class ConnectionFeedbackTests(unittest.TestCase):
 
     def test_missing_device_reports_actionable_failure_after_connecting(self):
         controller, feedback = self.make_controller()
-        with patch("controllers.bluetooth.link.session.BluetoothDiscovery.get_connected_devices", return_value=()):
+        with patch("infrastructure.bluetooth.link.session.BluetoothDiscovery.get_connected_devices", return_value=()):
             self.assertFalse(controller.connect())
         self.assertEqual(feedback.call_args_list[0].args, ("connecting", ""))
         state, reason = feedback.call_args.args
@@ -147,7 +148,7 @@ class ConnectionFeedbackTests(unittest.TestCase):
         controller, feedback = self.make_controller()
         controller._bd_addr = "AA:BB:CC:DD:EE:FF"
         controller._connection.connect.side_effect = TimeoutError("timed out")
-        with patch("controllers.bluetooth.link.session.BluetoothDiscovery.connection_state",
+        with patch("infrastructure.bluetooth.link.session.BluetoothDiscovery.connection_state",
                    return_value={"state": "unknown"}):
             self.assertFalse(controller.connect())
         self.assertEqual(feedback.call_args.args[0], "failed")
@@ -159,7 +160,7 @@ class ConnectionFeedbackTests(unittest.TestCase):
 
     def test_discovery_exception_reports_failure(self):
         controller, feedback = self.make_controller()
-        with patch("controllers.bluetooth.link.session.BluetoothDiscovery.get_connected_devices", side_effect=PermissionError("denied")):
+        with patch("infrastructure.bluetooth.link.session.BluetoothDiscovery.get_connected_devices", side_effect=PermissionError("denied")):
             self.assertFalse(controller.connect())
         self.assertIn("access was denied", feedback.call_args.args[1])
 
@@ -176,7 +177,7 @@ class ConnectionFeedbackTests(unittest.TestCase):
         card.update_connection_state("failed", "Test failure")
         summary.update_status("Other status")
         summary.update_battery(60, 70, 80)
-        from utils.app.i18n import t
+        from app.i18n import t
         self.assertEqual(summary.status_bar.value, t("device_status.error"))
         self.assertEqual(summary.status_dot.bgcolor, "orange")
         for state, label, color in (("connecting", "connecting", "amber"),

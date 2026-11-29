@@ -3,13 +3,13 @@
 import unittest
 from unittest.mock import Mock
 
-from controllers.battery.stream import BatteryStreamParser
+from features.battery.stream import BatteryStreamParser
 def battery_frame(values):
     # A target-info response: STATUS/SEQ followed by length/type attributes.
     payload = bytes.fromhex("00 0b 02 06 02") + bytes((len(values) + 1, 7)) + bytes(values)
     return bytes.fromhex("fe dc ba 04 02") + len(payload).to_bytes(2, "big") + payload + bytes.fromhex("ef")
 
-from controllers.bluetooth.controller import BTController
+from infrastructure.bluetooth.controller import BTController
 
 
 class BatteryStreamTests(unittest.TestCase):

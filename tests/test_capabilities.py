@@ -5,17 +5,17 @@ from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from controllers.catalog.capabilities import (
+from features.device.catalog.capabilities import (
     DeviceCapabilities, FUNCTIONS, resolve_capabilities,
 )
-from controllers.catalog.device_catalog import get_device_models_by_name
-from controllers.bluetooth.controller import BTController
-from controllers.equalizer.protocol import EqResult, EqState
-from controllers.equalizer.transport import EqTransport
-from ui.components.settings.settings_card import SettingsCard
-from ui.system_tray import SystemTray
-from controllers.latency.controller import LatencyController
-from controllers.device.catalog_sync import CatalogSync
+from features.device.catalog.device_catalog import get_device_models_by_name
+from infrastructure.bluetooth.controller import BTController
+from features.equalizer.protocol import EqResult, EqState
+from features.equalizer.transport import EqTransport
+from app.ui.shell.settings_card import SettingsCard
+from app.ui.system_tray import SystemTray
+from features.latency.controller import LatencyController
+from features.device.catalog_sync import CatalogSync
 
 
 class CapabilityTests(unittest.TestCase):
@@ -42,7 +42,7 @@ class CapabilityTests(unittest.TestCase):
             "gestures": {4006, 4001, 4002, 4003, 4004, 4005, 4011, 4012, 4013, 4014, 4018},
             "latency": {3011}, "noise": {1002, 1003, 1004, 1005, 1006, 1007},
         }
-        from controllers.catalog.device_catalog import _APP_CATALOG
+        from features.device.catalog.device_catalog import _APP_CATALOG
         for model in _APP_CATALOG["result"]["tw_product_list"]:
             caps = self.resolve([model], model["name"])
             self.assertEqual(caps.model, model["model"])
@@ -153,7 +153,7 @@ class CapabilityTests(unittest.TestCase):
         self.assertFalse(controller.request_eq_settings().success)
         controller._connection.send.assert_not_called()
         with patch.object(controller, "request_battery") as battery, patch(
-            "controllers.bluetooth.commands.time.sleep",
+            "infrastructure.bluetooth.commands.time.sleep",
         ):
             controller.on_connect_setup()
         battery.assert_called_once_with(user_initiated=False)
@@ -176,7 +176,7 @@ class CapabilityTests(unittest.TestCase):
                            app_version="v1.0.0", client=client)
         before = self.resolve([self.play])
         after = self.resolve([self.with_effects([0, 10])])
-        with patch("controllers.device.catalog_sync.resolve_capabilities", side_effect=[before, after]):
+        with patch("features.device.catalog_sync.resolve_capabilities", side_effect=[before, after]):
             sync._publish_device()
             sync._publish_device()
         types = [call.args[0] for call in publish.call_args_list]
@@ -198,7 +198,7 @@ class CapabilityTests(unittest.TestCase):
         tray._on_mode_select("on")
         callback.assert_not_called()
         device = SimpleNamespace(capabilities=DeviceCapabilities(), latency_state=None, session_ready=False, send_command=Mock())
-        with patch("controllers.latency.controller.get_low_latency_mode", return_value="off"):
+        with patch("features.latency.controller.get_low_latency_mode", return_value="off"):
             latency = LatencyController(Mock(), lambda: device, lambda: None, Mock(), Mock())
         self.assertFalse(latency.set_effective_latency_state(True))
         latency.apply_monitor_latency_policy(True, "game.exe")
