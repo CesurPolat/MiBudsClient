@@ -260,6 +260,27 @@ class ReportQueue:
         self.wake.set()
 
 
+def _report_signature(report, error=None):
+    """Build a stable deduplication hash without volatile diagnostics fields."""
+    stack = report['stack']
+    for marker in ('\n\nBluetooth diagnostics:\n', '\n\nDevice identity:\n'):
+        if marker in stack:
+            stack = stack.split(marker, 1)[0]
+    key_data = {
+        'name': report['name'],
+        'message': report['message'],
+        'stack': stack,
+    }
+    diagnostics = getattr(error, 'bluetooth_diagnostics', None)
+    if isinstance(diagnostics, dict):
+        key_data['action'] = report.get('details', {}).get('action', '')
+        key_data['device'] = diagnostics.get('device', '') or report.get('device', '')
+        key_data['stage'] = diagnostics.get('stage', '')
+        if '\nCauses:\n' in report['stack']:
+            key_data['causes'] = report['stack'].split('\nCauses:\n', 1)[1]
+    return hashlib.sha256(encode_report(key_data)).hexdigest()
+
+
 class ErrorReportManager:
     AUTOMATIC_ACTIONS = frozenset({'bluetooth_connect', 'bluetooth_discovery', 'bluetooth_receive'})
 
@@ -276,7 +297,7 @@ class ErrorReportManager:
             report = make_report(error, app_version=self.app_version,
                                  device=self.get_device(), action=action, tb=tb,
                                  identity=self.get_identity() if self.get_identity is not None else None)
-            signature = hashlib.sha256(encode_report({key: report[key] for key in ('name', 'message', 'stack')})).hexdigest()
+            signature = _report_signature(report, error)
             with self.lock:
                 if signature in self.seen:
                     print(redact(f'[Error reports] Duplicate report skipped: action={action}'))
