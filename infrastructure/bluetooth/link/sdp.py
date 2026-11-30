@@ -269,9 +269,17 @@ def _linux_record_channel(output, service_uuid):
             for attribute_id in (0x0001, 0x0003):  # ServiceClassIDList, ServiceID
                 attr = attributes.get(attribute_id)
                 if attr is not None:
-                    services.extend(_sdp_uuid(node.attrib["value"]) for node in attr.iter("uuid"))
-            if service_uuid not in services:
-                continue
+                    for node in attr.iter("uuid"):
+                        try:
+                            services.append(_sdp_uuid(node.attrib["value"]))
+                        except (KeyError, ValueError):
+                            continue
+        except (ET.ParseError, KeyError, ValueError):
+            # Ignore malformed unrelated records from `sdptool browse --xml`.
+            continue
+        if service_uuid not in services:
+            continue
+        try:
             protocols = attributes.get(0x0004)
             if protocols is None:
                 continue
@@ -287,7 +295,7 @@ def _linux_record_channel(output, service_uuid):
                 if not 1 <= channel <= 30:
                     raise ValueError("Invalid RFCOMM channel")
                 channels.add(channel)
-        except (ET.ParseError, KeyError, ValueError) as error:
+        except (KeyError, ValueError) as error:
             raise OSError("Invalid Linux SDP service record") from error
     if len(channels) > 1:
         raise OSError("Ambiguous RFCOMM channels for the requested service UUID")
