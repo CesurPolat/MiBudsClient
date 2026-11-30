@@ -45,7 +45,11 @@ def redact(value):
         if root:
             text = re.sub(re.escape(root), '[user]', text, flags=re.I)
     text = re.sub(r'(?i)\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b', '[address]', text)
-    text = re.sub(r'\b(?:\d{1,3}\.){3}\d{1,3}\b', '[address]', text)
+    text = re.sub(
+        r'(?i)(["\']?firmware_version["\']?\s*[:=]\s*["\']?)(\d{1,3}(?:\.\d{1,3}){3})\b|\b(?:\d{1,3}\.){3}\d{1,3}\b',
+        lambda match: match.group(0) if match.group(1) else '[address]',
+        text,
+    )
     text = re.sub(r'(?i)\b(?:https?://|www\.)\S+', '[url]', text)
     text = re.sub(r'(?i)\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b', '[email]', text)
     text = re.sub(r'(?i)(\b(?:password|passwd|token|secret|api[_-]?key|authorization)\b[\s\"\x27:=]+)(?:Bearer\s+)?[^\s,;\"\x27}]+', r'\1[redacted]', text)
