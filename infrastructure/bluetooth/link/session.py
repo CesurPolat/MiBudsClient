@@ -306,7 +306,7 @@ class BluetoothSession(ABC):
                 peer_disconnected = False
                 if self._running and self._connection.connected:
                     peer_disconnected = isinstance(exc, OSError) and self._peer_is_disconnected()
-                    if not peer_disconnected:
+                    if not peer_disconnected and not isinstance(exc, ConnectionError):
                         self._report_connection_error(exc, "bluetooth_receive")
                 self._handle_disconnect(peer_disconnected=peer_disconnected)
 
