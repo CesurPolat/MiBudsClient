@@ -1,5 +1,6 @@
 """Bluetooth socket connection handler."""
 
+import errno
 import socket
 import threading
 import logging
@@ -170,6 +171,8 @@ class BluetoothConnection:
                     last_error = exc
                     self.trace("connection", error=f"{type(exc).__name__}: {exc}")
                     log.warning("RFCOMM stage=connection uuid=%s channel=%s source=%s error=%s", uuid, channel, source, exc)
+                    if exc.errno == errno.EAFNOSUPPORT:
+                        raise
                     continue
                 return self._activate_session(result, session_policy, cancel)
             budget(SOCKET_TIMEOUT)

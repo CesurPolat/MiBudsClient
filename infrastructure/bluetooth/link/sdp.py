@@ -4,6 +4,7 @@ The PowerShell child isolates blocking native SDP calls so cancellation kills
 and reaps the actual query, including WSALookupServiceBegin. Works when frozen.
 """
 import base64
+import errno
 import hashlib
 import re
 import socket
@@ -242,6 +243,11 @@ class PlatformBackend:
                 process.communicate()
 
     def create_rfcomm_socket(self):
+        if not hasattr(socket, "AF_BLUETOOTH") or not hasattr(socket, "BTPROTO_RFCOMM"):
+            raise OSError(
+                errno.EAFNOSUPPORT,
+                "Python socket module was built without Bluetooth RFCOMM support (AF_BLUETOOTH)",
+            )
         return socket.socket(socket.AF_BLUETOOTH, socket.SOCK_STREAM, socket.BTPROTO_RFCOMM)
 
 
