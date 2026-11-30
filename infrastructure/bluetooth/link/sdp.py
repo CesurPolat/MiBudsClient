@@ -4,6 +4,7 @@ The PowerShell child isolates blocking native SDP calls so cancellation kills
 and reaps the actual query, including WSALookupServiceBegin. Works when frozen.
 """
 import base64
+import hashlib
 import re
 import socket
 import subprocess
@@ -24,10 +25,7 @@ SERVICE_UUIDS = (
 )
 
 # WSAQUERYSETW uses native pointer alignment; SOCKADDR_BTH uses pack(1).
-_WINDOWS_QUERY = r'''
-$ErrorActionPreference = 'Stop'
-try {
-Add-Type -TypeDefinition @'
+_WINDOWS_SDP_CS = r'''
 using System;
 using System.Runtime.InteropServices;
 public static class MiBudsSdp {
@@ -97,10 +95,54 @@ public static class MiBudsSdp {
   }
  }
 }
-'@
-[MiBudsSdp]::Resolve('__ADDRESS__', '__UUID__')
-} catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }
-'''
+'''.strip()
+
+_WINDOWS_SDP_HASH = hashlib.sha256(_WINDOWS_SDP_CS.encode("utf-8")).hexdigest()[:12]
+
+_WINDOWS_QUERY = (
+    "$ErrorActionPreference = 'Stop'\n"
+    "try {\n"
+    "$src = @'\n"
+    + _WINDOWS_SDP_CS
+    + "\n'@\n"
+    "$base = [Environment]::GetFolderPath('LocalApplicationData')\n"
+    "if (-not $base) { $base = [IO.Path]::GetTempPath() }\n"
+    "$dir = [IO.Path]::Combine($base, 'MiBudsClient', 'sdp_cache')\n"
+    f"$dll = [IO.Path]::Combine($dir, 'MiBudsSdp_{_WINDOWS_SDP_HASH}.dll')\n"
+    "$loaded = $false\n"
+    "$tmp = $null\n"
+    "try {\n"
+    " if (Test-Path -LiteralPath $dll) {\n"
+    "  try {\n"
+    "   Add-Type -Path $dll\n"
+    "   $loaded = $true\n"
+    "  } catch {\n"
+    "   Remove-Item -LiteralPath $dll -Force -ErrorAction SilentlyContinue\n"
+    "  }\n"
+    " }\n"
+    " if (-not $loaded) {\n"
+    "  [IO.Directory]::CreateDirectory($dir) | Out-Null\n"
+    f"  $tmp = [IO.Path]::Combine($dir, \"MiBudsSdp_{_WINDOWS_SDP_HASH}.$PID.dll\")\n"
+    "  Add-Type -TypeDefinition $src -OutputAssembly $tmp -OutputType Library\n"
+    "  if (-not (Test-Path -LiteralPath $dll)) {\n"
+    "   Move-Item -LiteralPath $tmp -Destination $dll -Force\n"
+    "  } else {\n"
+    "   Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue\n"
+    "  }\n"
+    "  Add-Type -Path $dll\n"
+    "  $loaded = $true\n"
+    " }\n"
+    "} catch {\n"
+    " if ($tmp -and (Test-Path -LiteralPath $tmp)) {\n"
+    "  Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue\n"
+    " }\n"
+    "}\n"
+    "if (-not $loaded) {\n"
+    " Add-Type -TypeDefinition $src\n"
+    "}\n"
+    "[MiBudsSdp]::Resolve('__ADDRESS__', '__UUID__')\n"
+    "} catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }\n"
+)
 
 
 class PlatformBackend:

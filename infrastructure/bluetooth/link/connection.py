@@ -14,6 +14,7 @@ from ..auth.raw_auth import RawAuthSession
 
 
 SOCKET_TIMEOUT = 2
+SDP_LOOKUP_TIMEOUT = 8
 RECV_BUFFER_SIZE = 1024
 
 
@@ -145,7 +146,7 @@ class BluetoothConnection:
 
             for uuid in SERVICE_UUIDS:
                 self.trace("resolution", service_uuid=uuid, source=source)
-                lookup_timeout = budget(4)
+                lookup_timeout = budget(SDP_LOOKUP_TIMEOUT)
                 try:
                     channel = self._backend.resolve_rfcomm_channel(address, uuid, lookup_timeout, cancel)
                 except ConnectionCancelled:
