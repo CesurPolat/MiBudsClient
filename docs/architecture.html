@@ -5,466 +5,1001 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MiBudsClient mimarisi</title>
 <style>
-  :root { color-scheme:dark; --page:#080b0e; --text:#f3f6fb; --muted:#b7c1ce; --line:#354150; --link:#a6c3ff; --sans:system-ui,"Segoe UI",sans-serif; --mono:ui-monospace,"Cascadia Mono",Consolas,monospace; }
-  *,*::before,*::after { box-sizing:border-box; }
-  html { scroll-padding-top:24px; }
-  body { margin:0; background:var(--page); color:var(--text); font-family:var(--sans); line-height:1.55; }
-  main { max-width:1440px; margin:0 auto; padding:40px clamp(16px,4vw,72px) 68px; }
-  header { border-top:1px solid var(--line); padding-top:24px; margin-bottom:48px; }
-  h1,h2,h3,p,figure { margin:0; }
-  h1 { font-family:Georgia,serif; font-size:clamp(2.7rem,6vw,5.4rem); font-weight:400; letter-spacing:-.065em; line-height:1.02; }
-  header p { margin-top:16px; color:var(--muted); max-width:67ch; font-size:1.0625rem; }
-  nav { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:24px; padding-bottom:14px; border-bottom:1px solid var(--line); }
-  a { text-underline-offset:.22em; color:var(--link); }
-  a:focus-visible,.diagram-container:focus-visible { outline:2px solid #8bb3ff; outline-offset:4px; }
-  nav a { font-size:.875rem; }
-  section + section { margin-top:68px; }
-  .section-head { margin-bottom:20px; }
-  h2 { font-family:Georgia,serif; font-size:clamp(1.75rem,3.3vw,2.7rem); font-weight:400; letter-spacing:-.035em; line-height:1.12; }
-  .section-head p { max-width:90ch; margin-top:8px; color:var(--muted); }
-  code { font-family:var(--mono); font-size:.9em; overflow-wrap:anywhere; }
-  .diagram-container { width:100%; overflow-x:auto; border:1px solid var(--line); border-radius:8px; scrollbar-color:#687a90 #0d1218; }
-  svg { display:block; width:100%; min-width:1280px; height:auto; }
-  .paper { fill:#0d1218; }
-  .node { fill:#191f24; stroke:#455466; stroke-width:1.2; }
-  .focal { fill:#192941; stroke:#8cb2f6; stroke-width:1.6; }
-  .edge { fill:none; stroke:#acb9c8; stroke-width:1.6; }
-  .edge.event { stroke:#8cb2f6; stroke-dasharray:5 4; }
-  .edge.network { stroke:#9bd8ba; }
-  .divider { fill:none; stroke:var(--line); }
-  .node-meta,.edge-label { font:11px var(--mono); fill:#bdc8d6; }
-  .node-title { font-size:17px; font-weight:650; fill:var(--text); }
-  .node-copy { font-size:13px; fill:#c5ceda; }
-  .notes { display:grid; grid-template-columns:1.15fr 1fr .95fr; gap:24px; padding:18px 0 0; }
-  .notes > div { border-top:1px solid var(--line); padding-top:10px; }
-  h3 { font-size:.9375rem; font-weight:650; }
-  .notes p,.notes a { font-size:.875rem; }
-  .notes p { margin:4px 0 6px; color:var(--muted); }
-  @media (max-width:750px) { header { margin-bottom:36px; } .notes { grid-template-columns:1fr; gap:12px; } }
-  @media print { main { max-width:none; padding:0; } nav { display:none; } .diagram-container { overflow:visible; } svg { min-width:0; } section { break-inside:avoid; } section + section { break-before:page; margin-top:0; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
-  .recommendations { margin-top:24px; border-top:1px solid var(--line); }
-  .recommendations article { display:grid; grid-template-columns:minmax(190px,.65fr) minmax(0,1.7fr); gap:24px; padding:18px 0; border-bottom:1px solid var(--line); }
-  .recommendations h3 { font-size:1.02rem; }
-  .recommendations p + p { margin-top:6px; }
-  .recommendations .refs { font-size:.875rem; margin-top:8px; }
-  .priority { display:block; color:var(--link); font-size:.82rem; margin-bottom:4px; }
-  .invariants { border-top:1px solid var(--line); margin-top:22px; padding-top:14px; color:var(--muted); }
-  @media (max-width:750px) { .recommendations article { grid-template-columns:1fr; gap:8px; } }
+  :root {
+    color-scheme: dark;
+    --page: #080b0e;
+    --paper: #0d131a;
+    --surface: #16202a;
+    --ink: #f1f5fb;
+    --muted: #b9c6d6;
+    --soft: #9fb0c4;
+    --rule: #3b4a5d;
+    --accent: #a5c4ff;
+    --sans: system-ui, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: 24px; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.55 var(--sans); }
+  main { max-width: 1480px; margin: 0 auto; padding: 48px clamp(16px, 4vw, 64px) 72px; }
+  h1, h2, h3, p, figure { margin: 0; }
+  h1, h2 { font-family: var(--serif); line-height: 1.04; font-weight: 400; letter-spacing: -.045em; }
+  h1 { font-size: clamp(3rem, 7vw, 6rem); }
+  h2 { font-size: clamp(2rem, 4.4vw, 3.3rem); }
+  h3 { font-size: 1rem; font-weight: 670; line-height: 1.3; }
+  header { border-top: 2px solid var(--accent); padding: 28px 0 0; margin-bottom: 40px; }
+  header p { color: var(--muted); max-width: 72ch; margin-top: 16px; font-size: 1.125rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 26px; padding: 14px 0; border-block: 1px solid var(--rule); }
+  nav a, .sources, .refs { font-size: .875rem; }
+  a { color: var(--accent); text-underline-offset: .2em; }
+  a:focus-visible, .diagram-container:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  code { font-family: var(--mono); font-size: .88em; overflow-wrap: anywhere; }
+  section + section { margin-top: 72px; }
+  .section-head { display: grid; gap: 10px; margin-bottom: 20px; }
+  .section-head p { color: var(--muted); max-width: 90ch; }
+  .diagram-container { width: 100%; overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; }
+  .diagram-container svg { display: block; width: 100%; min-width: 1280px; height: auto; }
+  .paper { fill: var(--paper); }
+  .zone { fill: #101a23; stroke: var(--rule); stroke-width: 1; }
+  .rule { stroke: var(--rule); }
+  .node { fill: var(--surface); stroke: #4c5d73; stroke-width: 1.2; }
+  .focus .node { fill: #182a44; stroke: var(--accent); stroke-width: 1.6; }
+  .external .node { fill: #162722; stroke: #6d9b8a; }
+  .error .node { fill: #271d24; stroke: #b68192; }
+  .node-badge { fill: #293a4d; }
+  .focus .node-badge { fill: #334d76; }
+  .external .node-badge { fill: #2c493f; }
+  .error .node-badge { fill: #4a303c; }
+  .node-type, .zone-name, .edge-label { font: 650 10px var(--mono); fill: #d9e5f4; letter-spacing: .06em; }
+  .zone-name { font-size: 11px; fill: #b9c9dc; letter-spacing: .13em; }
+  .node-title { fill: var(--ink); font: 650 19px var(--sans); }
+  .node-meta { fill: #adbed3; font: 11px var(--mono); }
+  .node-copy, .legend-label { fill: var(--muted); font: 13px var(--sans); }
+  .edge { fill: none; stroke: #aabbd0; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .edge.event { stroke: #96baff; stroke-dasharray: 5 4; }
+  .edge.network { stroke: #97d9bc; }
+  .edge-label.event { fill: #b4ccff; }
+  .edge-label.network { fill: #b3e8ce; }
+  .notes { display: grid; grid-template-columns: 1.16fr 1fr .94fr; gap: 24px; padding-top: 16px; }
+  .notes > div { border-top: 1px solid var(--rule); padding-top: 12px; }
+  .notes p { margin-top: 6px; font-size: .9rem; color: var(--muted); }
+  .notes .sources { margin-top: 9px; }
+  .feature-index { margin-top: 28px; }
+  .feature-index > h3 { margin-bottom: 8px; }
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 650px; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 8px 12px; text-align: left; font-size: .875rem; }
+  thead th { border-top: 1px solid var(--rule); background: var(--paper); }
+  td:last-child { color: var(--muted); }
+  td:nth-child(2) { white-space: nowrap; }
+  .recommendations { border-top: 1px solid var(--rule); }
+  .recommendations article { display: grid; grid-template-columns: minmax(190px, .65fr) minmax(0, 1.7fr); gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .recommendations p + p { margin-top: 6px; }
+  .priority { display: block; color: var(--accent); font-size: .82rem; margin-bottom: 4px; }
+  .invariants { margin-top: 14px; color: var(--muted); }
+  @media (max-width: 760px) {
+    main { padding-block: 28px 48px; }
+    section + section { margin-top: 52px; }
+    .notes, .recommendations article { grid-template-columns: 1fr; gap: 12px; }
+  }
+  @page { size: A3 landscape; margin: 14mm; }
+  @media print {
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    main { max-width: none; padding: 0; }
+    nav { display: none; }
+    header { margin-bottom: 24px; }
+    section + section { break-before: page; margin-top: 0; }
+    figure, .recommendations article { break-inside: avoid; }
+    .diagram-container, .table-scroll { overflow: visible; }
+    .diagram-container svg, table { min-width: 0; }
+  }
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1>MiBudsClient mimarisi</h1>
-  <p>Windows ve Linux’ta kullanıcı komutlarının kulaklığa, cihaz olaylarının Flet’e ve arka plan işlerinin yerel dosyalara veya sunucuya nasıl ulaştığı. Son bölümde mevcut koddan çıkan mimari düzeltmeler var.</p>
-  <nav aria-label="Mimari belge bölümleri">
-    <a href="#genel">Sistem haritası</a><a href="#bluetooth">Bluetooth ve paketler</a><a href="#olaylar">Flet ve PubSub</a><a href="#api">API ve raporlar</a><a href="#oneriler">Düzeltme önerileri</a>
-  </nav>
+<h1>MiBudsClient mimarisi</h1>
+<p>Windows ve Linux’ta bir kullanıcı eyleminin kulaklığa nasıl ulaştığını ve cihaz verisinin Flet, tepsi ve masaüstü bildirimlerine nasıl döndüğünü gösteren kaynak kod haritası.</p>
+<nav aria-label="Mimari belge bölümleri">
+<a href="#genel">Sistem haritası</a>
+<a href="#ozellikler">Komut yolu</a>
+<a href="#bluetooth">Bluetooth</a>
+<a href="#olaylar">Olaylar ve tepsi</a>
+<a href="#pil">Pil ve bildirimler</a>
+<a href="#gecikme">Düşük gecikme</a>
+<a href="#api">API ve güncellemeler</a>
+<a href="#oneriler">Mimari notlar</a>
+</nav>
 </header>
 
 <section id="genel" aria-labelledby="genel-baslik">
-  <div class="section-head">
-    <h2 id="genel-baslik">Sistem haritası</h2>
-    <p><code>app/application.py</code> arayüzü, controller’ları ve işçileri kurar. Komutlar ilgili özellik controller’ından Bluetooth’a gider. Bluetooth callback’leri ve arka plan sonuçları Flet olay akışında yeniden birleşir.</p>
-  </div>
-  <figure>
-    <div class="diagram-container" tabindex="0" role="region" aria-label="MiBudsClient sistem haritası">
+<div class="section-head">
+<h2 id="genel-baslik">Sistem haritası</h2>
+<p>MiBudsClient tek bir masaüstü sürecinde çalışır. Uygulama kabuğu panelleri ve olay aboneliklerini kurar, özellik paketleri kendi davranışlarını yönetir, altyapı da kulaklıkla ve işletim sistemiyle iletişim kurar.</p>
+</div>
+<figure>
+<div class="diagram-container" tabindex="0" role="region" aria-label="Sistem haritası">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="architecture-genel-title architecture-genel-desc">
-<title id="architecture-genel-title">MiBudsClient sistem haritası</title>
-<desc id="architecture-genel-desc">Kullanıcı komutları Bluetooth’a gider, cihaz ve arka plan olayları tek Flet aboneliği üzerinden Home, Settings ve tepsiye ulaşır.</desc>
-<defs><marker id="architecture-genel-data" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#acb9c8"/></marker><marker id="architecture-genel-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#8cb2f6"/></marker><marker id="architecture-genel-network" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#9bd8ba"/></marker></defs>
+<title id="architecture-genel-title">Sistem haritası</title>
+<desc id="architecture-genel-desc">Masaüstü girişinden Flet kabuğuna, özellik paketlerine ve Bluetooth ile platform altyapısına uzanan ana çalışma yolları.</desc>
+<defs>
+<marker id="architecture-genel-solid" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#aabbd0"/></marker>
+<marker id="architecture-genel-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#96baff"/></marker>
+<marker id="architecture-genel-network" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#97d9bc"/></marker>
+</defs>
 <rect width="1280" height="720" class="paper"/>
-<path d="M368 148H480" class="edge data" marker-end="url(#architecture-genel-data)"/>
-<path d="M800 148H912" class="edge data" marker-end="url(#architecture-genel-data)"/>
-<path d="M1072 204V296" class="edge data" marker-end="url(#architecture-genel-data)"/>
-<path d="M912 352H800" class="edge event" marker-end="url(#architecture-genel-event)"/>
-<path d="M480 352H368" class="edge data" marker-end="url(#architecture-genel-data)"/>
-<path d="M1072 408V504" class="edge data" marker-end="url(#architecture-genel-data)"/>
-<path d="M640 504V408" class="edge event" marker-end="url(#architecture-genel-event)"/>
-<path d="M480 560H368" class="edge network" marker-end="url(#architecture-genel-network)"/>
-<path d="M284 204V236Q284 244 292 244H632Q640 244 640 252V296" class="edge event" marker-end="url(#architecture-genel-event)"/>
-<path d="M1232 172H1248Q1256 172 1256 180V560Q1256 568 1248 568H1232" class="edge data" marker-end="url(#architecture-genel-data)"/>
-<rect x="400.5" y="119" width="47" height="16" rx="2" class="paper"/><text x="424" y="131" text-anchor="middle" class="edge-label">İSTEK</text>
-<rect x="832.5" y="119" width="47" height="16" rx="2" class="paper"/><text x="856" y="131" text-anchor="middle" class="edge-label">KOMUT</text>
-<rect x="1093" y="234" width="54" height="16" rx="2" class="paper"/><text x="1120" y="246" text-anchor="middle" class="edge-label">OTURUM</text>
-<rect x="822" y="323" width="68" height="16" rx="2" class="paper"/><text x="856" y="335" text-anchor="middle" class="edge-label">CALLBACK</text>
-<rect x="386.5" y="323" width="75" height="16" rx="2" class="paper"/><text x="424" y="335" text-anchor="middle" class="edge-label">UI DURUMU</text>
-<rect x="1093" y="443" width="54" height="16" rx="2" class="paper"/><text x="1120" y="455" text-anchor="middle" class="edge-label">RFCOMM</text>
-<rect x="660" y="443" width="40" height="16" rx="2" class="paper"/><text x="680" y="455" text-anchor="middle" class="edge-label">OLAY</text>
-<rect x="379.5" y="531" width="89" height="16" rx="2" class="paper"/><text x="424" y="543" text-anchor="middle" class="edge-label">HTTP / DİSK</text>
-<rect x="382" y="215" width="96" height="16" rx="2" class="paper"/><text x="430" y="227" text-anchor="middle" class="edge-label">TEPSİ / İZLEME</text>
-<rect x="1201" y="444" width="47" height="16" rx="2" class="paper"/><text x="1224.5" y="456" text-anchor="middle" class="edge-label">YAZMA</text>
-<g>
-  <rect x="48" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="116" class="node-meta">Flet düğmeleri · pystray · tam ekran</text>
-  <text x="64" y="143" class="node-title">Kullanıcı ve işletim sistemi</text>
-  <text x="64" y="168" class="node-copy">Home ve Settings işlemleri</text>
-  <text x="64" y="186" class="node-copy">Tepsi ve pencere olayları</text>
+<rect x="24" y="28" width="1232" height="180" rx="10" class="zone"/><text x="40" y="47" class="zone-name">UYGULAMA   ·   app/</text>
+<rect x="24" y="236" width="1232" height="180" rx="10" class="zone"/><text x="40" y="255" class="zone-name">ÖZELLİKLER   ·   features/</text>
+<rect x="24" y="444" width="1232" height="180" rx="10" class="zone"/><text x="40" y="463" class="zone-name">ALTYAPI   ·   infrastructure/</text>
+<path d="M368 128H476" class="edge solid" marker-end="url(#architecture-genel-solid)"/>
+<path d="M804 128H912" class="edge solid" marker-end="url(#architecture-genel-solid)"/>
+<path d="M1076 192V272" class="edge solid" marker-end="url(#architecture-genel-solid)"/>
+<path d="M1076 400V480" class="edge solid" marker-end="url(#architecture-genel-solid)"/>
+<path d="M912 544H804" class="edge solid" marker-end="url(#architecture-genel-solid)"/>
+<path d="M640 272V192" class="edge event" marker-end="url(#architecture-genel-event)"/>
+<path d="M204 480V400" class="edge network" marker-end="url(#architecture-genel-network)"/>
+<g class="edge-caption"><rect x="399" y="105" width="46" height="17" rx="2" class="paper"/><text x="422" y="117" text-anchor="middle" class="edge-label solid">KURAR</text></g>
+<g class="edge-caption"><rect x="831.5" y="105" width="53" height="17" rx="2" class="paper"/><text x="858" y="117" text-anchor="middle" class="edge-label solid">BAĞLAR</text></g>
+<g class="edge-caption"><rect x="1084" y="224" width="46" height="17" rx="2" class="paper"/><text x="1090" y="236" text-anchor="start" class="edge-label solid">EYLEM</text></g>
+<g class="edge-caption"><rect x="1084" y="432" width="46" height="17" rx="2" class="paper"/><text x="1090" y="444" text-anchor="start" class="edge-label solid">KOMUT</text></g>
+<g class="edge-caption"><rect x="824.5" y="521" width="67" height="17" rx="2" class="paper"/><text x="858" y="533" text-anchor="middle" class="edge-label solid">GÖNDERİM</text></g>
+<g class="edge-caption"><rect x="648" y="224" width="40" height="17" rx="2" class="paper"/><text x="654" y="236" text-anchor="start" class="edge-label event">OLAY</text></g>
+<g class="edge-caption"><rect x="212" y="432" width="74" height="17" rx="2" class="paper"/><text x="218" y="444" text-anchor="start" class="edge-label network">HTTP / OS</text></g>
+<g class="diagram-node standard">
+<rect x="40" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="76" width="50" height="16" rx="3" class="node-badge"/>
+<text x="63" y="88" class="node-type">GİRİŞ</text>
+<text x="56" y="115" class="node-title">Masaüstü başlatıcı</text>
+<text x="56" y="135" class="node-meta">main.py</text>
+<text x="56" y="159" class="node-copy">Tek örnek kontrolü · TCP 65432</text>
+<text x="56" y="177" class="node-copy">Flet başlatma ve son temizlik</text>
 </g>
-<g>
-  <rect x="480" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="116" class="node-meta">features/</text>
-  <text x="496" y="143" class="node-title">Özellik controller’ları</text>
-  <text x="496" y="168" class="node-copy">İstekler ve arka plan işlemleri</text>
-  <text x="496" y="186" class="node-copy">Otomatik Oyun Modu kararları</text>
+<g class="diagram-node focus">
+<rect x="476" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="76" width="64" height="16" rx="3" class="node-badge"/>
+<text x="499" y="88" class="node-type">KURULUM</text>
+<text x="492" y="115" class="node-title">Uygulama bileşimi</text>
+<text x="492" y="135" class="node-meta">app/application.py</text>
+<text x="492" y="159" class="node-copy">Controller’lar, arka plan işleri ve tepsi</text>
+<text x="492" y="177" class="node-copy">Flet PubSub yayıncısı ve UI kilidi</text>
 </g>
-<g>
-  <rect x="912" y="92" width="320" height="112" rx="8" class="focal"/>
-  <text x="928" y="116" class="node-meta">bluetooth/controller.py · commands.py</text>
-  <text x="928" y="143" class="node-title">BTController ve komutlar</text>
-  <text x="928" y="168" class="node-copy">Cihaz yeteneği, oturum ve komut API’si</text>
-  <text x="928" y="186" class="node-copy">Özellik transport’larını bir araya getirir</text>
+<g class="diagram-node standard">
+<rect x="912" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="76" width="57" height="16" rx="3" class="node-badge"/>
+<text x="935" y="88" class="node-type">ARAYÜZ</text>
+<text x="928" y="115" class="node-title">Flet kabuğu ve tepsi</text>
+<text x="928" y="135" class="node-meta">app/ui/ · app/events/</text>
+<text x="928" y="159" class="node-copy">Home, Settings ve ortak bileşenler</text>
+<text x="928" y="177" class="node-copy">Konu aboneleri ve sayfa yenileme</text>
 </g>
-<g>
-  <rect x="48" y="296" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="320" class="node-meta">app/ui/components · system_tray.py</text>
-  <text x="64" y="347" class="node-title">Home, Settings ve tepsi</text>
-  <text x="64" y="372" class="node-copy">Pil, bağlantı ve ayar görünümleri</text>
-  <text x="64" y="390" class="node-copy">Tepsiye oturuma ait durum kopyası</text>
+<g class="diagram-node standard">
+<rect x="40" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="284" width="50" height="16" rx="3" class="node-badge"/>
+<text x="63" y="296" class="node-type">CİHAZ</text>
+<text x="56" y="323" class="node-title">Seçim ve katalog</text>
+<text x="56" y="343" class="node-meta">features/device/</text>
+<text x="56" y="367" class="node-copy">Bağlı adaylar, kimlik ve cihaz görseli</text>
+<text x="56" y="385" class="node-copy">Katalogdan yetenek ve seçenek çıkarımı</text>
 </g>
-<g>
-  <rect x="480" y="296" width="320" height="112" rx="8" class="focal"/>
-  <text x="496" y="320" class="node-meta">app_subscriptions.py · *_events.py</text>
-  <text x="496" y="347" class="node-title">Flet olay yönlendirmesi</text>
-  <text x="496" y="372" class="node-copy">Tek PubSub aboneliği ve UI döngüsü</text>
-  <text x="496" y="390" class="node-copy">Mesaj türüne göre işleyici</text>
+<g class="diagram-node standard">
+<rect x="476" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="284" width="100" height="16" rx="3" class="node-badge"/>
+<text x="499" y="296" class="node-type">CİHAZ DURUMU</text>
+<text x="492" y="323" class="node-title">Pil ve genel ayarlar</text>
+<text x="492" y="343" class="node-meta">features/battery/ · features/settings/</text>
+<text x="492" y="367" class="node-copy">Pil okuma, gösterge ve bildirim</text>
+<text x="492" y="385" class="node-copy">Dil ve otomatik başlatma</text>
 </g>
-<g>
-  <rect x="912" y="296" width="320" height="112" rx="8" class="node"/>
-  <text x="928" y="320" class="node-meta">bluetooth/link/session.py</text>
-  <text x="928" y="347" class="node-title">Bluetooth oturumu</text>
-  <text x="928" y="372" class="node-copy">Cihaz seçimi, bağlantı ve yeniden deneme</text>
-  <text x="928" y="390" class="node-copy">Callback’ler uygulama katmanında yayınlanır</text>
+<g class="diagram-node standard">
+<rect x="912" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="284" width="85" height="16" rx="3" class="node-badge"/>
+<text x="935" y="296" class="node-type">KONTROLLER</text>
+<text x="928" y="323" class="node-title">Özellik panelleri</text>
+<text x="928" y="343" class="node-meta">features/{gestures,equalizer,noise,latency}/</text>
+<text x="928" y="367" class="node-copy">Jest, EQ, gürültü kontrolü ve gecikme</text>
+<text x="928" y="385" class="node-copy">Görünüm ve controller aynı pakette</text>
 </g>
-<g>
-  <rect x="48" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="528" class="node-meta">mibuds_api.py · user_preferences.py</text>
-  <text x="64" y="555" class="node-title">API ve yerel depolama</text>
-  <text x="64" y="580" class="node-copy">Katalog, görseller, hata API’si</text>
-  <text x="64" y="598" class="node-copy">Önbellek, rapor kuyruğu ve tercihler</text>
+<g class="diagram-node standard">
+<rect x="40" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="492" width="71" height="16" rx="3" class="node-badge"/>
+<text x="63" y="504" class="node-type">PLATFORM</text>
+<text x="56" y="531" class="node-title">Masaüstü ve HTTP</text>
+<text x="56" y="551" class="node-meta">desktop/ · notifications/ · api/</text>
+<text x="56" y="575" class="node-copy">Pencere, tepsi, ses ve bildirim</text>
+<text x="56" y="593" class="node-copy">Katalog, görseller ve rapor istemcileri</text>
 </g>
-<g>
-  <rect x="480" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="528" class="node-meta">CatalogSync · ReportQueue · updater</text>
-  <text x="496" y="555" class="node-title">Arka plan işleri</text>
-  <text x="496" y="580" class="node-copy">Meta veri, görsel ve rapor işleri</text>
-  <text x="496" y="598" class="node-copy">Sürüm denetimi GitHub Releases’ta</text>
+<g class="diagram-node standard">
+<rect x="476" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="492" width="57" height="16" rx="3" class="node-badge"/>
+<text x="499" y="504" class="node-type">TAŞIMA</text>
+<text x="492" y="531" class="node-title">RFCOMM ve RCSP</text>
+<text x="492" y="551" class="node-meta">bluetooth/{link,auth,packets}/</text>
+<text x="492" y="575" class="node-copy">UUID ile servis, auth ve socket</text>
+<text x="492" y="593" class="node-copy">Tek alıcı ve paket dağıtımı</text>
 </g>
-<g>
-  <rect x="912" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="928" y="528" class="node-meta">BluetoothConnection · PacketDispatcher</text>
-  <text x="928" y="555" class="node-title">RFCOMM ve kulaklık</text>
-  <text x="928" y="580" class="node-copy">Windows veya Linux üzerinden SDP</text>
-  <text x="928" y="598" class="node-copy">Tek uygulama okuma yolu ve RCSP</text>
+<g class="diagram-node focus">
+<rect x="912" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="492" width="107" height="16" rx="3" class="node-badge"/>
+<text x="935" y="504" class="node-type">CİHAZ ERİŞİMİ</text>
+<text x="928" y="531" class="node-title">BTController</text>
+<text x="928" y="551" class="node-meta">bluetooth/controller.py · commands.py</text>
+<text x="928" y="575" class="node-copy">Cihaz komutları ve yetenek koşulları</text>
+<text x="928" y="593" class="node-copy">Kimlik, pil ve yapılandırma callback’leri</text>
 </g>
-<path d="M48 656H1232" class="divider"/>
-<path d="M48 684h36" class="edge data" marker-end="url(#architecture-genel-data)"/><text x="96" y="688" class="node-copy">Çağrı, veri veya arayüz güncellemesi</text>
-<path d="M394 684h36" class="edge event" marker-end="url(#architecture-genel-event)"/><text x="442" y="688" class="node-copy">Asenkron olay</text>
-<path d="M740 684h36" class="edge network" marker-end="url(#architecture-genel-network)"/><text x="788" y="688" class="node-copy">HTTP veya yerel depolama</text>
+<path d="M40 650H1240" class="rule"/>
+<path d="M40 678H76" class="edge solid" marker-end="url(#architecture-genel-solid)"/><text x="89" y="683" class="legend-label">Doğrudan çağrı / veri</text>
+<path d="M314 678H350" class="edge event" marker-end="url(#architecture-genel-event)"/><text x="363" y="683" class="legend-label">Asenkron olay / sonuç</text>
+<path d="M588 678H624" class="edge network" marker-end="url(#architecture-genel-network)"/><text x="637" y="683" class="legend-label">Ağ / işletim sistemi</text>
 </svg>
 </div>
-    <figcaption class="notes">
-      <div><h3>Başlatma ve kapanış</h3><p>Tek örnek kontrolü 65432 portunu kullanır. <code>ApplicationShutdown</code> kayıtlı kapatma işlemlerini ters sırada yürütür.</p><a href="../main.py">main.py</a> · <a href="../app/shutdown.py">shutdown.py</a></div>
-      <div><h3>Özellik sınırı</h3><p><code>DeviceCommands</code> katalog ve oturum koşullarını değerlendirir. Özellik transport’ları komutu ortak RFCOMM bağlantısına yazar. Oturum yönetimi bağlantıyı açma, yeniden deneme ve kapatma işlerini yürütür.</p><a href="../infrastructure/bluetooth/controller.py">BTController</a> · <a href="../infrastructure/bluetooth/commands.py">DeviceCommands</a></div>
-      <div><h3>Yerel kaynaklar</h3><p>Seçili cihaz, dil ve otomatik mod kuralları kullanıcı tercihlerindedir. Çeviri, görseller ve çevrimdışı katalog <code>assets/</code> altında durur.</p><a href="../app/preferences.py">Kullanıcı tercihleri</a> · <a href="../assets/device_catalog.json">Paket kataloğu</a></div>
-    </figcaption>
-  </figure>
+<figcaption class="notes">
+<div><h3>Başlatma sırası</h3><p>Pencere, Home ve Settings kurulduktan sonra PubSub abonelikleri bağlanır. Tepsi, katalog, tam ekran izleyicisi ve Bluetooth dinleyicisi daha sonra çalışmaya başlar.</p><p class="sources"><a href="../app/application.py">Uygulama kurulumu</a> · <a href="../main.py">Giriş noktası</a></p></div>
+<div><h3>Uygulama kapanışı</h3><p>Kapanış bayrağı yeni UI yayınlarını keser. Uygulama kayıtlı işleri ters sırada durdurur ve başlatıcı tek örnek portunu serbest bırakır.</p><p class="sources"><a href="../app/shutdown.py">Kapanış</a> · <a href="../app/single_instance.py">Tek örnek</a></p></div>
+<div><h3>Yerel uygulama verisi</h3><p>Dil, seçili cihaz ve mod kuralları kullanıcı tercihlerindedir. Uygulama çevirileri, görselleri ve başlangıç kataloğunu paket içindeki assets/ dizininden okur.</p><p class="sources"><a href="../app/preferences.py">Tercihler</a> · <a href="../app/resources.py">Kaynak çözümü</a></p></div>
+</figcaption>
+</figure>
+<div class="feature-index">
+<h3>Özellik paketleri</h3>
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">Özellik</th><th scope="col">Paket</th><th scope="col">Sorumluluk</th></tr></thead>
+<tbody><tr><th scope="row">Cihaz</th><td><a href="../features/device/controller.py"><code>features/device/</code></a></td><td>Aday seçimi, kimlik sorgusu, bağlantı paneli, katalog eşitleme ve yetenek çözümü.</td></tr>
+<tr><th scope="row">Pil</th><td><a href="../features/battery/events.py"><code>features/battery/</code></a></td><td>Sorgulama, ham değer ayrıştırma, Home göstergesi ve bağlantı ile kutu bildirimleri.</td></tr>
+<tr><th scope="row">Jestler</th><td><a href="../features/gestures/controller.py"><code>features/gestures/</code></a></td><td>Cihazın desteklediği eylemleri listeler, atamayı okur ve yazar.</td></tr>
+<tr><th scope="row">Ekolayzır</th><td><a href="../features/equalizer/controller.py"><code>features/equalizer/</code></a></td><td>Hazır profil seçimi ve doğrulanmış cihaz durumunun gösterimi.</td></tr>
+<tr><th scope="row">Gürültü kontrolü</th><td><a href="../features/noise/controller.py"><code>features/noise/</code></a></td><td>ANC ve şeffaflık modları ile katalogda tanımlı seviye ve seçenekler.</td></tr>
+<tr><th scope="row">Düşük gecikme</th><td><a href="../features/latency/controller.py"><code>features/latency/</code></a></td><td>Elle mod seçimi, tam ekran algısı, uygulama kuralları ve süreç bekletme.</td></tr>
+<tr><th scope="row">Genel ayarlar</th><td><a href="../features/settings/controller.py"><code>features/settings/</code></a></td><td>Otomatik başlatma ve dil seçimi. Panel birleştirme uygulama kabuğundadır.</td></tr>
+<tr><th scope="row">Tanılama</th><td><a href="../features/diagnostics/error_reports.py"><code>features/diagnostics/</code></a></td><td>F12 debug konsolu, hata raporu görünümü ve kalıcı gönderim kuyruğu.</td></tr>
+<tr><th scope="row">Güncellemeler</th><td><a href="../features/updates/updater.py"><code>features/updates/</code></a></td><td>Kararlı sürüm sorgusu, sürüm karşılaştırması ve Flet güncelleme bildirimi.</td></tr></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="ozellikler" aria-labelledby="ozellikler-baslik">
+<div class="section-head">
+<h2 id="ozellikler-baslik">Bir kontrol kulaklığa nasıl ulaşır?</h2>
+<p>Ayarlar kabuğu hazır panelleri birleştirir. Jest, EQ ve gürültü kontrolü kendi controller’ında iş başlatır. Bluetooth komut katmanı cihazın yeteneklerini ve oturumunu değerlendirir.</p>
+</div>
+<figure>
+<div class="diagram-container" tabindex="0" role="region" aria-label="Bir kontrol kulaklığa nasıl ulaşır?">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="architecture-ozellikler-title architecture-ozellikler-desc">
+<title id="architecture-ozellikler-title">Bir kontrol kulaklığa nasıl ulaşır?</title>
+<desc id="architecture-ozellikler-desc">Hazır Flet görünümünden controller ve özellik transport’una geçen komutun socket, RCSP alıcısı ve olay akışı.</desc>
+<defs>
+<marker id="architecture-ozellikler-solid" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#aabbd0"/></marker>
+<marker id="architecture-ozellikler-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#96baff"/></marker>
+</defs>
+<rect width="1280" height="720" class="paper"/>
+
+<path d="M368 128H476" class="edge solid" marker-end="url(#architecture-ozellikler-solid)"/>
+<path d="M804 128H912" class="edge solid" marker-end="url(#architecture-ozellikler-solid)"/>
+<path d="M1076 192V272" class="edge solid" marker-end="url(#architecture-ozellikler-solid)"/>
+<path d="M912 336H804" class="edge solid" marker-end="url(#architecture-ozellikler-solid)"/>
+<path d="M476 336H368" class="edge solid" marker-end="url(#architecture-ozellikler-solid)"/>
+<path d="M204 400V480" class="edge solid" marker-end="url(#architecture-ozellikler-solid)"/>
+<path d="M368 544H476" class="edge solid" marker-end="url(#architecture-ozellikler-solid)"/>
+<path d="M804 544H912" class="edge event" marker-end="url(#architecture-ozellikler-event)"/>
+<g class="edge-caption"><rect x="385" y="105" width="74" height="17" rx="2" class="paper"/><text x="422" y="117" text-anchor="middle" class="edge-label solid">KULLANICI</text></g>
+<g class="edge-caption"><rect x="835" y="105" width="46" height="17" rx="2" class="paper"/><text x="858" y="117" text-anchor="middle" class="edge-label solid">İŞLEM</text></g>
+<g class="edge-caption"><rect x="1084" y="224" width="60" height="17" rx="2" class="paper"/><text x="1090" y="236" text-anchor="start" class="edge-label solid">YETENEK</text></g>
+<g class="edge-caption"><rect x="838" y="313" width="40" height="17" rx="2" class="paper"/><text x="858" y="325" text-anchor="middle" class="edge-label solid">RCSP</text></g>
+<g class="edge-caption"><rect x="399" y="313" width="46" height="17" rx="2" class="paper"/><text x="422" y="325" text-anchor="middle" class="edge-label solid">YAZIM</text></g>
+<g class="edge-caption"><rect x="212" y="432" width="46" height="17" rx="2" class="paper"/><text x="218" y="444" text-anchor="start" class="edge-label solid">OKUMA</text></g>
+<g class="edge-caption"><rect x="382" y="521" width="80" height="17" rx="2" class="paper"/><text x="422" y="533" text-anchor="middle" class="edge-label solid">AYRIŞTIRMA</text></g>
+<g class="edge-caption"><rect x="835" y="521" width="46" height="17" rx="2" class="paper"/><text x="858" y="533" text-anchor="middle" class="edge-label event">YAYIN</text></g>
+<g class="diagram-node standard">
+<rect x="40" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="76" width="43" height="16" rx="3" class="node-badge"/>
+<text x="63" y="88" class="node-type">FLET</text>
+<text x="56" y="115" class="node-title">Home ve Settings</text>
+<text x="56" y="135" class="node-meta">app/ui/shell/settings_card.py</text>
+<text x="56" y="159" class="node-copy">Panel seçimi ve hızlı kontroller</text>
+<text x="56" y="177" class="node-copy">Görünürlük bağlı cihaza göre hesaplanır</text>
+</g>
+<g class="diagram-node standard">
+<rect x="476" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="76" width="64" height="16" rx="3" class="node-badge"/>
+<text x="499" y="88" class="node-type">ÖZELLİK</text>
+<text x="492" y="115" class="node-title">Görünüm ve controller</text>
+<text x="492" y="135" class="node-meta">features/*/{view,controller}.py</text>
+<text x="492" y="159" class="node-copy">Yükleniyor durumu ve işlem belirteci</text>
+<text x="492" y="177" class="node-copy">Jest, EQ ve gürültü için arka plan işi</text>
+</g>
+<g class="diagram-node focus">
+<rect x="912" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="76" width="50" height="16" rx="3" class="node-badge"/>
+<text x="935" y="88" class="node-type">KOMUT</text>
+<text x="928" y="115" class="node-title">DeviceCommands</text>
+<text x="928" y="135" class="node-meta">infrastructure/bluetooth/commands.py</text>
+<text x="928" y="159" class="node-copy">Yetenek ve oturum koşulları</text>
+<text x="928" y="177" class="node-copy">İşlemi ilgili transport’a aktarır</text>
+</g>
+<g class="diagram-node standard">
+<rect x="40" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="284" width="57" height="16" rx="3" class="node-badge"/>
+<text x="63" y="296" class="node-type">RFCOMM</text>
+<text x="56" y="323" class="node-title">BluetoothConnection</text>
+<text x="56" y="343" class="node-meta">infrastructure/bluetooth/link/connection.py</text>
+<text x="56" y="367" class="node-copy">Açık socket üzerinden bayt akışı</text>
+<text x="56" y="385" class="node-copy">Bağlantı ve oturum yaşam döngüsü</text>
+</g>
+<g class="diagram-node focus">
+<rect x="476" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="284" width="100" height="16" rx="3" class="node-badge"/>
+<text x="499" y="296" class="node-type">YAPILANDIRMA</text>
+<text x="492" y="323" class="node-title">RcspConfigTransport</text>
+<text x="492" y="343" class="node-meta">bluetooth/packets/config_transport.py</text>
+<text x="492" y="367" class="node-copy">Ortak işlem kilidi ve kuşak denetimi</text>
+<text x="492" y="385" class="node-copy">Beklenen yanıt ve okuma onayı</text>
+</g>
+<g class="diagram-node standard">
+<rect x="912" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="284" width="71" height="16" rx="3" class="node-badge"/>
+<text x="935" y="296" class="node-type">PROTOKOL</text>
+<text x="928" y="323" class="node-title">Özellik transport’ları</text>
+<text x="928" y="343" class="node-meta">features/*/{protocol,transport}.py</text>
+<text x="928" y="367" class="node-copy">Koda göre paket kurma ve ayrıştırma</text>
+<text x="928" y="385" class="node-copy">Jest, EQ, gürültü ve gecikme</text>
+</g>
+<g class="diagram-node standard">
+<rect x="40" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="492" width="43" height="16" rx="3" class="node-badge"/>
+<text x="63" y="504" class="node-type">ALIM</text>
+<text x="56" y="531" class="node-title">PacketDispatcher</text>
+<text x="56" y="551" class="node-meta">bluetooth/packets/dispatch.py</text>
+<text x="56" y="575" class="node-copy">Akıştan RCSP çerçevesi çıkarır</text>
+<text x="56" y="593" class="node-copy">Kimlik, pil ve yapılandırmayı ayırır</text>
+</g>
+<g class="diagram-node standard">
+<rect x="476" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="492" width="50" height="16" rx="3" class="node-badge"/>
+<text x="499" y="504" class="node-type">SONUÇ</text>
+<text x="492" y="531" class="node-title">Yanıt ve cihaz bildirimi</text>
+<text x="492" y="551" class="node-meta">config_transport.py · dispatch.py</text>
+<text x="492" y="575" class="node-copy">Bekleyen işlemin yanıtı / durum kaydı</text>
+<text x="492" y="593" class="node-copy">Gereken bildirim ACK’sini dağıtıcı gönderir</text>
+</g>
+<g class="diagram-node standard">
+<rect x="912" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="492" width="85" height="16" rx="3" class="node-badge"/>
+<text x="935" y="504" class="node-type">FLET OLAYI</text>
+<text x="928" y="531" class="node-title">Callback ve yayın</text>
+<text x="928" y="551" class="node-meta">app/application.py · app/events/device.py</text>
+<text x="928" y="575" class="node-copy">İşlem sonuçları ve cihaz abonelikleri</text>
+<text x="928" y="593" class="node-copy">Eski oturumlu yapılandırma kontrolü</text>
+</g>
+<path d="M40 650H1240" class="rule"/>
+<path d="M40 678H76" class="edge solid" marker-end="url(#architecture-ozellikler-solid)"/><text x="89" y="683" class="legend-label">Doğrudan çağrı / veri</text>
+<path d="M314 678H350" class="edge event" marker-end="url(#architecture-ozellikler-event)"/><text x="363" y="683" class="legend-label">Asenkron olay / sonuç</text>
+</svg>
+</div>
+<figcaption class="notes">
+<div><h3>Katalog yetenekleri</h3><p>Cihazın func_list ve extra_data alanları uygulanmış özellikleri ve seçenekleri belirler. Özel EQ ve profil 10 gizlidir, cihazın desteklediği hazır profiller kullanılabilir.</p><p class="sources"><a href="../features/device/catalog/capabilities.py">Yetenek çözümü</a> · <a href="../features/equalizer/view.py">EQ görünümü</a></p></div>
+<div><h3>Sonuçların uygulanması</h3><p>Jest, EQ ve gürültü panelleri bir işlemin sonucunu kendi belirteçleriyle ilişkilendirir. Yapılandırma ve gürültü bildirimleri ayrıca cihaz oturumuna bağlanır.</p><p class="sources"><a href="../features/gestures/controller.py">Jest controller’ı</a> · <a href="../app/events/device.py">Cihaz olayları</a></p></div>
+<div><h3>İlk EQ okuması</h3><p>EQ destekleyen cihazda ilk okuma, Home’daki bağlantı panelini etkiler. Okuma hatasında yeniden deneme bu okuma yolunu tetikleyebilir.</p><p class="sources"><a href="../app/ui/shell/settings_card.py">Ayarlar kabuğu</a> · <a href="../features/equalizer/controller.py">EQ controller’ı</a></p></div>
+</figcaption>
+</figure>
+
 </section>
 
 <section id="bluetooth" aria-labelledby="bluetooth-baslik">
-  <div class="section-head">
-    <h2 id="bluetooth-baslik">Cihaz seçiminden RCSP paketine</h2>
-    <p>Keşif bağlı adayları bulur. Seçilen eşin RFCOMM kanalı tam servis UUID’siyle çözülür. Auth sırasında socket’i doğrulama kodu okur, oturum hazır olunca okuma yolu uygulama dinleyicisine devredilir.</p>
-  </div>
-  <figure>
-    <div class="diagram-container" tabindex="0" role="region" aria-label="Bluetooth bağlantısı ve RCSP paket akışı">
+<div class="section-head">
+<h2 id="bluetooth-baslik">Keşiften hazır Bluetooth oturumuna</h2>
+<p>Uygulama işletim sisteminde bağlı kulaklığı seçer. SDP sorgusu RFCOMM kanalını servis UUID’si üzerinden çözer. Auth başarıyla tamamlandığında soketi normal dinleyici devralır.</p>
+</div>
+<figure>
+<div class="diagram-container" tabindex="0" role="region" aria-label="Keşiften hazır Bluetooth oturumuna">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="architecture-bluetooth-title architecture-bluetooth-desc">
-<title id="architecture-bluetooth-title">Bluetooth bağlantısı ve RCSP paket akışı</title>
-<desc id="architecture-bluetooth-desc">Seçili cihaz keşiften servis çözümü ve doğrulamaya, ardından tek okuyucu ve paket dağıtıcısı yoluyla ilgili özellik işleyicilerine ilerler.</desc>
-<defs><marker id="architecture-bluetooth-data" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#acb9c8"/></marker><marker id="architecture-bluetooth-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#8cb2f6"/></marker><marker id="architecture-bluetooth-network" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#9bd8ba"/></marker></defs>
+<title id="architecture-bluetooth-title">Keşiften hazır Bluetooth oturumuna</title>
+<desc id="architecture-bluetooth-desc">Bağlı adayı seçen oturumun tam servis UUID’siyle RFCOMM kanalı bulması, servisle uyumlu auth ve hata dalları.</desc>
+<defs>
+<marker id="architecture-bluetooth-solid" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#aabbd0"/></marker>
+<marker id="architecture-bluetooth-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#96baff"/></marker>
+</defs>
 <rect width="1280" height="720" class="paper"/>
-<path d="M368 148H480" class="edge data" marker-end="url(#architecture-bluetooth-data)"/>
-<path d="M800 148H912" class="edge data" marker-end="url(#architecture-bluetooth-data)"/>
-<path d="M1072 204V296" class="edge data" marker-end="url(#architecture-bluetooth-data)"/>
-<path d="M912 352H800" class="edge data" marker-end="url(#architecture-bluetooth-data)"/>
-<path d="M480 352H368" class="edge data" marker-end="url(#architecture-bluetooth-data)"/>
-<path d="M112 408V504" class="edge data" marker-end="url(#architecture-bluetooth-data)"/>
-<path d="M216 408V452Q216 460 224 460H632Q640 460 640 468V504" class="edge data" marker-end="url(#architecture-bluetooth-data)"/>
-<path d="M312 408V424Q312 432 320 432H1064Q1072 432 1072 440V504" class="edge event" marker-end="url(#architecture-bluetooth-event)"/>
-<rect x="393.5" y="119" width="61" height="16" rx="2" class="paper"/><text x="424" y="131" text-anchor="middle" class="edge-label">KEŞFET</text>
-<rect x="818.5" y="119" width="75" height="16" rx="2" class="paper"/><text x="856" y="131" text-anchor="middle" class="edge-label">SEÇİLİ EŞ</text>
-<rect x="1086.5" y="235" width="47" height="16" rx="2" class="paper"/><text x="1110" y="247" text-anchor="middle" class="edge-label">KANAL</text>
-<rect x="832.5" y="323" width="47" height="16" rx="2" class="paper"/><text x="856" y="335" text-anchor="middle" class="edge-label">HAZIR</text>
-<rect x="393.5" y="323" width="61" height="16" rx="2" class="paper"/><text x="424" y="335" text-anchor="middle" class="edge-label">BAYTLAR</text>
-<rect x="121.5" y="440" width="89" height="16" rx="2" class="paper"/><text x="166" y="452" text-anchor="middle" class="edge-label">0x02 / 0x0E</text>
-<rect x="479" y="466" width="110" height="16" rx="2" class="paper"/><text x="534" y="478" text-anchor="middle" class="edge-label">RCSP KAYITLARI</text>
-<rect x="925.5" y="412" width="89" height="16" rx="2" class="paper"/><text x="970" y="424" text-anchor="middle" class="edge-label">BİLDİRİMLER</text>
-<g>
-  <rect x="48" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="116" class="node-meta">bluetooth/link/session.py</text>
-  <text x="64" y="143" class="node-title">Cihazı seç ve bağlan</text>
-  <text x="64" y="168" class="node-copy">Tercih edilen veya tek katalog adayı</text>
-  <text x="64" y="186" class="node-copy">Bağlantı, yeniden deneme, kapanış</text>
+
+<path d="M368 128H476" class="edge solid" marker-end="url(#architecture-bluetooth-solid)"/>
+<path d="M804 128H912" class="edge solid" marker-end="url(#architecture-bluetooth-solid)"/>
+<path d="M1076 192V272" class="edge solid" marker-end="url(#architecture-bluetooth-solid)"/>
+<path d="M912 336H804" class="edge solid" marker-end="url(#architecture-bluetooth-solid)"/>
+<path d="M476 336H368" class="edge solid" marker-end="url(#architecture-bluetooth-solid)"/>
+<path d="M640 400V480" class="edge solid" marker-end="url(#architecture-bluetooth-solid)"/>
+<path d="M1240 126H1256Q1264 126 1264 134V534Q1264 542 1256 542H1240" class="edge event" marker-end="url(#architecture-bluetooth-event)"/>
+<g class="edge-caption"><rect x="392" y="105" width="60" height="17" rx="2" class="paper"/><text x="422" y="117" text-anchor="middle" class="edge-label solid">ADAYLAR</text></g>
+<g class="edge-caption"><rect x="811" y="105" width="94" height="17" rx="2" class="paper"/><text x="858" y="117" text-anchor="middle" class="edge-label solid">SEÇİLİ CİHAZ</text></g>
+<g class="edge-caption"><rect x="1084" y="224" width="46" height="17" rx="2" class="paper"/><text x="1090" y="236" text-anchor="start" class="edge-label solid">KANAL</text></g>
+<g class="edge-caption"><rect x="831.5" y="313" width="53" height="17" rx="2" class="paper"/><text x="858" y="325" text-anchor="middle" class="edge-label solid">SERVİS</text></g>
+<g class="edge-caption"><rect x="378.5" y="313" width="87" height="17" rx="2" class="paper"/><text x="422" y="325" text-anchor="middle" class="edge-label solid">AUTH HATASI</text></g>
+<g class="edge-caption"><rect x="648" y="432" width="53" height="17" rx="2" class="paper"/><text x="654" y="444" text-anchor="start" class="edge-label solid">BAŞARI</text></g>
+<g class="edge-caption"><rect x="1170" y="422" width="80" height="17" rx="2" class="paper"/><text x="1244" y="434" text-anchor="end" class="edge-label event">SERVİS YOK</text></g>
+<g class="diagram-node external">
+<rect x="40" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="76" width="121" height="16" rx="3" class="node-badge"/>
+<text x="63" y="88" class="node-type">İŞLETİM SİSTEMİ</text>
+<text x="56" y="115" class="node-title">Bağlı cihaz keşfi</text>
+<text x="56" y="135" class="node-meta">link/discovery.py · windows_discovery.py</text>
+<text x="56" y="159" class="node-copy">Windows yerel keşif ve PowerShell</text>
+<text x="56" y="177" class="node-copy">Linux bluetoothctl</text>
 </g>
-<g>
-  <rect x="480" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="116" class="node-meta">bluetooth/link/discovery.py</text>
-  <text x="496" y="143" class="node-title">Bağlı cihaz keşfi</text>
-  <text x="496" y="168" class="node-copy">Windows native ve PnP yedeği</text>
-  <text x="496" y="186" class="node-copy">Linux bluetoothctl</text>
+<g class="diagram-node standard">
+<rect x="476" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="76" width="57" height="16" rx="3" class="node-badge"/>
+<text x="499" y="88" class="node-type">OTURUM</text>
+<text x="492" y="115" class="node-title">BluetoothSession</text>
+<text x="492" y="135" class="node-meta">infrastructure/bluetooth/link/session.py</text>
+<text x="492" y="159" class="node-copy">Seçilen adresi ve adayları yönetir</text>
+<text x="492" y="177" class="node-copy">Bağlantı, tekrar deneme ve iptal</text>
 </g>
-<g>
-  <rect x="912" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="928" y="116" class="node-meta">bluetooth/link/sdp.py</text>
-  <text x="928" y="143" class="node-title">Tam UUID ile kanal çöz</text>
-  <text x="928" y="168" class="node-copy">Windows Winsock · Linux BlueZ SDP</text>
-  <text x="928" y="186" class="node-copy">Çözülen kanal üzerinden RFCOMM</text>
+<g class="diagram-node standard">
+<rect x="912" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="76" width="36" height="16" rx="3" class="node-badge"/>
+<text x="935" y="88" class="node-type">SDP</text>
+<text x="928" y="115" class="node-title">Tam servis UUID’si</text>
+<text x="928" y="135" class="node-meta">infrastructure/bluetooth/link/sdp.py</text>
+<text x="928" y="159" class="node-copy">FD2D, XiaoAI ve standart SPP aranır</text>
+<text x="928" y="177" class="node-copy">Kanal, seçili cihazın servis kaydından gelir</text>
 </g>
-<g>
-  <rect x="912" y="296" width="320" height="112" rx="8" class="node"/>
-  <text x="928" y="320" class="node-meta">bluetooth/link/connection.py</text>
-  <text x="928" y="347" class="node-title">Servise göre doğrula</text>
-  <text x="928" y="372" class="node-copy">AUTO · FD2D command auth</text>
-  <text x="928" y="390" class="node-copy">XiaoAI ve standart SPP raw auth</text>
+<g class="diagram-node standard">
+<rect x="912" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="284" width="57" height="16" rx="3" class="node-badge"/>
+<text x="935" y="296" class="node-type">SOCKET</text>
+<text x="928" y="323" class="node-title">RFCOMM açılışı</text>
+<text x="928" y="343" class="node-meta">infrastructure/bluetooth/link/connection.py</text>
+<text x="928" y="367" class="node-copy">Uygun servis kanalıyla socket.connect</text>
+<text x="928" y="385" class="node-copy">Bağlantı bütçesi ve iptal sinyali</text>
 </g>
-<g>
-  <rect x="480" y="296" width="320" height="112" rx="8" class="focal"/>
-  <text x="496" y="320" class="node-meta">BluetoothSession.listen() · BTController</text>
-  <text x="496" y="347" class="node-title">Tek uygulama okuyucusu</text>
-  <text x="496" y="372" class="node-copy">Önceden okunan baytlar ve socket verisi</text>
-  <text x="496" y="390" class="node-copy">Oturum ve transport eşleşmesi</text>
+<g class="diagram-node focus">
+<rect x="476" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="284" width="43" height="16" rx="3" class="node-badge"/>
+<text x="499" y="296" class="node-type">AUTH</text>
+<text x="492" y="323" class="node-title">Servise göre auth</text>
+<text x="492" y="343" class="node-meta">bluetooth/link/connection.py</text>
+<text x="492" y="367" class="node-copy">FD2D  ·  CommandAuthSession</text>
+<text x="492" y="385" class="node-copy">XiaoAI / standart SPP  ·  RawAuthSession</text>
 </g>
-<g>
-  <rect x="48" y="296" width="320" height="112" rx="8" class="focal"/>
-  <text x="64" y="320" class="node-meta">bluetooth/packets/dispatch.py</text>
-  <text x="64" y="347" class="node-title">RCSP paket dağıtıcısı</text>
-  <text x="64" y="372" class="node-copy">Parçalı baytları tam çerçeveye çevirir</text>
-  <text x="64" y="390" class="node-copy">Kimlik, pil, yapılandırma ve ACK</text>
+<g class="diagram-node error">
+<rect x="40" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="284" width="43" height="16" rx="3" class="node-badge"/>
+<text x="63" y="296" class="node-type">HATA</text>
+<text x="56" y="323" class="node-title">Auth başarısız</text>
+<text x="56" y="343" class="node-meta">bluetooth/link/connection.py</text>
+<text x="56" y="367" class="node-copy">Socket kapatılır, oturum hazır olmaz</text>
+<text x="56" y="385" class="node-copy">Hata bağlantı akışına döner</text>
 </g>
-<g>
-  <rect x="48" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="528" class="node-meta">IdentitySession · BatteryPolling</text>
-  <text x="64" y="555" class="node-title">Kimlik ve pil</text>
-  <text x="64" y="580" class="node-copy">Ortak GetTargetInfo sıra sayacı</text>
-  <text x="64" y="598" class="node-copy">Pil akışı ve bağlantı sağlığı</text>
+<g class="diagram-node focus">
+<rect x="476" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="492" width="50" height="16" rx="3" class="node-badge"/>
+<text x="499" y="504" class="node-type">HAZIR</text>
+<text x="492" y="531" class="node-title">Dinleyiciye devir</text>
+<text x="492" y="551" class="node-meta">bluetooth/link/session.py</text>
+<text x="492" y="575" class="node-copy">Auth okuyucusu tamamlanır</text>
+<text x="492" y="593" class="node-copy">Hazır oturum ve tek normal alıcı</text>
 </g>
-<g>
-  <rect x="480" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="528" class="node-meta">config_transport.py · */transport.py</text>
-  <text x="496" y="555" class="node-title">Özellik transport’ları</text>
-  <text x="496" y="580" class="node-copy">EQ, dokunma, ANC ve gecikme</text>
-  <text x="496" y="598" class="node-copy">Oturuma bağlı komut ve bildirimler</text>
+<g class="diagram-node error">
+<rect x="912" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="492" width="43" height="16" rx="3" class="node-badge"/>
+<text x="935" y="504" class="node-type">HATA</text>
+<text x="928" y="531" class="node-title">Kullanılabilir servis yok</text>
+<text x="928" y="551" class="node-meta">bluetooth/link/connection.py</text>
+<text x="928" y="575" class="node-copy">Başarılı kanal ve socket açılışı gerekir</text>
+<text x="928" y="593" class="node-copy">Bağlantı girişimi hatayla sonuçlanır</text>
 </g>
-<g>
-  <rect x="912" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="928" y="528" class="node-meta">PacketDispatcher · BTController</text>
-  <text x="928" y="555" class="node-title">ACK ve olaylar</text>
-  <text x="928" y="580" class="node-copy">Gerektiğinde RFCOMM ACK</text>
-  <text x="928" y="598" class="node-copy">config_callback ve noise_callback</text>
-</g>
-<path d="M48 656H1232" class="divider"/>
-<path d="M48 684h36" class="edge data" marker-end="url(#architecture-bluetooth-data)"/><text x="96" y="688" class="node-copy">Çağrı, veri veya arayüz güncellemesi</text>
-<path d="M394 684h36" class="edge event" marker-end="url(#architecture-bluetooth-event)"/><text x="442" y="688" class="node-copy">Asenkron olay</text>
+<path d="M40 650H1240" class="rule"/>
+<path d="M40 678H76" class="edge solid" marker-end="url(#architecture-bluetooth-solid)"/><text x="89" y="683" class="legend-label">Doğrudan çağrı / veri</text>
+<path d="M314 678H350" class="edge event" marker-end="url(#architecture-bluetooth-event)"/><text x="363" y="683" class="legend-label">Asenkron olay / sonuç</text>
 </svg>
 </div>
-    <figcaption class="notes">
-      <div><h3>Bağlantı sınırı</h3><p>Kullanılabilir servis kanalı bulunamazsa deneme başarısız olur. Auth hatasında socket kapanır. Bir sonraki yeniden bağlanma denemesini <code>BluetoothSession</code> yönetir.</p><a href="../infrastructure/bluetooth/link/session.py">Oturum ve yeniden deneme</a> · <a href="../infrastructure/bluetooth/link/connection.py">RFCOMM ve auth</a></div>
-      <div><h3>Paket sırası ve oturum</h3><p>Tek dinleyici gelen baytları <code>PacketDispatcher</code>’a verir. Kimlik ve pil kayıtları tamamlanmış çerçevelerden okunur. Ortak yapılandırma kanalı bekleyen yanıtı eşleştirir. Bildirim ACK’sini dağıtıcı gönderir.</p><a href="../infrastructure/bluetooth/packets/dispatch.py">Paket dağıtımı</a> · <a href="../infrastructure/bluetooth/packets/config_transport.py">Yapılandırma kanalı</a></div>
-      <div><h3>Pil kontrolü</h3><p>Otomatik sorgu uygulama etkinliğine bağlıdır. Üç yanıtsız denemeden sonra pil göstergesi ve bağlantı sağlığı ayrı değerlendirilir. Sağlık kararı son RFCOMM trafiğini dikkate alır.</p><a href="../features/battery/polling.py">BatteryPolling</a> · <a href="battery-management.html">Ayrıntılı pil diyagramı</a></div>
-    </figcaption>
-  </figure>
+<figcaption class="notes">
+<div><h3>Keşif ve servis çözümü</h3><p>Bağlı aday keşfi hangi cihazı seçeceğini belirler. SDP sorgusu o cihazın tam servis UUID’sini kullanır. Servis çözümü başarısız olursa kanal taramasına geçilmez.</p><p class="sources"><a href="../infrastructure/bluetooth/link/discovery.py">Aday keşfi</a> · <a href="../infrastructure/bluetooth/link/sdp.py">SDP</a></p></div>
+<div><h3>Auth ve alıcı</h3><p>Servis tipi auth yöntemini belirler. Auth başarısız olduğunda aynı girişim başka serviste veya doğrudan komut modunda sürmez. Hazır bağlantının alımı dinleyiciye devredilir.</p><p class="sources"><a href="../infrastructure/bluetooth/link/connection.py">Bağlantı ve auth</a> · <a href="rfcomm-services.md">RFCOMM notları</a></p></div>
+<div><h3>Oturum ömrü</h3><p>Cihaz değişimi, iptal ve kopma bağlantı durumunu günceller. Oturum sıfırlaması akış ayrıştırıcısını ve bekleyen yapılandırma işlerini temizler.</p><p class="sources"><a href="../infrastructure/bluetooth/link/session.py">Oturum</a> · <a href="../infrastructure/bluetooth/controller.py">Bluetooth controller</a></p></div>
+</figcaption>
+</figure>
+
 </section>
 
 <section id="olaylar" aria-labelledby="olaylar-baslik">
-  <div class="section-head">
-    <h2 id="olaylar-baslik">Arka plan olaylarından Flet’e</h2>
-    <p>Üreticiler <code>PubSubTopic</code> üyesini ve mesaj verisini ayrı geçirir. Flet, mesajı ilgili asenkron aboneye UI döngüsünde ulaştırır. İşleyiciler ortak UI kilidi altında çalışır.</p>
-  </div>
-  <figure>
-    <div class="diagram-container" tabindex="0" role="region" aria-label="Flet PubSub ve cihaz olayları">
+<div class="section-head">
+<h2 id="olaylar-baslik">Flet olayları ve tepsi</h2>
+<p>Bluetooth callback’leri ve arka plan işleri konu bazlı mesaj yayınlar. Flet her konuya bir işleyici bağlar. Tepsiden gelen cihaz komutları oturum ve yetenek denetiminden geçer.</p>
+</div>
+<figure>
+<div class="diagram-container" tabindex="0" role="region" aria-label="Flet olayları ve tepsi">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="architecture-olaylar-title architecture-olaylar-desc">
-<title id="architecture-olaylar-title">Flet PubSub ve cihaz olayları</title>
-<desc id="architecture-olaylar-desc">İşçiler ve arayüz olayları Flet konuları üzerinden ilgili abonelere ulaşır. İşleyiciler Home, Settings, tepsi, bildirim ve uygulama durumunu günceller.</desc>
-<defs><marker id="architecture-olaylar-data" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#acb9c8"/></marker><marker id="architecture-olaylar-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#8cb2f6"/></marker><marker id="architecture-olaylar-network" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#9bd8ba"/></marker></defs>
+<title id="architecture-olaylar-title">Flet olayları ve tepsi</title>
+<desc id="architecture-olaylar-desc">Bluetooth, işçi ve tepsi üreticilerinin PubSub konularından ortak UI kilidiyle çalışan abonelere ve arayüze yönlenmesi.</desc>
+<defs>
+<marker id="architecture-olaylar-solid" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#aabbd0"/></marker>
+<marker id="architecture-olaylar-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#96baff"/></marker>
+</defs>
 <rect width="1280" height="720" class="paper"/>
-<path d="M368 148H480" class="edge event" marker-end="url(#architecture-olaylar-event)"/>
-<path d="M800 148H912" class="edge event" marker-end="url(#architecture-olaylar-event)"/>
-<path d="M980 204V240Q980 248 972 248H216Q208 248 208 256V296" class="edge data" marker-end="url(#architecture-olaylar-data)"/>
-<path d="M1072 204V296" class="edge data" marker-end="url(#architecture-olaylar-data)"/>
-<path d="M912 352H800" class="edge data" marker-end="url(#architecture-olaylar-data)"/>
-<path d="M628 408V504" class="edge event" marker-end="url(#architecture-olaylar-event)"/>
-<path d="M1072 408V504" class="edge data" marker-end="url(#architecture-olaylar-data)"/>
-<path d="M968 408V460Q968 468 960 468H700Q692 468 692 476V504" class="edge data" marker-end="url(#architecture-olaylar-data)"/>
-<rect x="400.5" y="119" width="47" height="16" rx="2" class="paper"/><text x="424" y="131" text-anchor="middle" class="edge-label">YAYIN</text>
-<rect x="815" y="119" width="82" height="16" rx="2" class="paper"/><text x="856" y="131" text-anchor="middle" class="edge-label">UI DÖNGÜSÜ</text>
-<rect x="714" y="219" width="68" height="16" rx="2" class="paper"/><text x="748" y="231" text-anchor="middle" class="edge-label">UYGULAMA</text>
-<rect x="1088.5" y="246" width="47" height="16" rx="2" class="paper"/><text x="1112" y="258" text-anchor="middle" class="edge-label">CİHAZ</text>
-<rect x="811.5" y="323" width="89" height="16" rx="2" class="paper"/><text x="856" y="335" text-anchor="middle" class="edge-label">PİL / DURUM</text>
-<rect x="538" y="440" width="68" height="16" rx="2" class="paper"/><text x="572" y="452" text-anchor="middle" class="edge-label">BİLDİRİM</text>
-<rect x="1085.5" y="442" width="75" height="16" rx="2" class="paper"/><text x="1123" y="454" text-anchor="middle" class="edge-label">UI DURUMU</text>
-<rect x="748.5" y="440" width="103" height="16" rx="2" class="paper"/><text x="800" y="452" text-anchor="middle" class="edge-label">DURUM KOPYASI</text>
-<g>
-  <rect x="48" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="116" class="node-meta">app/application.py · controller callback’leri</text>
-  <text x="64" y="143" class="node-title">Olay üreticileri</text>
-  <text x="64" y="168" class="node-copy">Bluetooth, katalog, oyun izleyicisi</text>
-  <text x="64" y="186" class="node-copy">Pencere ve sistem tepsisi</text>
+
+<path d="M368 128H476" class="edge event" marker-end="url(#architecture-olaylar-event)"/>
+<path d="M804 128H912" class="edge event" marker-end="url(#architecture-olaylar-event)"/>
+<path d="M1076 192V272" class="edge event" marker-end="url(#architecture-olaylar-event)"/>
+<path d="M912 336H804" class="edge event" marker-end="url(#architecture-olaylar-event)"/>
+<path d="M912 300H872Q864 300 864 292V240Q864 232 856 232H224Q216 232 216 240V272" class="edge event" marker-end="url(#architecture-olaylar-event)"/>
+<path d="M204 400V480" class="edge solid" marker-end="url(#architecture-olaylar-solid)"/>
+<path d="M608 400V424Q608 432 600 432H312Q304 432 304 440V480" class="edge solid" marker-end="url(#architecture-olaylar-solid)"/>
+<path d="M1080 400V436Q1080 444 1072 444H658Q650 444 650 452V480" class="edge event" marker-end="url(#architecture-olaylar-event)"/>
+<path d="M804 544H912" class="edge solid" marker-end="url(#architecture-olaylar-solid)"/>
+<path d="M1240 532H1256Q1264 532 1264 524V136Q1264 128 1256 128H1240" class="edge event" marker-end="url(#architecture-olaylar-event)"/>
+<g class="edge-caption"><rect x="388.5" y="105" width="67" height="17" rx="2" class="paper"/><text x="422" y="117" text-anchor="middle" class="edge-label event">CALLBACK</text></g>
+<g class="edge-caption"><rect x="831.5" y="105" width="53" height="17" rx="2" class="paper"/><text x="858" y="117" text-anchor="middle" class="edge-label event">PUBSUB</text></g>
+<g class="edge-caption"><rect x="1084" y="224" width="53" height="17" rx="2" class="paper"/><text x="1090" y="236" text-anchor="start" class="edge-label event">TESLİM</text></g>
+<g class="edge-caption"><rect x="835" y="313" width="46" height="17" rx="2" class="paper"/><text x="858" y="325" text-anchor="middle" class="edge-label event">CİHAZ</text></g>
+<g class="edge-caption"><rect x="449.5" y="202" width="101" height="17" rx="2" class="paper"/><text x="500" y="214" text-anchor="middle" class="edge-label event">DİĞER KONULAR</text></g>
+<g class="edge-caption"><rect x="212" y="432" width="80" height="17" rx="2" class="paper"/><text x="218" y="444" text-anchor="start" class="edge-label solid">GÜNCELLEME</text></g>
+<g class="edge-caption"><rect x="417" y="404" width="46" height="17" rx="2" class="paper"/><text x="440" y="416" text-anchor="middle" class="edge-label solid">DURUM</text></g>
+<g class="edge-caption"><rect x="808" y="416" width="94" height="17" rx="2" class="paper"/><text x="855" y="428" text-anchor="middle" class="edge-label event">TEPSİ EYLEMİ</text></g>
+<g class="edge-caption"><rect x="835" y="521" width="46" height="17" rx="2" class="paper"/><text x="858" y="533" text-anchor="middle" class="edge-label solid">DURUM</text></g>
+<g class="edge-caption"><rect x="1204" y="400" width="46" height="17" rx="2" class="paper"/><text x="1244" y="412" text-anchor="end" class="edge-label event">EYLEM</text></g>
+<g class="diagram-node standard">
+<rect x="40" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="76" width="64" height="16" rx="3" class="node-badge"/>
+<text x="63" y="88" class="node-type">ÜRETİCİ</text>
+<text x="56" y="115" class="node-title">Callback ve arka plan işleri</text>
+<text x="56" y="135" class="node-meta">BTController · CatalogSync · controller’lar</text>
+<text x="56" y="159" class="node-copy">Bağlantı, pil, kimlik ve yapılandırma</text>
+<text x="56" y="177" class="node-copy">Katalog, tam ekran ve işlem sonuçları</text>
 </g>
-<g>
-  <rect x="480" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="116" class="node-meta">send_all_on_topic(topic, message)</text>
-  <text x="496" y="143" class="node-title">Flet PubSub</text>
-  <text x="496" y="168" class="node-copy">Konu adı ve mesaj verisi</text>
-  <text x="496" y="186" class="node-copy">Arka plan işçisinden UI döngüsüne</text>
+<g class="diagram-node standard">
+<rect x="476" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="76" width="50" height="16" rx="3" class="node-badge"/>
+<text x="499" y="88" class="node-type">YAYIN</text>
+<text x="492" y="115" class="node-title">publish() ve PubSubTopic</text>
+<text x="492" y="135" class="node-meta">app/application.py · app/events/topics.py</text>
+<text x="492" y="159" class="node-copy">Konu adı ve sözlük yükü</text>
+<text x="492" y="177" class="node-copy">Kapanışta yeni yayınlar durur</text>
 </g>
-<g>
-  <rect x="912" y="92" width="320" height="112" rx="8" class="focal"/>
-  <text x="928" y="116" class="node-meta">app/events/subscriptions.py</text>
-  <text x="928" y="143" class="node-title">Konu abonelikleri</text>
-  <text x="928" y="168" class="node-copy">Asenkron abone ve ortak UI kilidi</text>
-  <text x="928" y="186" class="node-copy">Konu → ilgili işleyici</text>
+<g class="diagram-node focus">
+<rect x="912" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="76" width="43" height="16" rx="3" class="node-badge"/>
+<text x="935" y="88" class="node-type">FLET</text>
+<text x="928" y="115" class="node-title">page.pubsub</text>
+<text x="928" y="135" class="node-meta">app/events/subscriptions.py</text>
+<text x="928" y="159" class="node-copy">Konu bazlı yayın ve abonelik</text>
+<text x="928" y="177" class="node-copy">Asenkron teslim</text>
 </g>
-<g>
-  <rect x="48" y="296" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="320" class="node-meta">AppEvents · LatencyEvents · Raporlar</text>
-  <text x="64" y="347" class="node-title">Uygulama ve özellik olayları</text>
-  <text x="64" y="372" class="node-copy">Pencere, dil, debug, güncelleme</text>
-  <text x="64" y="390" class="node-copy">Tam ekran, gecikme, rapor geri bildirimi</text>
+<g class="diagram-node standard">
+<rect x="40" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="284" width="71" height="16" rx="3" class="node-badge"/>
+<text x="63" y="296" class="node-type">İŞLEYİCİ</text>
+<text x="56" y="323" class="node-title">Uygulama ve özellik olayları</text>
+<text x="56" y="343" class="node-meta">AppEvents · BatteryEvents · LatencyEvents</text>
+<text x="56" y="367" class="node-copy">Dil, pencere, güncelleme ve pil</text>
+<text x="56" y="385" class="node-copy">Tam ekran ve gecikme durumu</text>
 </g>
-<g>
-  <rect x="480" y="296" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="320" class="node-meta">features/battery/notifications.py</text>
-  <text x="496" y="347" class="node-title">Pil ve bağlantı bildirimi</text>
-  <text x="496" y="372" class="node-copy">Bağlandı bildirimi en çok 3 sn bekler</text>
-  <text x="496" y="390" class="node-copy">Kutu geçişleri ve son bilinen pil</text>
+<g class="diagram-node standard">
+<rect x="476" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="284" width="71" height="16" rx="3" class="node-badge"/>
+<text x="499" y="296" class="node-type">İŞLEYİCİ</text>
+<text x="492" y="323" class="node-title">DeviceEvents</text>
+<text x="492" y="343" class="node-meta">app/events/device.py</text>
+<text x="492" y="367" class="node-copy">Kimlik, katalog, yetenek ve bağlantı</text>
+<text x="492" y="385" class="node-copy">Jest, EQ ve gürültü sonuçları</text>
 </g>
-<g>
-  <rect x="912" y="296" width="320" height="112" rx="8" class="focal"/>
-  <text x="928" y="320" class="node-meta">app/events/device.py</text>
-  <text x="928" y="347" class="node-title">DeviceEvents · BatteryEvents</text>
-  <text x="928" y="372" class="node-copy">Pil, katalog, kimlik ve cihaz ayarları</text>
-  <text x="928" y="390" class="node-copy">Cihaz verisini bileşenlere dağıtır</text>
+<g class="diagram-node focus">
+<rect x="912" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="284" width="50" height="16" rx="3" class="node-badge"/>
+<text x="935" y="296" class="node-type">SINIR</text>
+<text x="928" y="323" class="node-title">Konu aboneleri</text>
+<text x="928" y="343" class="node-meta">app/events/subscriptions.py</text>
+<text x="928" y="367" class="node-copy">Ortak UI kilidinde çalışır</text>
+<text x="928" y="385" class="node-copy">Kapanış ve sözlük yükü denetimi</text>
 </g>
-<g>
-  <rect x="480" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="528" class="node-meta">tray_device.py · system_tray.py</text>
-  <text x="496" y="555" class="node-title">Sistem tepsisi</text>
-  <text x="496" y="580" class="node-copy">Geçerli oturumun durum kopyası</text>
-  <text x="496" y="598" class="node-copy">Platform bildirimi ve tepsi komutları</text>
+<g class="diagram-node standard">
+<rect x="40" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="492" width="64" height="16" rx="3" class="node-badge"/>
+<text x="63" y="504" class="node-type">GÖRÜNÜM</text>
+<text x="56" y="531" class="node-title">Home, Settings ve durum</text>
+<text x="56" y="551" class="node-meta">app/ui/page_updates.py</text>
+<text x="56" y="575" class="node-copy">Bağlı panellerin değerleri yenilenir</text>
+<text x="56" y="593" class="node-copy">Yerelleştirme ve tepsi eşitlenir</text>
 </g>
-<g>
-  <rect x="912" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="928" y="528" class="node-meta">HomeControls · SettingsCard</text>
-  <text x="928" y="555" class="node-title">Home ve Settings</text>
-  <text x="928" y="580" class="node-copy">Pil ve bağlantı durumunu gösterir</text>
-  <text x="928" y="598" class="node-copy">Yetenek ve oturuma göre kontroller</text>
+<g class="diagram-node standard">
+<rect x="476" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="492" width="71" height="16" rx="3" class="node-badge"/>
+<text x="499" y="504" class="node-type">İŞLEYİCİ</text>
+<text x="492" y="531" class="node-title">TrayDeviceEvents</text>
+<text x="492" y="551" class="node-meta">app/events/tray_device.py</text>
+<text x="492" y="575" class="node-copy">Oturumlu durum kopyası</text>
+<text x="492" y="593" class="node-copy">EQ, gürültü ve gecikme eylemleri</text>
 </g>
-<path d="M48 656H1232" class="divider"/>
-<path d="M48 684h36" class="edge data" marker-end="url(#architecture-olaylar-data)"/><text x="96" y="688" class="node-copy">Çağrı, veri veya arayüz güncellemesi</text>
-<path d="M394 684h36" class="edge event" marker-end="url(#architecture-olaylar-event)"/><text x="442" y="688" class="node-copy">Asenkron olay</text>
+<g class="diagram-node external">
+<rect x="912" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="492" width="71" height="16" rx="3" class="node-badge"/>
+<text x="935" y="504" class="node-type">MASAÜSTÜ</text>
+<text x="928" y="531" class="node-title">SystemTray</text>
+<text x="928" y="551" class="node-meta">app/ui/system_tray.py</text>
+<text x="928" y="575" class="node-copy">pystray menüsü ve platform tepsisi</text>
+<text x="928" y="593" class="node-copy">Cihaz eylemini olay olarak yayınlar</text>
+</g>
+<path d="M40 650H1240" class="rule"/>
+<path d="M40 678H76" class="edge solid" marker-end="url(#architecture-olaylar-solid)"/><text x="89" y="683" class="legend-label">Doğrudan çağrı / veri</text>
+<path d="M314 678H350" class="edge event" marker-end="url(#architecture-olaylar-event)"/><text x="363" y="683" class="legend-label">Asenkron olay / sonuç</text>
 </svg>
 </div>
-    <figcaption class="notes">
-      <div><h3>Tek pil örneği</h3><p><code>BatteryUpdates</code> geçici temizleme ve gerçek örnek için iki mesaj üretir. <code>BatteryEvents</code> gerçek örneği tepsi, bildirimler ve Home için işler. Geçici mesaj Home’da gösterilir.</p><a href="../features/battery/updates.py">Pil yayını</a> · <a href="../features/battery/events.py">Pil olayları</a></div>
-      <div><h3>Komutun tepsiden dönüşü</h3><p>Tepsi eylemi durum kopyasının oturum numarasını taşır. İşleyici aktif oturumu ve özelliğin desteğini kontrol eder. Profil 10 tepsi seçimlerine açılmaz.</p><a href="../app/events/tray_device.py">Tepsi durum kopyası ve eylemleri</a></div>
-      <div><h3>Görünürlük ve Oyun Modu</h3><p>Home ve Settings kullanılabilir kontrolleri katalog yeteneklerinden seçer. Desteklenen EQ için ilk okuma, bağlantı panelinin durumunu etkiler. Tam ekran olayları düşük gecikme controller’ına gider.</p><a href="../app/ui/shell/settings_card.py">Cihaz kontrolleri</a> · <a href="../features/latency/events.py">Düşük gecikme olayları</a></div>
-    </figcaption>
-  </figure>
+<figcaption class="notes">
+<div><h3>Veri yönü</h3><p>Cihaz bildirimleri ile komut sonuçları arka plandan gelir. Aboneler ilgili paneli günceller. Dil değişiminde çeviri taraması bağlanan kontrolleri günceller.</p><p class="sources"><a href="../app/events/subscriptions.py">Abonelikler</a> · <a href="../app/ui/page_updates.py">Sayfa yenilemesi</a></p></div>
+<div><h3>Oturum denetimi</h3><p>Tepsi eyleminin oturumu aktif bağlantıyla eşleşir. Geçersiz oturumdaki yapılandırma ve gürültü bildirimi UI’a uygulanmaz.</p><p class="sources"><a href="../app/events/tray_device.py">Tepsi eylemleri</a> · <a href="../app/events/device.py">Cihaz olayları</a></p></div>
+<div><h3>Masaüstü entegrasyonu</h3><p>Tepsinin platform backend’i ayrı seçilir. Linux bildirimlerinde D-Bus, Windows tarafında yerel bildirim yolu kullanılır.</p><p class="sources"><a href="../app/ui/system_tray.py">Sistem tepsisi</a> · <a href="../infrastructure/desktop/tray_backend.py">Platform backend’i</a></p></div>
+</figcaption>
+</figure>
+
+</section>
+
+<section id="pil" aria-labelledby="pil-baslik">
+<div class="section-head">
+<h2 id="pil-baslik">Pil örneğinden masaüstü bildirimine</h2>
+<p>Pil paketi Home, tepsi ve bildirimler tarafından farklı amaçlarla kullanılır. Bağlantı bildiriminin zamanlayıcısı ile ilk geçerli pil örneği aynı bildirimi tamamlayabilir.</p>
+</div>
+<figure>
+<div class="diagram-container" tabindex="0" role="region" aria-label="Pil örneğinden masaüstü bildirimine">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="architecture-pil-title architecture-pil-desc">
+<title id="architecture-pil-title">Pil örneğinden masaüstü bildirimine</title>
+<desc id="architecture-pil-desc">Pil sorgusu, RCSP ayrıştırması ve UI yenilemesiyle bağlantı ve kutu bildirimlerinin ayrımı.</desc>
+<defs>
+<marker id="architecture-pil-solid" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#aabbd0"/></marker>
+<marker id="architecture-pil-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#96baff"/></marker>
+<marker id="architecture-pil-network" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#97d9bc"/></marker>
+</defs>
+<rect width="1280" height="720" class="paper"/>
+
+<path d="M368 128H476" class="edge solid" marker-end="url(#architecture-pil-solid)"/>
+<path d="M804 128H912" class="edge solid" marker-end="url(#architecture-pil-solid)"/>
+<path d="M1076 192V272" class="edge event" marker-end="url(#architecture-pil-event)"/>
+<path d="M912 336H804" class="edge solid" marker-end="url(#architecture-pil-solid)"/>
+<path d="M204 400V480" class="edge event" marker-end="url(#architecture-pil-event)"/>
+<path d="M368 544H476" class="edge event" marker-end="url(#architecture-pil-event)"/>
+<path d="M1076 400V436Q1076 444 1068 444H658Q650 444 650 452V480" class="edge event" marker-end="url(#architecture-pil-event)"/>
+<path d="M804 544H912" class="edge network" marker-end="url(#architecture-pil-network)"/>
+<g class="edge-caption"><rect x="382" y="105" width="80" height="17" rx="2" class="paper"/><text x="422" y="117" text-anchor="middle" class="edge-label solid">PİL YANITI</text></g>
+<g class="edge-caption"><rect x="835" y="105" width="46" height="17" rx="2" class="paper"/><text x="858" y="117" text-anchor="middle" class="edge-label solid">ÖRNEK</text></g>
+<g class="edge-caption"><rect x="1084" y="224" width="60" height="17" rx="2" class="paper"/><text x="1090" y="236" text-anchor="start" class="edge-label event">BATTERY</text></g>
+<g class="edge-caption"><rect x="821" y="313" width="74" height="17" rx="2" class="paper"/><text x="858" y="325" text-anchor="middle" class="edge-label solid">UI VERİSİ</text></g>
+<g class="edge-caption"><rect x="212" y="432" width="67" height="17" rx="2" class="paper"/><text x="218" y="444" text-anchor="start" class="edge-label event">BAĞLANDI</text></g>
+<g class="edge-caption"><rect x="378.5" y="521" width="87" height="17" rx="2" class="paper"/><text x="422" y="533" text-anchor="middle" class="edge-label event">ZAMAN AŞIMI</text></g>
+<g class="edge-caption"><rect x="817" y="417" width="94" height="17" rx="2" class="paper"/><text x="864" y="429" text-anchor="middle" class="edge-label event">GERÇEK ÖRNEK</text></g>
+<g class="edge-caption"><rect x="824.5" y="521" width="67" height="17" rx="2" class="paper"/><text x="858" y="533" text-anchor="middle" class="edge-label network">BİLDİRİM</text></g>
+<g class="diagram-node standard">
+<rect x="40" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="76" width="50" height="16" rx="3" class="node-badge"/>
+<text x="63" y="88" class="node-type">SORGU</text>
+<text x="56" y="115" class="node-title">BatteryPolling</text>
+<text x="56" y="135" class="node-meta">features/battery/polling.py</text>
+<text x="56" y="159" class="node-copy">Pencere etkinliğine bağlı otomatik sorgu</text>
+<text x="56" y="177" class="node-copy">Yanıt yoksa RFCOMM trafiğini de değerlendirir</text>
+</g>
+<g class="diagram-node standard">
+<rect x="476" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="76" width="85" height="16" rx="3" class="node-badge"/>
+<text x="499" y="88" class="node-type">KOD ÇÖZÜMÜ</text>
+<text x="492" y="115" class="node-title">BatteryStreamParser</text>
+<text x="492" y="135" class="node-meta">features/battery/stream.py</text>
+<text x="492" y="159" class="node-copy">Sol, sağ ve kutu için ham baytlar</text>
+<text x="492" y="177" class="node-copy">0xFF bilinmiyor · şarj bayrağı</text>
+</g>
+<g class="diagram-node standard">
+<rect x="912" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="76" width="71" height="16" rx="3" class="node-badge"/>
+<text x="935" y="88" class="node-type">CALLBACK</text>
+<text x="928" y="115" class="node-title">BatteryUpdates</text>
+<text x="928" y="135" class="node-meta">features/battery/updates.py</text>
+<text x="928" y="159" class="node-copy">Geçici temizleme ve gerçek örnek</text>
+<text x="928" y="177" class="node-copy">Şarj geçişi için uygulama sesi</text>
+</g>
+<g class="diagram-node standard">
+<rect x="40" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="284" width="57" height="16" rx="3" class="node-badge"/>
+<text x="63" y="296" class="node-type">OTURUM</text>
+<text x="56" y="323" class="node-title">Bağlantı olayı</text>
+<text x="56" y="343" class="node-meta">app/application.py · CONNECTION_EVENT</text>
+<text x="56" y="367" class="node-copy">Bağlandı veya bağlantı kesildi</text>
+<text x="56" y="385" class="node-copy">Olay PubSub üzerinden yayınlanır</text>
+</g>
+<g class="diagram-node standard">
+<rect x="476" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="284" width="64" height="16" rx="3" class="node-badge"/>
+<text x="499" y="296" class="node-type">GÖRÜNÜM</text>
+<text x="492" y="323" class="node-title">Home ve tepsi</text>
+<text x="492" y="343" class="node-meta">battery/view.py · events/tray_device.py</text>
+<text x="492" y="367" class="node-copy">Home: geçici temizleme ve gerçek örnek</text>
+<text x="492" y="385" class="node-copy">Tepsi: son gerçek örnek</text>
+</g>
+<g class="diagram-node focus">
+<rect x="912" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="284" width="100" height="16" rx="3" class="node-badge"/>
+<text x="935" y="296" class="node-type">FLET ABONESİ</text>
+<text x="928" y="323" class="node-title">BatteryEvents</text>
+<text x="928" y="343" class="node-meta">features/battery/events.py</text>
+<text x="928" y="367" class="node-copy">Olayı durum, panel ve bildirime dağıtır</text>
+<text x="928" y="385" class="node-copy">UI yenilemesini çağırır</text>
+</g>
+<g class="diagram-node standard">
+<rect x="40" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="492" width="93" height="16" rx="3" class="node-badge"/>
+<text x="63" y="504" class="node-type">ZAMANLAYICI</text>
+<text x="56" y="531" class="node-title">Bağlantı bildirimi bekleniyor</text>
+<text x="56" y="551" class="node-meta">features/battery/notifications.py</text>
+<text x="56" y="575" class="node-copy">Bağlanınca en çok 3 saniye bekler</text>
+<text x="56" y="593" class="node-copy">İlk geçerli örnek bildirimi tamamlar</text>
+</g>
+<g class="diagram-node focus">
+<rect x="476" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="492" width="121" height="16" rx="3" class="node-badge"/>
+<text x="499" y="504" class="node-type">BİLDİRİM KURALI</text>
+<text x="492" y="531" class="node-title">BatteryNotifications</text>
+<text x="492" y="551" class="node-meta">features/battery/notifications.py</text>
+<text x="492" y="575" class="node-copy">Yinelenen bağlantı olayını atlar</text>
+<text x="492" y="593" class="node-copy">Aynı örnekteki kutu geçişlerini birleştirir</text>
+</g>
+<g class="diagram-node external">
+<rect x="912" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="492" width="71" height="16" rx="3" class="node-badge"/>
+<text x="935" y="504" class="node-type">PLATFORM</text>
+<text x="928" y="531" class="node-title">Yerel masaüstü bildirimi</text>
+<text x="928" y="551" class="node-meta">app/ui/system_tray.py</text>
+<text x="928" y="575" class="node-copy">Linux D-Bus · Windows yerel bildirim</text>
+<text x="928" y="593" class="node-copy">Sessiz pil ve bağlantı bildirimi</text>
+</g>
+<path d="M40 650H1240" class="rule"/>
+<path d="M40 678H76" class="edge solid" marker-end="url(#architecture-pil-solid)"/><text x="89" y="683" class="legend-label">Doğrudan çağrı / veri</text>
+<path d="M314 678H350" class="edge event" marker-end="url(#architecture-pil-event)"/><text x="363" y="683" class="legend-label">Asenkron olay / sonuç</text>
+<path d="M588 678H624" class="edge network" marker-end="url(#architecture-pil-network)"/><text x="637" y="683" class="legend-label">Ağ / işletim sistemi</text>
+</svg>
+</div>
+<figcaption class="notes">
+<div><h3>Tek Bağlandı bildirimi</h3><p>İlk geçerli kulaklık verisi geldiğinde zamanlayıcı iptal edilir. Zaman aşımı önce gelirse mevcut özet kullanılır. Belirteç denetimi eski zaman aşımı mesajını yoksayar.</p><p class="sources"><a href="../features/battery/notifications.py">Bildirim kuralları</a></p></div>
+<div><h3>Gerçek pil ve kutu geçişi</h3><p>Geçici boş örnek yalnız Home’u etkiler. Kutu geçişi aynı örnekteki şarj bayrağı değişimlerinden çıkarılır. Bağlantı kesilince son bilinen özet kullanılabilir.</p><p class="sources"><a href="../features/battery/events.py">Pil dağıtımı</a> · <a href="battery-management.html">Ayrıntılı pil diyagramı</a></p></div>
+<div><h3>Bağlantı sağlığı</h3><p>Otomatik sorgu devre dışıyken de alıcı gelen veriyi işler. Üç yanıtsız denemeden sonra eksik pil verisi ile sessiz kalan RFCOMM hattı ayrı değerlendirilir.</p><p class="sources"><a href="../features/battery/polling.py">Pil sorgusu</a></p></div>
+</figcaption>
+</figure>
+
+</section>
+
+<section id="gecikme" aria-labelledby="gecikme-baslik">
+<div class="section-head">
+<h2 id="gecikme-baslik">Düşük gecikme ve otomatik mod</h2>
+<p>Düşük gecikme özelliği kullanıcının seçtiği modu, cihazın etkin durumundan ayrı tutar. Otomatik karar tam ekran sinyalini, uygulama kurallarını ve süreç takibini birlikte kullanır.</p>
+</div>
+<figure>
+<div class="diagram-container" tabindex="0" role="region" aria-label="Düşük gecikme ve otomatik mod">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="architecture-gecikme-title architecture-gecikme-desc">
+<title id="architecture-gecikme-title">Düşük gecikme ve otomatik mod</title>
+<desc id="architecture-gecikme-desc">Tam ekran izleyicisi, kullanıcı seçimi ve platform kurallarıyla cihazın etkin modunun belirlenmesi.</desc>
+<defs>
+<marker id="architecture-gecikme-solid" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#aabbd0"/></marker>
+<marker id="architecture-gecikme-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#96baff"/></marker>
+</defs>
+<rect width="1280" height="720" class="paper"/>
+
+<path d="M368 128H476" class="edge event" marker-end="url(#architecture-gecikme-event)"/>
+<path d="M640 192V272" class="edge event" marker-end="url(#architecture-gecikme-event)"/>
+<path d="M1080 192V216Q1080 224 1072 224H712Q704 224 704 232V272" class="edge solid" marker-end="url(#architecture-gecikme-solid)"/>
+<path d="M368 336H476" class="edge solid" marker-end="url(#architecture-gecikme-solid)"/>
+<path d="M804 336H912" class="edge solid" marker-end="url(#architecture-gecikme-solid)"/>
+<path d="M640 400V480" class="edge solid" marker-end="url(#architecture-gecikme-solid)"/>
+<path d="M804 544H912" class="edge event" marker-end="url(#architecture-gecikme-event)"/>
+<g class="edge-caption"><rect x="385" y="105" width="74" height="17" rx="2" class="paper"/><text x="422" y="117" text-anchor="middle" class="edge-label event">TAM EKRAN</text></g>
+<g class="edge-caption"><rect x="648" y="224" width="40" height="17" rx="2" class="paper"/><text x="654" y="236" text-anchor="start" class="edge-label event">OLAY</text></g>
+<g class="edge-caption"><rect x="833" y="198" width="74" height="17" rx="2" class="paper"/><text x="870" y="210" text-anchor="middle" class="edge-label solid">KULLANICI</text></g>
+<g class="edge-caption"><rect x="399" y="313" width="46" height="17" rx="2" class="paper"/><text x="422" y="325" text-anchor="middle" class="edge-label solid">KURAL</text></g>
+<g class="edge-caption"><rect x="824.5" y="313" width="67" height="17" rx="2" class="paper"/><text x="858" y="325" text-anchor="middle" class="edge-label solid">BEKLETME</text></g>
+<g class="edge-caption"><rect x="648" y="432" width="80" height="17" rx="2" class="paper"/><text x="654" y="444" text-anchor="start" class="edge-label solid">MOD KOMUTU</text></g>
+<g class="edge-caption"><rect x="835" y="521" width="46" height="17" rx="2" class="paper"/><text x="858" y="533" text-anchor="middle" class="edge-label event">SONUÇ</text></g>
+<g class="diagram-node standard">
+<rect x="40" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="76" width="71" height="16" rx="3" class="node-badge"/>
+<text x="63" y="88" class="node-type">PLATFORM</text>
+<text x="56" y="115" class="node-title">FullscreenGameMonitor</text>
+<text x="56" y="135" class="node-meta">features/latency/game_monitor.py</text>
+<text x="56" y="159" class="node-copy">Windows ve Linux tam ekran algılaması</text>
+<text x="56" y="177" class="node-copy">Linux’ta oturuma göre X11 / Wayland</text>
+</g>
+<g class="diagram-node standard">
+<rect x="476" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="76" width="85" height="16" rx="3" class="node-badge"/>
+<text x="499" y="88" class="node-type">FLET OLAYI</text>
+<text x="492" y="115" class="node-title">LatencyEvents</text>
+<text x="492" y="135" class="node-meta">features/latency/events.py</text>
+<text x="492" y="159" class="node-copy">FULLSCREEN_STATE ve bekletme sonu</text>
+<text x="492" y="177" class="node-copy">Güncel durumu panelde gösterir</text>
+</g>
+<g class="diagram-node standard">
+<rect x="912" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="76" width="50" height="16" rx="3" class="node-badge"/>
+<text x="935" y="88" class="node-type">GİRİŞ</text>
+<text x="928" y="115" class="node-title">Home, Settings ve tepsi</text>
+<text x="928" y="135" class="node-meta">latency/{view,auto_mode}.py · tray_device.py</text>
+<text x="928" y="159" class="node-copy">Kapalı, Otomatik, Açık</text>
+<text x="928" y="177" class="node-copy">Uygulama kuralları ve bekletme seçimi</text>
+</g>
+<g class="diagram-node standard">
+<rect x="40" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="284" width="85" height="16" rx="3" class="node-badge"/>
+<text x="63" y="296" class="node-type">YEREL VERİ</text>
+<text x="56" y="323" class="node-title">Platform kuralları</text>
+<text x="56" y="343" class="node-meta">latency/rules.py · app/preferences.py</text>
+<text x="56" y="367" class="node-copy">Dahil et / hariç tut listeleri</text>
+<text x="56" y="385" class="node-copy">Ayarlar işletim sistemine göre saklanır</text>
+</g>
+<g class="diagram-node focus">
+<rect x="476" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="284" width="50" height="16" rx="3" class="node-badge"/>
+<text x="499" y="296" class="node-type">KARAR</text>
+<text x="492" y="323" class="node-title">LatencyController ve politika</text>
+<text x="492" y="343" class="node-meta">features/latency/{controller,policy}.py</text>
+<text x="492" y="367" class="node-copy">Seçili mod, tam ekran ve kurallar</text>
+<text x="492" y="385" class="node-copy">İstenen cihaz durumu ve bekletme</text>
+</g>
+<g class="diagram-node standard">
+<rect x="912" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="284" width="50" height="16" rx="3" class="node-badge"/>
+<text x="935" y="296" class="node-type">SÜREÇ</text>
+<text x="928" y="323" class="node-title">HoldWatcher</text>
+<text x="928" y="343" class="node-meta">features/latency/hold.py</text>
+<text x="928" y="367" class="node-copy">Uygulama çalışırken modu korur</text>
+<text x="928" y="385" class="node-copy">Süreç kapanınca yeniden değerlendirilir</text>
+</g>
+<g class="diagram-node standard">
+<rect x="476" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="492" width="50" height="16" rx="3" class="node-badge"/>
+<text x="499" y="504" class="node-type">CİHAZ</text>
+<text x="492" y="531" class="node-title">LatencyDevice ve transport</text>
+<text x="492" y="551" class="node-meta">features/latency/{device,transport}.py</text>
+<text x="492" y="575" class="node-copy">BTController ile yazım / okuma</text>
+<text x="492" y="593" class="node-copy">Etkin durum ve varsa hata bilgisi</text>
+</g>
+<g class="diagram-node standard">
+<rect x="912" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="492" width="50" height="16" rx="3" class="node-badge"/>
+<text x="935" y="504" class="node-type">SONUÇ</text>
+<text x="928" y="531" class="node-title">Etkin mod ve geri bildirim</text>
+<text x="928" y="551" class="node-meta">features/latency/events.py</text>
+<text x="928" y="575" class="node-copy">Güncel cihaz durumu ve tetikleyen uygulama</text>
+<text x="928" y="593" class="node-copy">Home ve tepsi için görünür sonuç</text>
+</g>
+<path d="M40 650H1240" class="rule"/>
+<path d="M40 678H76" class="edge solid" marker-end="url(#architecture-gecikme-solid)"/><text x="89" y="683" class="legend-label">Doğrudan çağrı / veri</text>
+<path d="M314 678H350" class="edge event" marker-end="url(#architecture-gecikme-event)"/><text x="363" y="683" class="legend-label">Asenkron olay / sonuç</text>
+</svg>
+</div>
+<figcaption class="notes">
+<div><h3>Otomatik karar</h3><p>Dahil edilen uygulama veya hariç tutulanlar dışında kalan tam ekran uygulama düşük gecikmeyi tetikleyebilir. Bekletme etkinse mod, ilgili süreç açıkken korunabilir.</p><p class="sources"><a href="../features/latency/policy.py">Karar işlevi</a> · <a href="../features/latency/controller.py">Controller</a></p></div>
+<div><h3>Platform sinyali</h3><p>Tam ekran izleyicisi platforma ve masaüstü oturumuna göre algılama yolunu seçer. Wayland desteğinin ayrıntıları masaüstü belgesinde yer alır.</p><p class="sources"><a href="../features/latency/game_monitor.py">İzleyici</a> · <a href="wayland.md">Wayland</a></p></div>
+<div><h3>Donanım geri bildirimi</h3><p>Uygulama seçili modu ve cihazdan okunan etkin modu ayrı gösterir. Oturum ve yetenek değişiminde controller cihaz durumunu yeniden değerlendirir.</p><p class="sources"><a href="../features/latency/device.py">Cihaz durumu</a> · <a href="../features/latency/events.py">Flet olayları</a></p></div>
+</figcaption>
+</figure>
+
 </section>
 
 <section id="api" aria-labelledby="api-baslik">
-  <div class="section-head">
-    <h2 id="api-baslik">Katalog ve hata raporu akışları</h2>
-    <p>Katalog ve görsel istekleri arka plan işçisinde çalışır. Raporlanabilir Bluetooth hataları otomatik kuyruğa alınır. Diğer raporlar kullanıcı onayıyla aynı kuyruğa girer.</p>
-  </div>
-  <figure>
-    <div class="diagram-container" tabindex="0" role="region" aria-label="Katalog, önbellek ve hata raporlama">
+<div class="section-head">
+<h2 id="api-baslik">Katalog, raporlar ve güncellemeler</h2>
+<p>Katalog, tanılama ve sürüm kontrolü ayrı arka plan işlerine sahiptir. Durum ve sonuçlar gerektiğinde Flet olaylarına dönüşür.</p>
+</div>
+<figure>
+<div class="diagram-container" tabindex="0" role="region" aria-label="Katalog, raporlar ve güncellemeler">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="architecture-api-title architecture-api-desc">
-<title id="architecture-api-title">Katalog, önbellek ve hata raporlama</title>
-<desc id="architecture-api-desc">Katalog arka planda güncellenirken raporlar otomatik veya onaylı olarak yerel kuyruğa alınır ve HTTP işçisi tarafından gönderilir.</desc>
-<defs><marker id="architecture-api-data" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#acb9c8"/></marker><marker id="architecture-api-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#8cb2f6"/></marker><marker id="architecture-api-network" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#9bd8ba"/></marker></defs>
+<title id="architecture-api-title">Katalog, raporlar ve güncellemeler</title>
+<desc id="architecture-api-desc">Katalog ve görsel önbelleği, kalıcı hata raporu kuyruğu ve GitHub güncelleme kontrolünün ayrı ağ yolları.</desc>
+<defs>
+<marker id="architecture-api-solid" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#aabbd0"/></marker>
+<marker id="architecture-api-event" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#96baff"/></marker>
+<marker id="architecture-api-network" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#97d9bc"/></marker>
+</defs>
 <rect width="1280" height="720" class="paper"/>
-<path d="M368 148H480" class="edge data" marker-end="url(#architecture-api-data)"/>
-<path d="M800 148H912" class="edge data" marker-end="url(#architecture-api-data)"/>
-<path d="M368 352H480" class="edge data" marker-end="url(#architecture-api-data)"/>
-<path d="M800 352H912" class="edge data" marker-end="url(#architecture-api-data)"/>
-<path d="M640 408V504" class="edge data" marker-end="url(#architecture-api-data)"/>
-<path d="M800 556H840Q848 556 848 548V464Q848 456 856 456H984Q992 456 992 448V408" class="edge data" marker-end="url(#architecture-api-data)"/>
-<path d="M1072 408V504" class="edge network" marker-end="url(#architecture-api-network)"/>
-<rect x="390" y="119" width="68" height="16" rx="2" class="paper"/><text x="424" y="131" text-anchor="middle" class="edge-label">YENİLEME</text>
-<rect x="818.5" y="119" width="75" height="16" rx="2" class="paper"/><text x="856" y="131" text-anchor="middle" class="edge-label">DOĞRULAMA</text>
-<rect x="393.5" y="323" width="61" height="16" rx="2" class="paper"/><text x="424" y="335" text-anchor="middle" class="edge-label">İSTİSNA</text>
-<rect x="822" y="323" width="68" height="16" rx="2" class="paper"/><text x="856" y="335" text-anchor="middle" class="edge-label">OTOMATİK</text>
-<rect x="652.5" y="442" width="75" height="16" rx="2" class="paper"/><text x="690" y="454" text-anchor="middle" class="edge-label">ONAY İSTE</text>
-<rect x="877" y="427" width="54" height="16" rx="2" class="paper"/><text x="904" y="439" text-anchor="middle" class="edge-label">GÖNDER</text>
-<rect x="1089.5" y="442" width="75" height="16" rx="2" class="paper"/><text x="1127" y="454" text-anchor="middle" class="edge-label">HTTP POST</text>
-<g>
-  <rect x="48" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="116" class="node-meta">features/device/catalog_sync.py</text>
-  <text x="64" y="143" class="node-title">CatalogSync</text>
-  <text x="64" y="168" class="node-copy">Tarama ve cihaz kimliğiyle katalog eşleme</text>
-  <text x="64" y="186" class="node-copy">Yetenek ve katalog görseli olayları</text>
+<rect x="24" y="28" width="1232" height="180" rx="10" class="zone"/><text x="40" y="47" class="zone-name">CİHAZ KATALOĞU</text>
+<rect x="24" y="236" width="1232" height="180" rx="10" class="zone"/><text x="40" y="255" class="zone-name">TANILAMA</text>
+<rect x="24" y="444" width="1232" height="180" rx="10" class="zone"/><text x="40" y="463" class="zone-name">SÜRÜM KONTROLÜ</text>
+<path d="M368 128H476" class="edge solid" marker-end="url(#architecture-api-solid)"/>
+<path d="M804 128H912" class="edge network" marker-end="url(#architecture-api-network)"/>
+<path d="M368 336H476" class="edge solid" marker-end="url(#architecture-api-solid)"/>
+<path d="M804 336H912" class="edge network" marker-end="url(#architecture-api-network)"/>
+<path d="M368 544H476" class="edge network" marker-end="url(#architecture-api-network)"/>
+<path d="M804 544H912" class="edge event" marker-end="url(#architecture-api-event)"/>
+<g class="edge-caption"><rect x="371.5" y="105" width="101" height="17" rx="2" class="paper"/><text x="422" y="117" text-anchor="middle" class="edge-label solid">SÜRÜM / MODEL</text></g>
+<g class="edge-caption"><rect x="838" y="105" width="40" height="17" rx="2" class="paper"/><text x="858" y="117" text-anchor="middle" class="edge-label network">HTTP</text></g>
+<g class="edge-caption"><rect x="399" y="313" width="46" height="17" rx="2" class="paper"/><text x="422" y="325" text-anchor="middle" class="edge-label solid">RAPOR</text></g>
+<g class="edge-caption"><rect x="838" y="313" width="40" height="17" rx="2" class="paper"/><text x="858" y="325" text-anchor="middle" class="edge-label network">HTTP</text></g>
+<g class="edge-caption"><rect x="395.5" y="521" width="53" height="17" rx="2" class="paper"/><text x="422" y="533" text-anchor="middle" class="edge-label network">LATEST</text></g>
+<g class="edge-caption"><rect x="818" y="521" width="80" height="17" rx="2" class="paper"/><text x="858" y="533" text-anchor="middle" class="edge-label event">GÜNCELLEME</text></g>
+<g class="diagram-node standard">
+<rect x="40" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="76" width="64" height="16" rx="3" class="node-badge"/>
+<text x="63" y="88" class="node-type">ÖZELLİK</text>
+<text x="56" y="115" class="node-title">CatalogSync</text>
+<text x="56" y="135" class="node-meta">features/device/catalog_sync.py</text>
+<text x="56" y="159" class="node-copy">Kimlik veya cihaz adıyla sunumu çözer</text>
+<text x="56" y="177" class="node-copy">Katalog ve yetenek olayları yayınlar</text>
 </g>
-<g>
-  <rect x="480" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="116" class="node-meta">infrastructure/api/error_reporting.py</text>
-  <text x="496" y="143" class="node-title">CatalogClient</text>
-  <text x="496" y="168" class="node-copy">Katalog sürümü, veri ve görsel istekleri</text>
-  <text x="496" y="186" class="node-copy">Doğrulama ve yerel görsel önbelleği</text>
+<g class="diagram-node standard">
+<rect x="476" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="76" width="64" height="16" rx="3" class="node-badge"/>
+<text x="499" y="88" class="node-type">İSTEMCİ</text>
+<text x="492" y="115" class="node-title">CatalogClient</text>
+<text x="492" y="135" class="node-meta">infrastructure/api/mibuds_api.py</text>
+<text x="492" y="159" class="node-copy">Model sürümünü sorgular ve doğrular</text>
+<text x="492" y="177" class="node-copy">Görsel önbelleğini günceller</text>
 </g>
-<g>
-  <rect x="912" y="92" width="320" height="112" rx="8" class="node"/>
-  <text x="928" y="116" class="node-meta">device_catalog.py · device_catalog.json</text>
-  <text x="928" y="143" class="node-title">Aktif katalog ve yerel kopya</text>
-  <text x="928" y="168" class="node-copy">Doğrulanmış yerel veya paket kopyası</text>
-  <text x="928" y="186" class="node-copy">func_list ve extra_data → yetenekler</text>
+<g class="diagram-node external">
+<rect x="912" y="64" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="76" width="43" height="16" rx="3" class="node-badge"/>
+<text x="935" y="88" class="node-type">VERİ</text>
+<text x="928" y="115" class="node-title">MiBuds API ve yerel katalog</text>
+<text x="928" y="135" class="node-meta">api/{catalog_store,device_images}.py</text>
+<text x="928" y="159" class="node-copy">Sunucu kataloğu, cihaz görselleri ve önbellek</text>
+<text x="928" y="177" class="node-copy">Paket kataloğu çevrimdışı kaynak</text>
 </g>
-<g>
-  <rect x="48" y="296" width="320" height="112" rx="8" class="node"/>
-  <text x="64" y="320" class="node-meta">link/failures.py · UI hata yakalama</text>
-  <text x="64" y="347" class="node-title">Rapor kaynakları</text>
-  <text x="64" y="372" class="node-copy">Bluetooth bağlantı ve okuma hataları</text>
-  <text x="64" y="390" class="node-copy">Uygulama istisnaları</text>
+<g class="diagram-node standard">
+<rect x="40" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="284" width="71" height="16" rx="3" class="node-badge"/>
+<text x="63" y="296" class="node-type">TANILAMA</text>
+<text x="56" y="323" class="node-title">ErrorReportManager</text>
+<text x="56" y="343" class="node-meta">features/diagnostics/error_reports.py</text>
+<text x="56" y="367" class="node-copy">Raporu temizler ve imzayla tekrarları önler</text>
+<text x="56" y="385" class="node-copy">Otomatik Bluetooth veya onaylı UI raporu</text>
 </g>
-<g>
-  <rect x="480" y="296" width="320" height="112" rx="8" class="focal"/>
-  <text x="496" y="320" class="node-meta">ErrorReportManager · make_report()</text>
-  <text x="496" y="347" class="node-title">Raporu hazırla</text>
-  <text x="496" y="372" class="node-copy">Maskeleme ve oturum içi tekrar denetimi</text>
-  <text x="496" y="390" class="node-copy">Tanılama bağlamı ve kaynak özeti</text>
+<g class="diagram-node focus">
+<rect x="476" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="284" width="107" height="16" rx="3" class="node-badge"/>
+<text x="499" y="296" class="node-type">KALICI KUYRUK</text>
+<text x="492" y="323" class="node-title">ReportQueue</text>
+<text x="492" y="343" class="node-meta">features/diagnostics/error_reports.py</text>
+<text x="492" y="367" class="node-copy">Diskte JSON · en çok 20 kayıt</text>
+<text x="492" y="385" class="node-copy">Yeniden deneme ve durum olayları</text>
 </g>
-<g>
-  <rect x="912" y="296" width="320" height="112" rx="8" class="focal"/>
-  <text x="928" y="320" class="node-meta">ReportQueue · error_reports/</text>
-  <text x="928" y="347" class="node-title">Yerel rapor kuyruğu</text>
-  <text x="928" y="372" class="node-copy">Geçici dosyadan JSON kaydına geçiş</text>
-  <text x="928" y="390" class="node-copy">En fazla 20 kayıt ve 5 deneme</text>
+<g class="diagram-node external">
+<rect x="912" y="272" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="284" width="43" height="16" rx="3" class="node-badge"/>
+<text x="935" y="296" class="node-type">HTTP</text>
+<text x="928" y="323" class="node-title">ErrorReportClient</text>
+<text x="928" y="343" class="node-meta">infrastructure/api/error_reporting.py</text>
+<text x="928" y="367" class="node-copy">Yetkilendirilmiş raporu gönderir</text>
+<text x="928" y="385" class="node-copy">Geçici hata ve Retry-After yönetimi</text>
 </g>
-<g>
-  <rect x="480" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="496" y="528" class="node-meta">features/diagnostics/error_report_view.py</text>
-  <text x="496" y="555" class="node-title">Flet onay diyaloğu</text>
-  <text x="496" y="580" class="node-copy">Önizleme, açıklama, Gönder veya İptal</text>
-  <text x="496" y="598" class="node-copy">Gönder seçilirse kuyruğa ekler</text>
+<g class="diagram-node external">
+<rect x="40" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="56" y="492" width="57" height="16" rx="3" class="node-badge"/>
+<text x="63" y="504" class="node-type">KAYNAK</text>
+<text x="56" y="531" class="node-title">GitHub yayınları</text>
+<text x="56" y="551" class="node-meta">app/ui/constants.py</text>
+<text x="56" y="575" class="node-copy">En son kararlı yayının verisi</text>
+<text x="56" y="593" class="node-copy">Repo adresi güncelleme kaynağını belirler</text>
 </g>
-<g>
-  <rect x="912" y="504" width="320" height="112" rx="8" class="node"/>
-  <text x="928" y="528" class="node-meta">ErrorReportClient · POST /v1/errors</text>
-  <text x="928" y="555" class="node-title">Hata API’si</text>
-  <text x="928" y="580" class="node-copy">Geçerli 201 yanıtı kaydı tamamlar</text>
-  <text x="928" y="598" class="node-copy">Geçici hata yeniden deneme planlar</text>
+<g class="diagram-node standard">
+<rect x="476" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="492" y="492" width="64" height="16" rx="3" class="node-badge"/>
+<text x="499" y="504" class="node-type">ÖZELLİK</text>
+<text x="492" y="531" class="node-title">Sürüm kontrolü</text>
+<text x="492" y="551" class="node-meta">features/updates/updater.py</text>
+<text x="492" y="575" class="node-copy">Arka planda sürüm karşılaştırması</text>
+<text x="492" y="593" class="node-copy">Bildirim tercihini okur</text>
 </g>
-<path d="M48 656H1232" class="divider"/>
-<path d="M48 684h36" class="edge data" marker-end="url(#architecture-api-data)"/><text x="96" y="688" class="node-copy">Çağrı, veri veya arayüz güncellemesi</text>
-<path d="M394 684h36" class="edge network" marker-end="url(#architecture-api-network)"/><text x="442" y="688" class="node-copy">HTTP veya yerel depolama</text>
+<g class="diagram-node standard">
+<rect x="912" y="480" width="328" height="128" rx="8" class="node"/>
+<rect x="928" y="492" width="43" height="16" rx="3" class="node-badge"/>
+<text x="935" y="504" class="node-type">FLET</text>
+<text x="928" y="531" class="node-title">Güncelleme bildirimi</text>
+<text x="928" y="551" class="node-meta">features/updates/view.py</text>
+<text x="928" y="575" class="node-copy">Kullanıcı isterse yayın sayfasını açar</text>
+<text x="928" y="593" class="node-copy">Sürüm bazında bildirimi gizleyebilir</text>
+</g>
+<path d="M40 650H1240" class="rule"/>
+<path d="M40 678H76" class="edge solid" marker-end="url(#architecture-api-solid)"/><text x="89" y="683" class="legend-label">Doğrudan çağrı / veri</text>
+<path d="M314 678H350" class="edge event" marker-end="url(#architecture-api-event)"/><text x="363" y="683" class="legend-label">Asenkron olay / sonuç</text>
+<path d="M588 678H624" class="edge network" marker-end="url(#architecture-api-network)"/><text x="637" y="683" class="legend-label">Ağ / işletim sistemi</text>
 </svg>
 </div>
-    <figcaption class="notes">
-      <div><h3>Katalog yayını</h3><p><code>CatalogSync</code> kurulu kataloğu günceller ve cihaz için gerekirse <code>capabilities_changed</code> ve <code>catalog_device</code> olaylarını yayınlar. Yetenekler seçili modelin <code>func_list</code> ve <code>extra_data</code> alanlarından gelir.</p><a href="../features/device/catalog_sync.py">Katalog işçisi</a> · <a href="../features/device/catalog/capabilities.py">Yetenek çözümü</a></div>
-      <div><h3>Normal bağlantısızlık</h3><p>Keşifte uygun bağlı cihaz bulunmaması veya işletim sisteminin kesintiyi doğrulaması bağlantı durumu olarak gösterilir. Bu yollar yeni hata raporu üretmez.</p><a href="../infrastructure/bluetooth/link/session.py">Bağlantı ve hata ayrımı</a> · <a href="diagnostics.html">Ayrıntılı tanılama diyagramı</a></div>
-      <div><h3>Kalıcı gönderim</h3><p>Gönderimden önce deneme kayda yazılır. Geçici hatalar 1, 5, 30 ve 120 dakika sonra yeniden denenir. <code>Retry-After</code> beklemeyi uzatabilir. Kayıtlar en fazla yedi gün tutulur.</p><a href="../features/diagnostics/error_reports.py">Rapor kuyruğu</a> · <a href="../infrastructure/api/error_reporting.py">HTTP istemcisi</a></div>
-    </figcaption>
-  </figure>
+<figcaption class="notes">
+<div><h3>Doğrulanmış katalog</h3><p>Ağ hatasında son doğrulanmış veri korunur. Model ve ürün seçenekleri arayüz yeteneklerini günceller.</p><p class="sources"><a href="../infrastructure/api/mibuds_api.py">Katalog istemcisi</a> · <a href="../features/device/catalog/capabilities.py">Yetenek çözümü</a></p></div>
+<div><h3>Raporun yaşam döngüsü</h3><p>Onaylanan rapor gönderim öncesi yerel diske yazılır. Geçici hatada yeniden deneme beklenir. Uygun Bluetooth hata türleri otomatik kuyruğa gidebilir.</p><p class="sources"><a href="../features/diagnostics/error_reports.py">Rapor kuyruğu</a> · <a href="diagnostics.html">Ayrıntılı tanılama</a></p></div>
+<div><h3>Uygulama sürümü</h3><p>Sürüm kontrolü GitHub’ın en son kararlı yayınını sorgular ve semantik sürüm sırasını kullanır. Bildirim gösterimi yerel tercihe bağlıdır.</p><p class="sources"><a href="../features/updates/updater.py">Güncelleyici</a> · <a href="../app/preferences.py">Kullanıcı tercihleri</a></p></div>
+</figcaption>
+</figure>
+
 </section>
 
 <section id="oneriler" aria-labelledby="oneriler-baslik">

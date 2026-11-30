@@ -147,6 +147,8 @@ When [reporting an issue](https://github.com/CesurPolat/MiBudsClient/issues), in
 
 Feature packages group their views and controller logic.
 
+The [architecture diagram](docs/architecture.html) maps the application shell, feature packages, Bluetooth, and desktop event flows.
+
 ```text
 main.py                    Desktop entry point and single-instance check
 app/                       Application wiring, shared Flet UI, events, and preferences
