@@ -23,6 +23,7 @@ def subscribe_ui_events(
     *, page, device_status_card, settings_card, window_manager, latency, tray, debug_console,
     on_window_show, publish, update_ui, ui_lock, shutdown, get_capabilities=None,
     get_identity=None, get_device_session=None, is_connected=None, report_events=None,
+    battery_history=None, get_device_id=None,
 ):
     """Bind application events and return the tray synchronization callback."""
     pubsub = page.pubsub
@@ -44,7 +45,16 @@ def subscribe_ui_events(
 
     def set_single_body(single_body):
         device_status_card.battery_panel.set_single_body(single_body)
+        settings_card.battery_section.set_single_body(single_body)
         notifications.set_single_body(single_body)
+
+    def record_battery(left, right, case, *, transient=False):
+        if transient or battery_history is None:
+            return
+        device_id = get_device_id() if get_device_id is not None else None
+        settings_card.battery_section.set_device(device_id)
+        battery_history.record(device_id, left, right, case)
+        settings_card.battery_section.refresh()
 
     tray_events = TrayDeviceEvents(
         tray=tray, settings=settings_card, latency=latency, get_capabilities=get_capabilities,
@@ -63,6 +73,7 @@ def subscribe_ui_events(
         update_tray=tray_events.on_battery,
         notify_battery=notifications.on_battery,
         update_battery=device_status_card.update_battery,
+        record_battery=record_battery,
         update_page=update_ui,
     )
     device_events = DeviceEvents(
@@ -70,6 +81,7 @@ def subscribe_ui_events(
         notifications=notifications, get_capabilities=get_capabilities,
         get_identity=get_identity, get_session=get_device_session, is_connected=is_connected,
         refresh_latency=latency_events.refresh, update_page=update_ui,
+        battery_history=battery_history, get_device_id=get_device_id,
     )
     app_events = AppEvents(
         page=page, settings=settings_card, status_card=device_status_card, tray=tray,

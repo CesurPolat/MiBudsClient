@@ -276,5 +276,13 @@
   "noise.wear_one": "Portez au moins un écouteur pour modifier le contrôle du bruit.",
   "noise.wear_both": "Portez les deux écouteurs pour modifier le contrôle du bruit.",
   "battery.device": "Casque",
-  "noise.unconfirmed": "L’appareil n’a pas confirmé les réglages d’égaliseur demandés."
+  "noise.unconfirmed": "L’appareil n’a pas confirmé les réglages d’égaliseur demandés.",
+  "settings.battery": "Batterie",
+  "battery.range_6h": "6 h",
+  "battery.range_24h": "24 h",
+  "battery.range_7d": "7 j",
+  "battery.history_empty": "Aucun historique de batterie enregistré.",
+  "battery.history_empty_range": "Aucune donnée sur cette période.",
+  "battery.clear_history": "Effacer l'historique",
+  "battery.last_updated": "Dernière mise à jour : {time}"
 }

@@ -384,7 +384,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "en": {
@@ -667,7 +675,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "ar": {
@@ -1053,7 +1069,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "de": {
@@ -1439,7 +1463,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "es": {
@@ -1825,7 +1857,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "et": {
@@ -2115,7 +2155,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "fi": {
@@ -2405,7 +2453,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "fr": {
@@ -2791,7 +2847,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "hi": {
@@ -3081,7 +3145,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "hu": {
@@ -3371,7 +3443,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "id": {
@@ -3757,7 +3837,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "it": {
@@ -4143,7 +4231,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "ja": {
@@ -4529,7 +4625,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "ko": {
@@ -4915,7 +5019,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "ms": {
@@ -5301,7 +5413,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "nl": {
@@ -5687,7 +5807,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "pl": {
@@ -6073,7 +6201,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "pt-BR": {
@@ -6456,7 +6592,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "pt-PT": {
@@ -6839,7 +6983,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "ru": {
@@ -7225,7 +7377,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "sv": {
@@ -7515,7 +7675,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "th": {
@@ -7901,7 +8069,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "uk": {
@@ -8287,7 +8463,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "vi": {
@@ -8673,7 +8857,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "zh-CN": {
@@ -9056,7 +9248,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "zh-TW": {
@@ -9439,7 +9639,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     },
     "zh-HK": {
@@ -9822,7 +10030,15 @@
         "noise.wear_one",
         "noise.wear_both",
         "battery.device",
-        "noise.unconfirmed"
+        "noise.unconfirmed",
+        "settings.battery",
+        "battery.range_6h",
+        "battery.range_24h",
+        "battery.range_7d",
+        "battery.history_empty",
+        "battery.history_empty_range",
+        "battery.clear_history",
+        "battery.last_updated"
       ]
     }
   },

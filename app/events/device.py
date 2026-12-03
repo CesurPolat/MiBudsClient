@@ -11,7 +11,7 @@ from app.events.topics import PubSubTopic
 class DeviceEvents:
     def __init__(self, *, settings, status_card, latency, tray, notifications,
                  get_capabilities, get_identity, get_session, is_connected,
-                 refresh_latency, update_page):
+                 refresh_latency, update_page, battery_history=None, get_device_id=None):
         self._settings = settings
         self._status_card = status_card
         self._latency = latency
@@ -23,6 +23,8 @@ class DeviceEvents:
         self._is_connected = is_connected
         self._refresh_latency = refresh_latency
         self._update_page = update_page
+        self._battery_history = battery_history
+        self._get_device_id = get_device_id
         self._latest_report = float("-inf")
         self._report_state = None
 
@@ -53,6 +55,11 @@ class DeviceEvents:
         self._notifications.on_connection_state(state)
         self._settings.update_connection_state(state, reason)
         self._status_card.update_connection_state(state, reason)
+        device_id = self._get_device_id() if self._get_device_id is not None else None
+        if state == "connected":
+            self._settings.battery_section.set_device(device_id)
+        elif state in {"disconnected", "failed"} and self._battery_history is not None:
+            self._battery_history.mark_disconnected(device_id)
         self._update_page()
 
     def on_report_status(self, message):

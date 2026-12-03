@@ -276,5 +276,13 @@
   "noise.wear_one": "Wear at least one earbud to change noise control.",
   "noise.wear_both": "Wear both earbuds to change noise control.",
   "battery.device": "Headphones",
-  "noise.unconfirmed": "The device did not confirm the requested settings."
+  "noise.unconfirmed": "The device did not confirm the requested settings.",
+  "settings.battery": "Battery",
+  "battery.range_6h": "6h",
+  "battery.range_24h": "24h",
+  "battery.range_7d": "7d",
+  "battery.history_empty": "No battery history recorded yet.",
+  "battery.history_empty_range": "No samples in this time range.",
+  "battery.clear_history": "Clear history",
+  "battery.last_updated": "Last updated: {time}"
 }

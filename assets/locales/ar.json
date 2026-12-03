@@ -276,5 +276,13 @@
   "noise.wear_one": "ارتدِ سماعة واحدة على الأقل لتغيير التحكم في الضوضاء.",
   "noise.wear_both": "ارتدِ السماعتين لتغيير التحكم في الضوضاء.",
   "battery.device": "سماعات الرأس",
-  "noise.unconfirmed": "لم يؤكد الجهاز إعدادات معادل الصوت المطلوبة."
+  "noise.unconfirmed": "لم يؤكد الجهاز إعدادات معادل الصوت المطلوبة.",
+  "settings.battery": "البطارية",
+  "battery.range_6h": "6س",
+  "battery.range_24h": "24س",
+  "battery.range_7d": "7أ",
+  "battery.history_empty": "لم يتم تسجيل سجل للبطارية بعد.",
+  "battery.history_empty_range": "لا توجد بيانات في هذا النطاق الزمني.",
+  "battery.clear_history": "مسح السجل",
+  "battery.last_updated": "آخر تحديث: {time}"
 }

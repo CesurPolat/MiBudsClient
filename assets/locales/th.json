@@ -276,5 +276,13 @@
   "noise.wear_one": "สวมเอียร์บัดอย่างน้อยหนึ่งข้างเพื่อเปลี่ยนการควบคุมเสียงรบกวน",
   "noise.wear_both": "สวมเอียร์บัดทั้งสองข้างเพื่อเปลี่ยนการควบคุมเสียงรบกวน",
   "battery.device": "หูฟัง",
-  "noise.unconfirmed": "อุปกรณ์ไม่ได้ยืนยันการตั้งค่า ที่ร้องขอ"
+  "noise.unconfirmed": "อุปกรณ์ไม่ได้ยืนยันการตั้งค่า ที่ร้องขอ",
+  "settings.battery": "แบตเตอรี่",
+  "battery.range_6h": "6 ชม.",
+  "battery.range_24h": "24 ชม.",
+  "battery.range_7d": "7 วัน",
+  "battery.history_empty": "ยังไม่มีประวัติแบตเตอรี่ที่บันทึกไว้",
+  "battery.history_empty_range": "ไม่มีข้อมูลในช่วงเวลานี้",
+  "battery.clear_history": "ล้างประวัติ",
+  "battery.last_updated": "อัปเดตล่าสุด: {time}"
 }

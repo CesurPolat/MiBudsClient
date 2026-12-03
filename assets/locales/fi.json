@@ -276,5 +276,13 @@
   "noise.wear_one": "Käytä vähintään yhtä nappikuuloketta muuttaaksesi melunhallintaa.",
   "noise.wear_both": "Käytä molempia nappikuulokkeita muuttaaksesi melunhallintaa.",
   "battery.device": "Kuulokkeet",
-  "noise.unconfirmed": "Laite ei vahvistanut pyydettyjä taajuuskorjaimen asetuksia."
+  "noise.unconfirmed": "Laite ei vahvistanut pyydettyjä taajuuskorjaimen asetuksia.",
+  "settings.battery": "Akku",
+  "battery.range_6h": "6 t",
+  "battery.range_24h": "24 t",
+  "battery.range_7d": "7 pv",
+  "battery.history_empty": "Akkuhistoriaa ei ole vielä tallennettu.",
+  "battery.history_empty_range": "Tällä aikavälillä ei ole tietoja.",
+  "battery.clear_history": "Tyhjennä historia",
+  "battery.last_updated": "Viimeksi päivitetty: {time}"
 }

@@ -276,5 +276,13 @@
   "noise.wear_one": "शोर नियंत्रण बदलने के लिए कम से कम एक ईयरबड पहनें।",
   "noise.wear_both": "शोर नियंत्रण बदलने के लिए दोनों ईयरबड पहनें।",
   "battery.device": "हेडफ़ोन",
-  "noise.unconfirmed": "डिवाइस ने अनुरोधित सेटिंग्स की पुष्टि नहीं की।"
+  "noise.unconfirmed": "डिवाइस ने अनुरोधित सेटिंग्स की पुष्टि नहीं की।",
+  "settings.battery": "बैटरी",
+  "battery.range_6h": "6घं",
+  "battery.range_24h": "24घं",
+  "battery.range_7d": "7दि",
+  "battery.history_empty": "अभी तक कोई बैटरी इतिहास रिकॉर्ड नहीं हुआ है।",
+  "battery.history_empty_range": "इस समय सीमा में कोई डेटा नहीं है।",
+  "battery.clear_history": "इतिहास साफ़ करें",
+  "battery.last_updated": "अंतिम अपडेट: {time}"
 }

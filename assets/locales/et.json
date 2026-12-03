@@ -276,5 +276,13 @@
   "noise.wear_one": "Mürakontrolli muutmiseks kanna vähemalt üht kõrvaklappi.",
   "noise.wear_both": "Mürakontrolli muutmiseks kanna mõlemat kõrvaklappi.",
   "battery.device": "Kõrvaklapid",
-  "noise.unconfirmed": "Seade ei kinnitanud soovitud seadeid."
+  "noise.unconfirmed": "Seade ei kinnitanud soovitud seadeid.",
+  "settings.battery": "Aku",
+  "battery.range_6h": "6 t",
+  "battery.range_24h": "24 t",
+  "battery.range_7d": "7 p",
+  "battery.history_empty": "Aku ajalugu pole veel salvestatud.",
+  "battery.history_empty_range": "Selles ajavahemikus andmed puuduvad.",
+  "battery.clear_history": "Tühjenda ajalugu",
+  "battery.last_updated": "Viimati uuendatud: {time}"
 }

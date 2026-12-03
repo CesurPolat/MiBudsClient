@@ -276,5 +276,13 @@
   "noise.wear_one": "ノイズ制御を変更するには、少なくとも片方のイヤホンを装着してください。",
   "noise.wear_both": "ノイズ制御を変更するには、両方のイヤホンを装着してください。",
   "battery.device": "ヘッドホン",
-  "noise.unconfirmed": "デバイスが要求された設定を確認しませんでした。"
+  "noise.unconfirmed": "デバイスが要求された設定を確認しませんでした。",
+  "settings.battery": "バッテリー",
+  "battery.range_6h": "6時間",
+  "battery.range_24h": "24時間",
+  "battery.range_7d": "7日間",
+  "battery.history_empty": "バッテリー履歴はまだ記録されていません。",
+  "battery.history_empty_range": "この期間のデータはありません。",
+  "battery.clear_history": "履歴を消去",
+  "battery.last_updated": "最終更新: {time}"
 }

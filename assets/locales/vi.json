@@ -276,5 +276,13 @@
   "noise.wear_one": "Đeo ít nhất một tai nghe để thay đổi kiểm soát tiếng ồn.",
   "noise.wear_both": "Đeo cả hai tai nghe để thay đổi kiểm soát tiếng ồn.",
   "battery.device": "Tai nghe",
-  "noise.unconfirmed": "Thiết bị không xác nhận cài đặt được yêu cầu."
+  "noise.unconfirmed": "Thiết bị không xác nhận cài đặt được yêu cầu.",
+  "settings.battery": "Pin",
+  "battery.range_6h": "6g",
+  "battery.range_24h": "24g",
+  "battery.range_7d": "7n",
+  "battery.history_empty": "Chưa có lịch sử pin nào được ghi lại.",
+  "battery.history_empty_range": "Không có dữ liệu trong khoảng thời gian này.",
+  "battery.clear_history": "Xóa lịch sử",
+  "battery.last_updated": "Cập nhật lần cuối: {time}"
 }

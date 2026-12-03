@@ -276,5 +276,13 @@
   "noise.wear_one": "Załóż co najmniej jedną słuchawkę, aby zmienić kontrolę hałasu.",
   "noise.wear_both": "Załóż obie słuchawki, aby zmienić kontrolę hałasu.",
   "battery.device": "Słuchawki",
-  "noise.unconfirmed": "Urządzenie nie potwierdziło żądanych ustawień korektora."
+  "noise.unconfirmed": "Urządzenie nie potwierdziło żądanych ustawień korektora.",
+  "settings.battery": "Bateria",
+  "battery.range_6h": "6 godz.",
+  "battery.range_24h": "24 godz.",
+  "battery.range_7d": "7 dni",
+  "battery.history_empty": "Nie zapisano jeszcze historii baterii.",
+  "battery.history_empty_range": "Brak danych w tym przedziale czasu.",
+  "battery.clear_history": "Wyczyść historię",
+  "battery.last_updated": "Ostatnia aktualizacja: {time}"
 }

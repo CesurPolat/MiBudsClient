@@ -70,6 +70,10 @@ class BTController(BluetoothSession):
         )
 
     @property
+    def device_address(self) -> Optional[str]:
+        return self._bd_addr
+
+    @property
     def device_identity(self) -> Optional[DeviceIdentity]:
         return self._identity.current
 

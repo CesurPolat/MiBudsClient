@@ -276,5 +276,13 @@
   "noise.wear_one": "請至少佩戴一隻耳機後再調整噪音控制。",
   "noise.wear_both": "請佩戴雙耳後再調整噪音控制。",
   "battery.device": "耳機",
-  "noise.unconfirmed": "裝置未確認要求的均衡器設定。"
+  "noise.unconfirmed": "裝置未確認要求的均衡器設定。",
+  "settings.battery": "電池",
+  "battery.range_6h": "6小時",
+  "battery.range_24h": "24小時",
+  "battery.range_7d": "7天",
+  "battery.history_empty": "暫無電池歷史記錄。",
+  "battery.history_empty_range": "此時間範圍內暫無數據。",
+  "battery.clear_history": "清除記錄",
+  "battery.last_updated": "最後更新：{time}"
 }

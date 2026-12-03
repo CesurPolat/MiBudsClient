@@ -6,6 +6,8 @@ import flet as ft
 
 from app.events.topics import Publisher
 from app.i18n import t
+from features.battery.history import BatteryHistoryStore
+from features.battery.section import BatterySection
 from features.device.catalog.capabilities import DeviceCapabilities
 from features.device.identity import create_device_info_section
 from features.device.info import DeviceInfoSection
@@ -37,6 +39,7 @@ class SettingsCard(ft.Container):
         self,
         *,
         general: GeneralSection | None = None,
+        battery_section: BatterySection | None = None,
         identity_section: DeviceInfoSection | None = None,
         gestures: GestureSettings | None = None,
         equalizer: EqualizerSettings | None = None,
@@ -75,12 +78,16 @@ class SettingsCard(ft.Container):
         self.equalizer_card = self.home_controls_card.equalizer_card
         self.device_components = {"gestures": self.gestures, "eq": self.equalizer}
         general = general if general is not None else GeneralSection()
+        self.battery_section = (
+            battery_section if battery_section is not None else BatterySection(on_update=on_update)
+        )
         self.startup_item = general.startup_item
         self.language_selector = general.language_selector
         self._on_update = on_update
         self._selected_section = "general"
         self._sections = {
             "general": general,
+            "battery": self.battery_section,
             "auto": self.auto_settings,
             "gestures": self.gestures, "identity": self.identity_section,
         }
@@ -141,7 +148,9 @@ class SettingsCard(ft.Container):
             panel.set_connection(panel.visible)
         self.refresh_connection_panel()
         self._available_sections = {
-            "general": True, "auto": available["latency"],
+            "general": True,
+            "battery": True,
+            "auto": available["latency"],
             "gestures": available["gestures"],
             "identity": True,
         }
@@ -152,6 +161,7 @@ class SettingsCard(ft.Container):
     def _render_sections(self):
         labels = {
             "general": (ft.Icons.SETTINGS_OUTLINED, "settings.general"),
+            "battery": (ft.Icons.BATTERY_STD, "settings.battery"),
             "auto": (ft.Icons.SPORTS_ESPORTS, "auto.title"),
             "gestures": (ft.Icons.TOUCH_APP, "gesture.title"),
             "identity": (ft.Icons.INFO_OUTLINE, "settings.device_info"),
@@ -207,6 +217,8 @@ class SettingsCard(ft.Container):
         if not self._available_sections.get(section) or section == self._selected_section:
             return
         self._selected_section = section
+        if section == "battery":
+            self.battery_section.refresh()
         self._render_sections()
         self._on_update()
 
@@ -272,6 +284,8 @@ def create_settings_card(
     *, controller, latency, publish: Publisher,
     update_status: Callable[[str, str], None], on_update: Callable[[], None],
     on_language_change: Callable | None = None,
+    battery_history: BatteryHistoryStore | None = None,
+    device_id: str | None = None,
 ) -> SettingsCard:
     """Assemble the settings and home controls from their feature views."""
     general = SettingsController(
@@ -279,6 +293,9 @@ def create_settings_card(
     )
     return SettingsCard(
         general=general.view,
+        battery_section=BatterySection(
+            history=battery_history, device_id=device_id, on_update=on_update,
+        ),
         identity_section=create_device_info_section(
             controller, publish=publish, on_update=on_update, update_status=update_status,
         ),

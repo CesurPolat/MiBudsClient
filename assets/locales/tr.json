@@ -276,5 +276,13 @@
   "noise.wear_one": "Gürültü kontrolünü değiştirmek için en az bir kulaklığı tak.",
   "noise.wear_both": "Gürültü kontrolünü değiştirmek için iki kulaklığı da tak.",
   "battery.device": "Kulaklık",
-  "noise.unconfirmed": "Cihaz istenen ayarlarını doğrulamadı."
+  "noise.unconfirmed": "Cihaz istenen ayarlarını doğrulamadı.",
+  "settings.battery": "Pil",
+  "battery.range_6h": "6s",
+  "battery.range_24h": "24s",
+  "battery.range_7d": "7g",
+  "battery.history_empty": "Henüz pil geçmişi kaydedilmedi.",
+  "battery.history_empty_range": "Bu zaman aralığında veri yok.",
+  "battery.clear_history": "Geçmişi temizle",
+  "battery.last_updated": "Son güncelleme: {time}"
 }

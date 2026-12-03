@@ -276,5 +276,13 @@
   "noise.wear_one": "Ponte al menos un auricular para cambiar el control de ruido.",
   "noise.wear_both": "Ponte ambos auriculares para cambiar el control de ruido.",
   "battery.device": "Auriculares",
-  "noise.unconfirmed": "El dispositivo no confirmó los ajustes del ecualizador solicitados."
+  "noise.unconfirmed": "El dispositivo no confirmó los ajustes del ecualizador solicitados.",
+  "settings.battery": "Batería",
+  "battery.range_6h": "6 h",
+  "battery.range_24h": "24 h",
+  "battery.range_7d": "7 d",
+  "battery.history_empty": "Aún no se ha registrado historial de batería.",
+  "battery.history_empty_range": "No hay datos en este período.",
+  "battery.clear_history": "Borrar historial",
+  "battery.last_updated": "Última actualización: {time}"
 }

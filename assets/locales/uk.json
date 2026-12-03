@@ -276,5 +276,13 @@
   "noise.wear_one": "Надягніть принаймні один навушник, щоб змінити керування шумом.",
   "noise.wear_both": "Надягніть обидва навушники, щоб змінити керування шумом.",
   "battery.device": "Навушники",
-  "noise.unconfirmed": "Пристрій не підтвердив запитані налаштування еквалайзера."
+  "noise.unconfirmed": "Пристрій не підтвердив запитані налаштування еквалайзера.",
+  "settings.battery": "Акумулятор",
+  "battery.range_6h": "6 год",
+  "battery.range_24h": "24 год",
+  "battery.range_7d": "7 дн",
+  "battery.history_empty": "Історію заряду ще не записано.",
+  "battery.history_empty_range": "Немає даних за цей період.",
+  "battery.clear_history": "Очистити історію",
+  "battery.last_updated": "Останнє оновлення: {time}"
 }

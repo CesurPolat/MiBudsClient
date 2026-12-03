@@ -276,5 +276,13 @@
   "noise.wear_one": "Bär minst en öronsnäcka för att ändra bruskontrollen.",
   "noise.wear_both": "Bär båda öronsnäckorna för att ändra bruskontrollen.",
   "battery.device": "Hörlurar",
-  "noise.unconfirmed": "Enheten bekräftade inte de begärda -inställningarna."
+  "noise.unconfirmed": "Enheten bekräftade inte de begärda -inställningarna.",
+  "settings.battery": "Batteri",
+  "battery.range_6h": "6 t",
+  "battery.range_24h": "24 t",
+  "battery.range_7d": "7 d",
+  "battery.history_empty": "Ingen batterihistorik har registrerats ännu.",
+  "battery.history_empty_range": "Inga data under detta tidsintervall.",
+  "battery.clear_history": "Rensa historik",
+  "battery.last_updated": "Senast uppdaterad: {time}"
 }

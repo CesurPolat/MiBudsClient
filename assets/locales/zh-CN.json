@@ -276,5 +276,13 @@
   "noise.wear_one": "请至少佩戴一只耳机后再调整噪声控制。",
   "noise.wear_both": "请佩戴双耳后再调整噪声控制。",
   "battery.device": "耳机",
-  "noise.unconfirmed": "设备未确认请求的均衡器设置。"
+  "noise.unconfirmed": "设备未确认请求的均衡器设置。",
+  "settings.battery": "电池",
+  "battery.range_6h": "6小时",
+  "battery.range_24h": "24小时",
+  "battery.range_7d": "7天",
+  "battery.history_empty": "暂无电池历史记录。",
+  "battery.history_empty_range": "此时间范围内暂无数据。",
+  "battery.clear_history": "清除记录",
+  "battery.last_updated": "最后更新：{time}"
 }

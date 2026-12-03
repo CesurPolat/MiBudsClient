@@ -6,12 +6,22 @@ from .stream import BATTERY_UNKNOWN
 
 
 class BatteryEvents:
-    def __init__(self, *, sync_tray, update_tray, notify_battery, update_battery, update_page):
+    def __init__(
+        self,
+        *,
+        sync_tray,
+        update_tray,
+        notify_battery,
+        update_battery,
+        update_page,
+        record_battery=None,
+    ):
         self._sync_tray = sync_tray
         self._update_tray = update_tray
         self._notify_battery = notify_battery
         self._update_battery = update_battery
         self._update_page = update_page
+        self._record_battery = record_battery
 
     def topic_handlers(self):
         return {PubSubTopic.BATTERY: self.on_battery}
@@ -25,4 +35,6 @@ class BatteryEvents:
         self._update_tray(left, right, case, transient=transient)
         self._notify_battery(left, right, case, transient=transient)
         self._update_battery(left, right, case, transient=transient)
+        if self._record_battery is not None:
+            self._record_battery(left, right, case, transient=transient)
         self._update_page()

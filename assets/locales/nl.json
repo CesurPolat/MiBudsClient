@@ -276,5 +276,13 @@
   "noise.wear_one": "Draag minstens één oordopje om de ruisregeling te wijzigen.",
   "noise.wear_both": "Draag beide oordopjes om de ruisregeling te wijzigen.",
   "battery.device": "Hoofdtelefoon",
-  "noise.unconfirmed": "Het apparaat heeft de gevraagde -instellingen niet bevestigd."
+  "noise.unconfirmed": "Het apparaat heeft de gevraagde -instellingen niet bevestigd.",
+  "settings.battery": "Batterij",
+  "battery.range_6h": "6 u",
+  "battery.range_24h": "24 u",
+  "battery.range_7d": "7 d",
+  "battery.history_empty": "Nog geen batterijgeschiedenis geregistreerd.",
+  "battery.history_empty_range": "Geen gegevens in deze periode.",
+  "battery.clear_history": "Geschiedenis wissen",
+  "battery.last_updated": "Laatst bijgewerkt: {time}"
 }

@@ -276,5 +276,13 @@
   "noise.wear_one": "Kenakan setidaknya satu earbud untuk mengubah kontrol kebisingan.",
   "noise.wear_both": "Kenakan kedua earbud untuk mengubah kontrol kebisingan.",
   "battery.device": "Headphone",
-  "noise.unconfirmed": "Perangkat tidak mengonfirmasi pengaturan yang diminta."
+  "noise.unconfirmed": "Perangkat tidak mengonfirmasi pengaturan yang diminta.",
+  "settings.battery": "Baterai",
+  "battery.range_6h": "6j",
+  "battery.range_24h": "24j",
+  "battery.range_7d": "7h",
+  "battery.history_empty": "Belum ada riwayat baterai yang tercatat.",
+  "battery.history_empty_range": "Tidak ada data dalam rentang waktu ini.",
+  "battery.clear_history": "Hapus riwayat",
+  "battery.last_updated": "Terakhir diperbarui: {time}"
 }

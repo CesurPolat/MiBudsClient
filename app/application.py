@@ -7,7 +7,7 @@ import flet as ft
 from app.events.subscriptions import subscribe_ui_events
 from app.events.topics import PubSubTopic
 from app.i18n import is_rtl, set_language
-from app.preferences import get_language_preference
+from app.preferences import get_language_preference, get_selected_bluetooth_address
 from app.shutdown import ApplicationShutdown
 from app.single_instance import start_instance_listener
 from app.ui.constants import APP_TITLE, APP_VERSION, COLOR_BG, PAGE_PADDING
@@ -17,6 +17,7 @@ from app.ui.shell.settings_card import create_settings_card
 from app.ui.system_tray import SystemTray
 from app.ui.flet_system_tray import FletSystemTray
 from app.ui.window_manager import WindowManager
+from features.battery.history import BatteryHistoryStore
 from features.device.catalog_sync import CatalogSync
 from features.device.controller import DeviceConnection
 from features.device.status import DeviceStatusCard
@@ -194,6 +195,15 @@ async def main(page: ft.Page):
     # ─────────────────────────────────────────────────────────────────────────
     # Build Settings Card with Controller Actions
     # ─────────────────────────────────────────────────────────────────────────
+    battery_history = BatteryHistoryStore()
+
+    def active_device_id() -> str | None:
+        return (
+            (controller.device_address if controller is not None else None)
+            or get_selected_bluetooth_address()
+            or (controller.device_name if controller is not None else None)
+        )
+
     settings_card = create_settings_card(
         controller=controller,
         latency=latency,
@@ -203,6 +213,8 @@ async def main(page: ft.Page):
         on_language_change=lambda e: publish(
             PubSubTopic.LANGUAGE, language=e.control.value,
         ),
+        battery_history=battery_history,
+        device_id=active_device_id(),
     )
     settings_card.connection_panel.device_selector.on_select = (
         lambda event: device_connection.select_device(event.control.value)
@@ -246,6 +258,8 @@ async def main(page: ft.Page):
         get_device_session=lambda: controller.eq_session,
         is_connected=lambda: controller.connected,
         report_events=ErrorReportEvents(dialog=report_dialog, reports=reports, queue=report_queue),
+        battery_history=battery_history,
+        get_device_id=active_device_id,
     )
     if SHOW_STARTUP_TEST_ERROR:
         try:

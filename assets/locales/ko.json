@@ -276,5 +276,13 @@
   "noise.wear_one": "소음 제어를 변경하려면 이어버드를 하나 이상 착용하세요.",
   "noise.wear_both": "소음 제어를 변경하려면 양쪽 이어버드를 착용하세요.",
   "battery.device": "헤드폰",
-  "noise.unconfirmed": "기기가 요청한 설정을 확인하지 않았습니다."
+  "noise.unconfirmed": "기기가 요청한 설정을 확인하지 않았습니다.",
+  "settings.battery": "배터리",
+  "battery.range_6h": "6시간",
+  "battery.range_24h": "24시간",
+  "battery.range_7d": "7일",
+  "battery.history_empty": "아직 기록된 배터리 이력이 없습니다.",
+  "battery.history_empty_range": "이 기간에 데이터가 없습니다.",
+  "battery.clear_history": "이력 지우기",
+  "battery.last_updated": "마지막 업데이트: {time}"
 }

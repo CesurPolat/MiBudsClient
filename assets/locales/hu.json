@@ -276,5 +276,13 @@
   "noise.wear_one": "A zajszabályozás módosításához viselj legalább egy fülhallgatót.",
   "noise.wear_both": "A zajszabályozás módosításához viseld mindkét fülhallgatót.",
   "battery.device": "Fejhallgató",
-  "noise.unconfirmed": "Az eszköz nem erősítette meg a kért hangszínszabályzó-beállításokat."
+  "noise.unconfirmed": "Az eszköz nem erősítette meg a kért hangszínszabályzó-beállításokat.",
+  "settings.battery": "Akkumulátor",
+  "battery.range_6h": "6 ó",
+  "battery.range_24h": "24 ó",
+  "battery.range_7d": "7 n",
+  "battery.history_empty": "Még nincs rögzített akkumulátor-előzmény.",
+  "battery.history_empty_range": "Nincs adat ebben az időszakban.",
+  "battery.clear_history": "Előzmények törlése",
+  "battery.last_updated": "Utoljára frissítve: {time}"
 }
