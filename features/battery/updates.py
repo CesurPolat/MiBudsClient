@@ -1,11 +1,9 @@
 """Publish battery refreshes and play the app's own case-transition melodies."""
 
-import time
-
 from app.events.topics import Publisher, PubSubTopic
 from infrastructure.notifications.sound import play_tones
 
-from .stream import BATTERY_UNKNOWN, battery_state
+from .stream import battery_state
 
 
 class BatteryUpdates:
@@ -34,16 +32,6 @@ class BatteryUpdates:
                 self.play_charge_transition_sound(started=current)
             self._previous_charging_state[side] = current
 
-        # UX hint: briefly clear battery fields before showing the latest values,
-        # even when values are unchanged.
-        self._publish(
-            PubSubTopic.BATTERY,
-            left=BATTERY_UNKNOWN,
-            right=BATTERY_UNKNOWN,
-            case=BATTERY_UNKNOWN,
-            transient=True,
-        )
-        time.sleep(0.2)
         self._publish(
             PubSubTopic.BATTERY,
             left=left,
