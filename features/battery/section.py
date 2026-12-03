@@ -35,7 +35,7 @@ TIME_RANGES = (
     ("24h", 24 * 3600, "battery.range_24h"),
     ("7d", 7 * 24 * 3600, "battery.range_7d"),
 )
-DEFAULT_RANGE_KEY = "24h"
+DEFAULT_RANGE_KEY = "6h"
 
 
 class BatterySection(ft.Container):
@@ -181,7 +181,7 @@ class BatterySection(ft.Container):
         for key, seconds, _label in TIME_RANGES:
             if key == self._selected_range:
                 return float(seconds)
-        return float(24 * 3600)
+        return float(6 * 3600)
 
     def _series_color(self, key: str) -> str:
         if key == "left":
