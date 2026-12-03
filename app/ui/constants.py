@@ -18,8 +18,8 @@ WINDOW_MIN_WIDTH = 420
 WINDOW_MIN_HEIGHT = 400
 TRAY_ICON_PATH = "assets/icon.png"
 TRAY_ICON_SIZE = (64, 64)
-TRAY_PANEL_WIDTH = 368
-TRAY_PANEL_HEIGHT = 520
+TRAY_PANEL_WIDTH = 276
+TRAY_PANEL_HEIGHT = 420
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Colors

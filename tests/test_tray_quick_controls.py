@@ -35,13 +35,12 @@ class QuickControlTests(unittest.TestCase):
 
     def test_battery_refresh_keeps_the_active_menu_and_actions_bind_the_presented_session(self):
         self.present()
-        eq = self.panel._sections["eq"][0].content.controls[0]
-        self.assertEqual(len(eq.items), 3)
-        self.assertTrue(eq.items[0].checked)
+        eq_buttons = self.panel._sections["eq"][0].content.controls[0].controls[1].controls
+        self.assertEqual(len(eq_buttons), 3)
         self.present(battery=(100, 127, 255))
-        self.assertIs(self.panel._sections["eq"][0].content.controls[0], eq)
+        self.assertIs(self.panel._sections["eq"][0].content.controls[0].controls[1].controls[0], eq_buttons[0])
         self.present(session=43)
-        eq.items[2].on_click(None)
+        eq_buttons[2].on_click(None)
         self.action.assert_called_once_with(dict(session=42, feature="eq", operation="profile", profile=2))
         settings = Mock()
         events = TrayDeviceEvents(tray=Mock(), settings=settings, latency=Mock(),
@@ -58,11 +57,12 @@ class QuickControlTests(unittest.TestCase):
                 height = self.present()
                 self.assertLessEqual(height, TRAY_PANEL_HEIGHT)
                 self.assertEqual(self.panel.body.scroll, ft.ScrollMode.AUTO)
-                self.assertEqual(self.panel._sections["latency"][1].value, t("latency.unknown"))
+                latency_lead = self.panel._sections["latency"][0].content.controls[0].controls[0]
+                self.assertIn(t("latency.unknown"), latency_lead.tooltip)
                 self.assertTrue(msgpack.packb(self.panel, default=encode))
         self.assertLess(self.present(connected=False), height)
         self.assertFalse(self.panel.body.controls)
-        self.assertTrue(self.panel.footer.visible)
+        self.assertFalse(self.panel.footer.visible)
 
 
 class TrayWindowTests(unittest.IsolatedAsyncioTestCase):

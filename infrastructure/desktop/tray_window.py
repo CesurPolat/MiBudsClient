@@ -208,6 +208,7 @@ class TrayWindow:
             # Include these in the initial client registration response, rather
             # than showing a normal application window before connected() runs.
             page.window.visible = False
+            page.window.focused = False
             page.window.opacity = 0
             page.window.skip_task_bar = True
             page.window.frameless = True
@@ -229,14 +230,12 @@ class TrayWindow:
                 page.window.bgcolor = ft.Colors.TRANSPARENT
                 page.window.resizable = False
                 page.window.maximizable = False
-                page.window.always_on_top = True
                 page.window.prevent_close = True
                 page.window.on_event = self._window_event
                 page.on_keyboard_event = self._key_event
                 self.panel = self._panel_factory()
                 self.page = page
                 self._render()
-                self._set_size(page.window)
                 page.add(self.panel)
                 await session.after_event(page)
                 # Let Flutter's initial window_manager setup (frameless/skip_task_bar/hide
@@ -310,6 +309,7 @@ class TrayWindow:
                     window.alignment = ft.Alignment.BOTTOM_RIGHT
                 # Apply native placement before revealing the panel, avoiding
                 # a flash at the client's initial/default window position.
+                window.always_on_top = True
                 window.opacity = 0
                 window.visible = True
                 window.minimized = False
