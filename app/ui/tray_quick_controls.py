@@ -165,15 +165,6 @@ class TrayQuickControls(TrayPanel):
             border=ft.Border.all(1, COLOR_HOME_BORDER),
         )
 
-    def _refresh_button(self, session, feature, data):
-        return ft.IconButton(
-            ft.Icons.REFRESH, icon_size=15, icon_color=COLOR_HOME_MUTED,
-            tooltip=t("eq.refresh" if feature == "eq" else "noise.refresh"),
-            disabled=not data.get("can_read"),
-            on_click=self._request(session, feature, "read"),
-            width=26, height=26, padding=0,
-        )
-
     def _noise(self, session, data):
         mode = data.get("mode")
         enabled = bool(data.get("enabled", False))
@@ -238,7 +229,6 @@ class TrayQuickControls(TrayPanel):
             ft.Icons.HEADPHONES, t("noise.title"),
             [ft.Row(mode_buttons, spacing=5, expand=True)],
             busy=busy, extra_rows=extra,
-            trailing=self._refresh_button(session, "noise", data),
         )
         return [strip], height
 
@@ -297,11 +287,10 @@ class TrayQuickControls(TrayPanel):
             extra.append(ft.Text(render(data["error"]), size=11, color=COLOR_HOME_MUTED))
             height += 20
 
-        refresh = self._refresh_button(session, "eq", data) if data.get("error") else None
         strip = self._strip(
             ft.Icons.GRAPHIC_EQ, t("eq.title"),
             [ft.Row(buttons, spacing=5, run_spacing=5, wrap=not single_row, expand=True)],
-            busy=busy, extra_rows=extra, trailing=refresh,
+            busy=busy, extra_rows=extra,
         )
         return [strip], height
 
