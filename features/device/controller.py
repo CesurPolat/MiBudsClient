@@ -38,6 +38,22 @@ class DeviceConnection:
             return
         self._battery_updates.update(left, right, case)
 
+    def request_battery(self) -> None:
+        """Request fresh battery readings from the earbuds on a background thread."""
+        controller = self._get_controller()
+        if self._stopped.is_set() or controller is None or not controller.connected:
+            return
+
+        def worker() -> None:
+            if self._stopped.is_set():
+                return
+            self.update_status(m("battery.refreshing"), "orange")
+            success, reason = controller.request_battery(user_initiated=True)
+            if not success and reason:
+                self.update_status(reason, "red")
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def request_battery_delayed(self) -> None:
         """Request battery data after the existing one-second startup delay."""
         threading.Thread(target=self._request_battery_delayed, daemon=True).start()

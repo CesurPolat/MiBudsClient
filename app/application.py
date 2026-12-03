@@ -215,6 +215,7 @@ async def main(page: ft.Page):
         ),
         battery_history=battery_history,
         device_id=active_device_id(),
+        on_refresh_battery=device_connection.request_battery,
     )
     settings_card.connection_panel.device_selector.on_select = (
         lambda event: device_connection.select_device(event.control.value)

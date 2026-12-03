@@ -54,6 +54,7 @@ def subscribe_ui_events(
         device_id = get_device_id() if get_device_id is not None else None
         settings_card.battery_section.set_device(device_id)
         battery_history.record(device_id, left, right, case)
+        settings_card.battery_section.notify_refreshed()
         settings_card.battery_section.refresh()
 
     tray_events = TrayDeviceEvents(

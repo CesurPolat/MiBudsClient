@@ -1,6 +1,8 @@
 """Battery history section shown in Settings."""
 
 from datetime import datetime
+import math
+import threading
 from typing import Callable
 
 import flet as ft
@@ -8,6 +10,7 @@ import flet as ft
 from app.i18n import t
 from app.ui.constants import (
     COLOR_BATTERY_LOW,
+    COLOR_HOME_BATTERY,
     COLOR_HOME_BORDER,
     COLOR_HOME_CONTROL,
     COLOR_HOME_MUTED,
@@ -43,14 +46,20 @@ class BatterySection(ft.Container):
         history: BatteryHistoryStore | None = None,
         *,
         device_id: str | None = None,
+        on_refresh: Callable[[], None] | None = None,
         on_update: Callable[[], None] = lambda: None,
     ):
         self._history = history if history is not None else BatteryHistoryStore()
         self._device_id = device_id
+        self._on_refresh = on_refresh
         self._on_update = on_update
+        self._connected = False
         self._single_body = False
         self._selected_range = DEFAULT_RANGE_KEY
         self._visible_series = {"left": True, "right": True, "case": True}
+        self._refresh_pending = False
+        self._refresh_turns = 0
+        self._refresh_timer: threading.Timer | None = None
 
         self._range_buttons: dict[str, ft.Container] = {}
         range_controls: list[ft.Control] = []
@@ -66,6 +75,23 @@ class BatterySection(ft.Container):
             self._range_buttons[key] = btn
             range_controls.append(btn)
 
+        self._refresh_icon = ft.Icon(
+            ft.Icons.REFRESH,
+            size=18,
+            color=COLOR_HOME_MUTED,
+            rotate=ft.Rotate(0),
+            animate_rotation=ft.Animation(400, ft.AnimationCurve.EASE_OUT),
+        )
+        self._refresh_button = ft.Container(
+            content=self._refresh_icon,
+            padding=6,
+            border_radius=10,
+            tooltip=t("battery.check"),
+            ink=True,
+            on_click=self._on_refresh_click,
+            disabled=True,
+            opacity=0.4,
+        )
         self._clear_button = ft.IconButton(
             icon=ft.Icons.DELETE_OUTLINE,
             icon_size=18,
@@ -78,7 +104,7 @@ class BatterySection(ft.Container):
         top_bar = ft.Row(
             [
                 ft.Row(range_controls, spacing=6, wrap=True),
-                self._clear_button,
+                ft.Row([self._refresh_button, self._clear_button], spacing=2, tight=True),
             ],
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -127,6 +153,8 @@ class BatterySection(ft.Container):
             spacing=8,
             run_spacing=8,
             wrap=True,
+            opacity=1.0,
+            animate_opacity=200,
         )
 
         self._chart = BatteryHistoryChart(on_resize_redraw=self._on_update)
@@ -197,10 +225,64 @@ class BatterySection(ft.Container):
         self.refresh()
         self._on_update()
 
+    def _cancel_refresh_timer(self) -> None:
+        if self._refresh_timer is not None:
+            self._refresh_timer.cancel()
+            self._refresh_timer = None
+
+    def _reset_refresh_feedback(self) -> None:
+        self._cancel_refresh_timer()
+        self._refresh_pending = False
+        self._refresh_icon.icon = ft.Icons.REFRESH
+        self._refresh_icon.color = COLOR_HOME_MUTED
+        self._legend_row.opacity = 1.0
+        self._on_update()
+
+    def _on_refresh_click(self, _e) -> None:
+        if self._on_refresh is None or not self._connected or self._refresh_pending:
+            return
+        self._cancel_refresh_timer()
+        self._refresh_pending = True
+        self._refresh_turns += 1
+        self._refresh_icon.icon = ft.Icons.REFRESH
+        self._refresh_icon.color = COLOR_HOME_SELECTED_BORDER
+        self._refresh_icon.rotate = ft.Rotate(self._refresh_turns * 2 * math.pi)
+        self._legend_row.opacity = 0.45
+        self._on_update()
+        self._refresh_timer = threading.Timer(4.0, self._reset_refresh_feedback)
+        self._refresh_timer.daemon = True
+        self._refresh_timer.start()
+        self._on_refresh()
+
+    def notify_refreshed(self) -> None:
+        """Show a brief confirmation effect when a manual refresh completes."""
+        if not self._refresh_pending:
+            return
+        self._cancel_refresh_timer()
+        self._refresh_pending = False
+        self._legend_row.opacity = 1.0
+        self._refresh_icon.icon = ft.Icons.CHECK
+        self._refresh_icon.color = COLOR_HOME_BATTERY
+        self._refresh_timer = threading.Timer(1.1, self._reset_refresh_feedback)
+        self._refresh_timer.daemon = True
+        self._refresh_timer.start()
+
     def _on_clear_click(self, _e) -> None:
         self._history.clear(self._device_id)
         self.refresh()
         self._on_update()
+
+    def set_connected(self, connected: bool) -> None:
+        self._connected = bool(connected)
+        enabled = self._connected and self._on_refresh is not None
+        self._refresh_button.disabled = not enabled
+        self._refresh_button.opacity = 1.0 if enabled else 0.4
+        if not enabled and self._refresh_pending:
+            self._cancel_refresh_timer()
+            self._refresh_pending = False
+            self._refresh_icon.icon = ft.Icons.REFRESH
+            self._refresh_icon.color = COLOR_HOME_MUTED
+            self._legend_row.opacity = 1.0
 
     def set_device(self, device_id: str | None) -> None:
         if device_id == self._device_id:

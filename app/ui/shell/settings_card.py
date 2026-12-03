@@ -143,6 +143,7 @@ class SettingsCard(ft.Container):
             noise=noise_available, equalizer=available["eq"],
         )
         self.noise.set_connection(noise_available, noise_backend_enabled(caps))
+        self.battery_section.set_connected(self._connected and caps.supports("battery"))
         for feature, panel in self.device_components.items():
             panel.visible = available[feature]
             panel.set_connection(panel.visible)
@@ -286,6 +287,7 @@ def create_settings_card(
     on_language_change: Callable | None = None,
     battery_history: BatteryHistoryStore | None = None,
     device_id: str | None = None,
+    on_refresh_battery: Callable[[], None] | None = None,
 ) -> SettingsCard:
     """Assemble the settings and home controls from their feature views."""
     general = SettingsController(
@@ -294,7 +296,10 @@ def create_settings_card(
     return SettingsCard(
         general=general.view,
         battery_section=BatterySection(
-            history=battery_history, device_id=device_id, on_update=on_update,
+            history=battery_history,
+            device_id=device_id,
+            on_refresh=on_refresh_battery,
+            on_update=on_update,
         ),
         identity_section=create_device_info_section(
             controller, publish=publish, on_update=on_update, update_status=update_status,
