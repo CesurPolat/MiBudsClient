@@ -51,12 +51,12 @@ class BatteryIndicator(ft.Column):
             tight=True,
         )
 
-    def update_value(self, raw_value: int) -> None:
+    def update_value(self, raw_value: int, *, value_text: str | None = None) -> None:
         """Update the battery display with a raw value."""
         state = battery_state(raw_value)
         known = state is not None
         percent, charging = state if state is not None else (0, False)
-        text = f"%{percent}" if known else "---"
+        text = value_text if value_text is not None else (f"%{percent}" if known else "---")
         low = known and percent <= BATTERY_LOW_THRESHOLD and not charging
         self._value_text.value = text
         self._value_text.color = COLOR_BATTERY_LOW if low else COLOR_TEXT_PRIMARY

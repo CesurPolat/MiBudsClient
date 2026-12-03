@@ -167,19 +167,23 @@ class LocalizedUITests(unittest.TestCase):
         api = fake_tray_api()
         tray = SystemTray(Mock(), Mock())
         tray._linux_notifications = None
+        tray.set_state({"connected": True, "latency_available": True,
+                        "latency": {"mode": "off", "enabled": False}})
+        labels = []
         def run(setup):
-            setup(api.Icon.return_value)
-            menu = api.Icon.call_args.args[3]
-            self.assertEqual(menu.items[0].text, "Open")
+            icon = api.Icon.return_value
+            setup(icon)
+            labels.append(icon.menu.items[0].text)
             set_language("tr")
             tray.refresh_menu()
-            self.assertEqual(menu.items[0].text, "Aç")
-            self.assertEqual(menu.items[2].text, "Oyun Modu: Kapalı")
+            labels.extend(entry.text for entry in icon.menu.items if entry is not api.Menu.SEPARATOR)
             tray.notify(message("tray.connected"), silent=False)
-            api.Icon.return_value.notify.assert_called_once_with("Kulaklık bağlandı", "Mi Buds Client")
         api.Icon.return_value.run.side_effect = run
         with patch("app.ui.system_tray.pystray", api):
             tray.run()
+        self.assertEqual(labels[:2], ["Open", "Aç"])
+        self.assertIn("Oyun Modu: Kapalı", labels)
+        api.Icon.return_value.notify.assert_called_once_with("Kulaklık bağlandı", "Mi Buds Client")
         self.assertFalse(tray.available)
 
 

@@ -15,6 +15,7 @@ from app.ui.page_updates import refresh_page
 from app.ui.shell.layout import AppLayout
 from app.ui.shell.settings_card import create_settings_card
 from app.ui.system_tray import SystemTray
+from app.ui.flet_system_tray import FletSystemTray
 from app.ui.window_manager import WindowManager
 from features.device.catalog_sync import CatalogSync
 from features.device.controller import DeviceConnection
@@ -32,6 +33,9 @@ application_shutdown = ApplicationShutdown()
 
 # Temporary manual QA switch: show the report form on every application launch.
 SHOW_STARTUP_TEST_ERROR = False
+
+# Keep the original native menu available by switching this off.
+USE_FLET_TRAY = True
 
 async def main(page: ft.Page):
     """Main application entry point."""
@@ -106,7 +110,9 @@ async def main(page: ft.Page):
     def tray_exit_request() -> None:
         publish(PubSubTopic.APP, action="close")
 
-    tray = SystemTray(
+    tray_class = FletSystemTray if USE_FLET_TRAY else SystemTray
+    tray = tray_class(
+        **({"page": page, "on_error": page.on_error} if USE_FLET_TRAY else {}),
         on_show=window_mgr.show,
         on_exit=tray_exit_request,
         on_latency_mode_select=latency.select_latency_mode_from_tray,

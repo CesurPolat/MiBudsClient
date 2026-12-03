@@ -63,4 +63,9 @@ class TrayDeviceEvents:
         elif feature == "latency" and operation == "toggle" and capabilities.supports("latency"):
             threading.Thread(target=self._latency.toggle_latency_from_tray,
                              args=(message["session"],), daemon=True).start()
+        elif feature == "latency" and operation == "mode" and capabilities.supports("latency"):
+            mode = message.get("mode")
+            if mode in ("off", "auto", "on"):
+                threading.Thread(target=self._latency.select_latency_mode_for_session,
+                                 args=(message["session"], mode), daemon=True).start()
         self.sync()

@@ -229,6 +229,15 @@ class LatencyController:
         self.set_selected_latency_mode(mode, source="tray")
 
     @_serialized
+    def select_latency_mode_for_session(self, session, mode: str) -> None:
+        """Apply a tray choice only to the session that presented its buttons."""
+        controller = self._get_controller()
+        if (controller is None or not controller.connected or controller.eq_session != session
+                or not controller.capabilities.supports("latency")):
+            return
+        self.select_latency_mode_from_tray(mode)
+
+    @_serialized
     def toggle_latency_from_tray(self, session) -> None:
         """Cycle the selected policy through On, Off, and Auto."""
         controller = self._get_controller()

@@ -47,35 +47,36 @@ class StatusBar(ft.Text):
 class DeviceImage(ft.Container):
     """Device image with fallback icon."""
 
-    def __init__(self, src: str | None = None):
+    def __init__(self, src: str | None = None, *, size: int = DEVICE_IMAGE_SIZE):
+        self._placeholder_size = min(58, size)
         self._image_control = ft.Image(
             src=get_resource_path(src) if src else "",
-            width=DEVICE_IMAGE_SIZE,
-            height=DEVICE_IMAGE_SIZE,
+            width=size,
+            height=size,
             fit="contain",
-            error_content=ft.Icon(ft.Icons.HEADSET, size=58, color="white10"),
+            error_content=ft.Icon(ft.Icons.HEADSET, size=self._placeholder_size, color="white10"),
         )
         super().__init__(
             content=ft.Container(
-                content=self._image_control if src else self._placeholder(),
+                content=self._image_control if src else self._placeholder(self._placeholder_size),
                 alignment=ft.Alignment.CENTER,
-                border_radius=(DEVICE_IMAGE_SIZE + 4) // 2,
+                border_radius=(size + 4) // 2,
             ),
-            width=DEVICE_IMAGE_SIZE + 12,
-            height=DEVICE_IMAGE_SIZE + 12,
+            width=size + 12,
+            height=size + 12,
             alignment=ft.Alignment.CENTER,
             padding=ft.Padding.all(4),
-            border_radius=(DEVICE_IMAGE_SIZE + 12) // 2,
+            border_radius=(size + 12) // 2,
             bgcolor=None,
         )
 
     def set_catalog_image(self, path: str) -> None:
         self._image_control.src = get_resource_path(path) if path else ""
-        self.content.content = self._image_control if path else self._placeholder()
+        self.content.content = self._image_control if path else self._placeholder(self._placeholder_size)
 
     @staticmethod
-    def _placeholder() -> ft.Icon:
-        return ft.Icon(ft.Icons.HEADSET, size=58, color="white10")
+    def _placeholder(size: int = 58) -> ft.Icon:
+        return ft.Icon(ft.Icons.HEADSET, size=size, color="white10")
 
 
 class AppTitle(ft.Text):

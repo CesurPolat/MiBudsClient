@@ -160,7 +160,8 @@ class AppSubscriptionTests(unittest.TestCase):
 
     def test_debug_toggle_is_debounced(self):
         self.debug.toggle_console.return_value = "opened"
-        with patch("app.events.application.time.monotonic", side_effect=[10, 10.1, 10.5]):
+        with patch("app.events.application.time") as clock:
+            clock.monotonic.side_effect = [10, 10.1, 10.5]
             for _ in range(3):
                 self.deliver("debug_console", action="toggle")
         self.assertEqual(self.debug.toggle_console.call_count, 2)
@@ -207,7 +208,7 @@ class AppSubscriptionTests(unittest.TestCase):
 
         self.page.reset_mock()
         with ExitStack() as stack:
-            for name in ("WindowManager", "SystemTray", "DebugConsoleManager",
+            for name in ("WindowManager", "FletSystemTray", "DebugConsoleManager",
                          "BTController", "FullscreenGameMonitor", "start_instance_listener",
                          "start_update_check", "CatalogSync", "ReportQueue", "ErrorReportManager",
                          "ErrorReportDialog"):

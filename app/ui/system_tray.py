@@ -30,7 +30,9 @@ class SystemTray:
         get_latency_mode: Optional[Callable[[], str]] = None,
         latency_available: Callable[[], bool] = lambda: False,
         on_device_action: Optional[Callable[[dict], None]] = None,
+        icon_factory=None,
     ):
+        self._icon_factory = icon_factory
         self.on_device_action = on_device_action
         self._state_lock = threading.Lock()
         self._state = {}
@@ -42,7 +44,7 @@ class SystemTray:
         self.icon = None
         self._stopped = threading.Event()
         self._ready = threading.Event()
-        self._device = ("Redmi Buds 6 Play", "")
+        self._device = ("Mi Buds Client", "")
         self._device_lock = threading.Lock()
         self._image_notifications = ImageNotifications(on_activate=self.on_show)
         self._linux_notifications = LinuxNotifications(on_activate=self.on_show) if sys.platform.startswith("linux") else None
@@ -72,7 +74,8 @@ class SystemTray:
                     pystray.MenuItem(lambda item: t("tray.open"), lambda icon, item: self.on_show(), default=True)
                 )
             
-            self.icon = pystray.Icon("MiBudsClient", tray_image, self._tooltip(), menu)
+            icon_class = self._icon_factory or pystray.Icon
+            self.icon = icon_class("MiBudsClient", tray_image, self._tooltip(), menu)
             try:
                 self._image_notifications.bind(self.icon)
             except Exception as error:
@@ -285,7 +288,7 @@ class SystemTray:
         """
         if name or image_path:
             with self._device_lock:
-                self._device = (name or "Redmi Buds 6 Play", image_path)
+                self._device = (name or "Mi Buds Client", image_path)
 
     def notify(self, message: str, title: str = "Mi Buds Client", *, device: bool = False,
                silent: bool = True) -> None:

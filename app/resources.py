@@ -36,7 +36,8 @@ def load_pil_image(relative_path: str, fallback_size: Tuple[int, int] = (64, 64)
     full_path = get_resource_path(relative_path)
     if os.path.exists(full_path):
         try:
-            return Image.open(full_path)
+            with Image.open(full_path) as image:
+                return image.copy()
         except Exception as e:
             print(f"Error loading image {full_path}: {e}")
             
