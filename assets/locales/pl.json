@@ -284,5 +284,9 @@
   "battery.history_empty": "Nie zapisano jeszcze historii baterii.",
   "battery.history_empty_range": "Brak danych w tym przedziale czasu.",
   "battery.clear_history": "Wyczyść historię",
-  "battery.last_updated": "Ostatnia aktualizacja: {time}"
+  "battery.last_updated": "Ostatnia aktualizacja: {time}",
+  "battery.idle_disconnect_title": "Rozłącz przy bezczynności",
+  "battery.idle_disconnect_desc": "Rozłącza słuchawki, jeśli przez wybrany czas nie gra ciągły dźwięk. Krótkie dźwięki powiadomień są ignorowane.",
+  "battery.idle_minutes": "{minutes} min",
+  "battery.idle_disconnected": "Rozłączono po {minutes} min bez dźwięku."
 }

@@ -284,5 +284,9 @@
   "battery.history_empty": "Henüz pil geçmişi kaydedilmedi.",
   "battery.history_empty_range": "Bu zaman aralığında veri yok.",
   "battery.clear_history": "Geçmişi temizle",
-  "battery.last_updated": "Son güncelleme: {time}"
+  "battery.last_updated": "Son güncelleme: {time}",
+  "battery.idle_disconnect_title": "Boştayken bağlantıyı kes",
+  "battery.idle_disconnect_desc": "Seçilen süre boyunca sürekli ses çalmazsa kulaklığın bağlantısını keser. Kısa bildirim sesleri yok sayılır.",
+  "battery.idle_minutes": "{minutes} dk",
+  "battery.idle_disconnected": "{minutes} dk boyunca ses gelmediği için bağlantı kesildi."
 }

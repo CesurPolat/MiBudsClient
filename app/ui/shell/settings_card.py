@@ -288,6 +288,8 @@ def create_settings_card(
     battery_history: BatteryHistoryStore | None = None,
     device_id: str | None = None,
     on_refresh_battery: Callable[[], None] | None = None,
+    on_idle_disconnect_change: Callable[[bool], None] | None = None,
+    on_idle_minutes_change: Callable[[int], None] | None = None,
 ) -> SettingsCard:
     """Assemble the settings and home controls from their feature views."""
     general = SettingsController(
@@ -299,6 +301,8 @@ def create_settings_card(
             history=battery_history,
             device_id=device_id,
             on_refresh=on_refresh_battery,
+            on_idle_disconnect_change=on_idle_disconnect_change,
+            on_idle_minutes_change=on_idle_minutes_change,
             on_update=on_update,
         ),
         identity_section=create_device_info_section(

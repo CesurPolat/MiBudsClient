@@ -284,5 +284,9 @@
   "battery.history_empty": "لم يتم تسجيل سجل للبطارية بعد.",
   "battery.history_empty_range": "لا توجد بيانات في هذا النطاق الزمني.",
   "battery.clear_history": "مسح السجل",
-  "battery.last_updated": "آخر تحديث: {time}"
+  "battery.last_updated": "آخر تحديث: {time}",
+  "battery.idle_disconnect_title": "قطع الاتصال عند الخمول",
+  "battery.idle_disconnect_desc": "قطع اتصال السماعات إذا لم يُشغَّل صوت مستمر للمدة المحددة. يتم تجاهل أصوات الإشعارات القصيرة.",
+  "battery.idle_minutes": "{minutes} د",
+  "battery.idle_disconnected": "تم قطع الاتصال بعد {minutes} دقيقة دون صوت."
 }

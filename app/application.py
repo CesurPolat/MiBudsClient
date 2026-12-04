@@ -18,6 +18,7 @@ from app.ui.system_tray import SystemTray
 from app.ui.flet_system_tray import FletSystemTray
 from app.ui.window_manager import WindowManager
 from features.battery.history import BatteryHistoryStore
+from features.battery.idle_disconnect import IdleDisconnectMonitor
 from features.device.catalog_sync import CatalogSync
 from features.device.controller import DeviceConnection
 from features.device.status import DeviceStatusCard
@@ -196,6 +197,11 @@ async def main(page: ft.Page):
     # Build Settings Card with Controller Actions
     # ─────────────────────────────────────────────────────────────────────────
     battery_history = BatteryHistoryStore()
+    idle_disconnect = IdleDisconnectMonitor(
+        get_controller=lambda: controller,
+        get_tray=lambda: tray,
+    )
+    application_shutdown.register("idle disconnect", idle_disconnect.stop)
 
     def active_device_id() -> str | None:
         return (
@@ -216,6 +222,8 @@ async def main(page: ft.Page):
         battery_history=battery_history,
         device_id=active_device_id(),
         on_refresh_battery=device_connection.request_battery,
+        on_idle_disconnect_change=idle_disconnect.set_enabled,
+        on_idle_minutes_change=idle_disconnect.set_minutes,
     )
     settings_card.connection_panel.device_selector.on_select = (
         lambda event: device_connection.select_device(event.control.value)
@@ -295,6 +303,7 @@ async def main(page: ft.Page):
     )
     application_shutdown.register("game monitor", game_monitor.stop)
     game_monitor.start()
+    idle_disconnect.start()
 
     # ─────────────────────────────────────────────────────────────────────────
     # Start Bluetooth Listener

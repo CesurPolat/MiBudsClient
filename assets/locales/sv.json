@@ -284,5 +284,9 @@
   "battery.history_empty": "Ingen batterihistorik har registrerats ännu.",
   "battery.history_empty_range": "Inga data under detta tidsintervall.",
   "battery.clear_history": "Rensa historik",
-  "battery.last_updated": "Senast uppdaterad: {time}"
+  "battery.last_updated": "Senast uppdaterad: {time}",
+  "battery.idle_disconnect_title": "Koppla från vid inaktivitet",
+  "battery.idle_disconnect_desc": "Kopplar från hörlurarna om inget kontinuerligt ljud spelas under vald tid. Korta aviseringsljud ignoreras.",
+  "battery.idle_minutes": "{minutes} min",
+  "battery.idle_disconnected": "Frånkopplad efter {minutes} min utan ljud."
 }

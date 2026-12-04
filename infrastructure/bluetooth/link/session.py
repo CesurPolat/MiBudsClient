@@ -46,6 +46,7 @@ class BluetoothSession(ABC):
         self._reconnect_attempts = 0
         self._reconnect_paused = False
         self._reconnect_retry_at = 0.0
+        self._idle_disconnected = False
         self._last_connection_event = None
         self._last_connection_failure = ""
         self._status_callback = status_callback
@@ -112,6 +113,7 @@ class BluetoothSession(ABC):
             self._reconnect_attempts = 0
             self._reconnect_paused = False
             self._reconnect_retry_at = 0.0
+            self._idle_disconnected = False
 
     def _record_reconnect_failure(self) -> tuple[int, bool]:
         with self._state_lock:
@@ -124,6 +126,24 @@ class BluetoothSession(ABC):
     def resume_reconnect_attempts(self) -> None:
         """Allow reconnect attempts again after user interaction."""
         self._reset_reconnect_state()
+
+    @property
+    def idle_disconnected(self) -> bool:
+        with self._state_lock:
+            return self._idle_disconnected
+
+    def disconnect_for_idle(self, reason=None) -> None:
+        """Disconnect cleanly and pause auto-reconnect until the user reconnects."""
+        with self._state_lock:
+            self._reconnect_paused = True
+            self._reconnect_retry_at = float("inf")
+            self._idle_disconnected = True
+        self._connection.disconnect()
+        self._reset_session_state(reason or m("connection.disconnected_reason"))
+        if reason is not None:
+            self._update_status(reason, "orange")
+        self._notify_connection_state("disconnected", reason or "")
+        self._notify_connection_event("disconnected")
 
     def connect(self) -> bool:
         """Connect to the Mi Buds device."""

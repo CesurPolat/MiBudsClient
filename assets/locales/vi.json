@@ -284,5 +284,9 @@
   "battery.history_empty": "Chưa có lịch sử pin nào được ghi lại.",
   "battery.history_empty_range": "Không có dữ liệu trong khoảng thời gian này.",
   "battery.clear_history": "Xóa lịch sử",
-  "battery.last_updated": "Cập nhật lần cuối: {time}"
+  "battery.last_updated": "Cập nhật lần cuối: {time}",
+  "battery.idle_disconnect_title": "Ngắt kết nối khi rảnh",
+  "battery.idle_disconnect_desc": "Ngắt kết nối tai nghe nếu không có âm thanh liên tục trong thời gian đã chọn. Âm thông báo ngắn sẽ bị bỏ qua.",
+  "battery.idle_minutes": "{minutes} phút",
+  "battery.idle_disconnected": "Đã ngắt kết nối sau {minutes} phút không có âm thanh."
 }

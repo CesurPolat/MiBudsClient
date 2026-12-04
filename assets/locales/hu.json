@@ -284,5 +284,9 @@
   "battery.history_empty": "Még nincs rögzített akkumulátor-előzmény.",
   "battery.history_empty_range": "Nincs adat ebben az időszakban.",
   "battery.clear_history": "Előzmények törlése",
-  "battery.last_updated": "Utoljára frissítve: {time}"
+  "battery.last_updated": "Utoljára frissítve: {time}",
+  "battery.idle_disconnect_title": "Leválasztás tétlenségkor",
+  "battery.idle_disconnect_desc": "Leválasztja a fülhallgatót, ha a megadott ideig nincs folyamatos hang. A rövid értesítési hangokat figyelmen kívül hagyja.",
+  "battery.idle_minutes": "{minutes} perc",
+  "battery.idle_disconnected": "Leválasztva {minutes} perc hang nélküli idő után."
 }

@@ -8,8 +8,15 @@ from typing import Callable
 import flet as ft
 
 from app.i18n import t
+from app.preferences import (
+    IDLE_DISCONNECT_MINUTES_OPTIONS,
+    get_idle_disconnect_enabled,
+    get_idle_disconnect_minutes,
+)
+from app.ui.components.setting_items import ToggleSettingItem
 from app.ui.constants import (
     COLOR_BATTERY_LOW,
+    COLOR_DIVIDER,
     COLOR_HOME_BATTERY,
     COLOR_HOME_BORDER,
     COLOR_HOME_CONTROL,
@@ -35,7 +42,7 @@ TIME_RANGES = (
     ("24h", 24 * 3600, "battery.range_24h"),
     ("7d", 7 * 24 * 3600, "battery.range_7d"),
 )
-DEFAULT_RANGE_KEY = "6h"
+DEFAULT_RANGE_KEY = "24h"
 
 
 class BatterySection(ft.Container):
@@ -47,16 +54,22 @@ class BatterySection(ft.Container):
         *,
         device_id: str | None = None,
         on_refresh: Callable[[], None] | None = None,
+        on_idle_disconnect_change: Callable[[bool], None] | None = None,
+        on_idle_minutes_change: Callable[[int], None] | None = None,
         on_update: Callable[[], None] = lambda: None,
     ):
         self._history = history if history is not None else BatteryHistoryStore()
         self._device_id = device_id
         self._on_refresh = on_refresh
+        self._on_idle_disconnect_change = on_idle_disconnect_change
+        self._on_idle_minutes_change = on_idle_minutes_change
         self._on_update = on_update
         self._connected = False
         self._single_body = False
         self._selected_range = DEFAULT_RANGE_KEY
         self._visible_series = {"left": True, "right": True, "case": True}
+        self._idle_enabled = get_idle_disconnect_enabled()
+        self._idle_minutes = get_idle_disconnect_minutes()
         self._refresh_pending = False
         self._refresh_turns = 0
         self._refresh_timer: threading.Timer | None = None
@@ -160,6 +173,44 @@ class BatterySection(ft.Container):
         self._chart = BatteryHistoryChart(on_resize_redraw=self._on_update)
         self._updated_text = ft.Text("", size=11, color=COLOR_HOME_MUTED, visible=False)
 
+        self.idle_disconnect_item = ToggleSettingItem(
+            ft.Icons.POWER_SETTINGS_NEW,
+            "blue_grey_700",
+            t("battery.idle_disconnect_title"),
+            value=self._idle_enabled,
+            on_change=self._on_idle_toggle,
+        )
+        self._idle_desc = ft.Text(
+            t("battery.idle_disconnect_desc"),
+            size=11,
+            color=COLOR_HOME_MUTED,
+        )
+        self._idle_minute_buttons: dict[int, ft.Container] = {}
+        minute_controls: list[ft.Control] = []
+        for minutes in IDLE_DISCONNECT_MINUTES_OPTIONS:
+            label = ft.Text(t("battery.idle_minutes", minutes=minutes), size=11, weight="w500", no_wrap=True)
+            btn = ft.Container(
+                content=label,
+                padding=ft.Padding.symmetric(horizontal=10, vertical=6),
+                border_radius=10,
+                ink=True,
+                on_click=lambda _e, mins=minutes: self.select_idle_minutes(mins),
+            )
+            self._idle_minute_buttons[minutes] = btn
+            minute_controls.append(btn)
+
+        self._idle_options = ft.Container(
+            content=ft.Column(
+                [
+                    self._idle_desc,
+                    ft.Row(minute_controls, spacing=6, wrap=True),
+                ],
+                spacing=8,
+            ),
+            padding=ft.Padding.only(left=8, right=8, bottom=4),
+            visible=self._idle_enabled,
+        )
+
         super().__init__(
             content=ft.Column(
                 [
@@ -167,6 +218,9 @@ class BatterySection(ft.Container):
                     self._legend_row,
                     self._chart,
                     self._updated_text,
+                    ft.Divider(height=1, color=COLOR_DIVIDER),
+                    self.idle_disconnect_item,
+                    self._idle_options,
                 ],
                 spacing=12,
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
@@ -174,6 +228,7 @@ class BatterySection(ft.Container):
             padding=0,
         )
         self._render_range_buttons()
+        self._render_idle_minute_buttons()
         self._render_legend_styles()
         self.refresh()
 
@@ -181,7 +236,7 @@ class BatterySection(ft.Container):
         for key, seconds, _label in TIME_RANGES:
             if key == self._selected_range:
                 return float(seconds)
-        return float(6 * 3600)
+        return float(24 * 3600)
 
     def _series_color(self, key: str) -> str:
         if key == "left":
@@ -200,6 +255,33 @@ class BatterySection(ft.Container):
             text = btn.content
             text.color = "white" if selected else COLOR_HOME_MUTED
             text.weight = "w600" if selected else "w500"
+
+    def _render_idle_minute_buttons(self) -> None:
+        for minutes, btn in self._idle_minute_buttons.items():
+            selected = minutes == self._idle_minutes
+            btn.bgcolor = COLOR_HOME_SELECTED if selected else COLOR_HOME_CONTROL
+            btn.border = ft.Border.all(
+                1, COLOR_HOME_SELECTED_BORDER if selected else COLOR_HOME_BORDER
+            )
+            text = btn.content
+            text.color = "white" if selected else COLOR_HOME_MUTED
+            text.weight = "w600" if selected else "w500"
+
+    def _on_idle_toggle(self, e) -> None:
+        self._idle_enabled = bool(e.control.value)
+        self._idle_options.visible = self._idle_enabled
+        if self._on_idle_disconnect_change is not None:
+            self._on_idle_disconnect_change(self._idle_enabled)
+        self._on_update()
+
+    def select_idle_minutes(self, minutes: int) -> None:
+        if minutes == self._idle_minutes or minutes not in self._idle_minute_buttons:
+            return
+        self._idle_minutes = minutes
+        self._render_idle_minute_buttons()
+        if self._on_idle_minutes_change is not None:
+            self._on_idle_minutes_change(minutes)
+        self._on_update()
 
     def _render_legend_styles(self) -> None:
         for key, chip in self._legend_chips.items():

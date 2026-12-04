@@ -284,5 +284,9 @@
   "battery.history_empty": "Noch kein Akkuverlauf aufgezeichnet.",
   "battery.history_empty_range": "Keine Daten in diesem Zeitraum.",
   "battery.clear_history": "Verlauf löschen",
-  "battery.last_updated": "Zuletzt aktualisiert: {time}"
+  "battery.last_updated": "Zuletzt aktualisiert: {time}",
+  "battery.idle_disconnect_title": "Bei Inaktivität trennen",
+  "battery.idle_disconnect_desc": "Trennt die Ohrhörer, wenn für die gewählte Dauer kein durchgehender Ton läuft. Kurze Benachrichtigungstöne werden ignoriert.",
+  "battery.idle_minutes": "{minutes} Min.",
+  "battery.idle_disconnected": "Nach {minutes} Min. ohne Ton getrennt."
 }

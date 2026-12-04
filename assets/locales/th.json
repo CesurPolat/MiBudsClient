@@ -284,5 +284,9 @@
   "battery.history_empty": "ยังไม่มีประวัติแบตเตอรี่ที่บันทึกไว้",
   "battery.history_empty_range": "ไม่มีข้อมูลในช่วงเวลานี้",
   "battery.clear_history": "ล้างประวัติ",
-  "battery.last_updated": "อัปเดตล่าสุด: {time}"
+  "battery.last_updated": "อัปเดตล่าสุด: {time}",
+  "battery.idle_disconnect_title": "ตัดการเชื่อมต่อเมื่อไม่ได้ใช้งาน",
+  "battery.idle_disconnect_desc": "ตัดการเชื่อมต่อหูฟังหากไม่มีเสียงเล่นต่อเนื่องตามเวลาที่เลือก โดยจะไม่นับเสียงแจ้งเตือนสั้นๆ",
+  "battery.idle_minutes": "{minutes} นาที",
+  "battery.idle_disconnected": "ตัดการเชื่อมต่อหลังจากไม่มีเสียง {minutes} นาที"
 }

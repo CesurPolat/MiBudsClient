@@ -59,7 +59,7 @@ class BatteryHistoryChart(ft.Container):
     def __init__(self, *, on_resize_redraw: Callable[[], None] = lambda: None):
         self._on_redraw = on_resize_redraw
         self._samples: list[BatterySample] = []
-        self._window_seconds: float = 6 * 3600
+        self._window_seconds: float = 24 * 3600
         self._visible_series: dict[str, bool] = {"left": True, "right": True, "case": True}
         self._single_body = False
         self._has_any_history = False

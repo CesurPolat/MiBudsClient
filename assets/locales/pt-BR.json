@@ -284,5 +284,9 @@
   "battery.history_empty": "Nenhum histórico de bateria registrado ainda.",
   "battery.history_empty_range": "Sem dados neste período.",
   "battery.clear_history": "Limpar histórico",
-  "battery.last_updated": "Última atualização: {time}"
+  "battery.last_updated": "Última atualização: {time}",
+  "battery.idle_disconnect_title": "Desconectar quando ocioso",
+  "battery.idle_disconnect_desc": "Desconecta os fones se não houver áudio contínuo pelo tempo selecionado. Sons curtos de notificação são ignorados.",
+  "battery.idle_minutes": "{minutes} min",
+  "battery.idle_disconnected": "Desconectado após {minutes} min sem áudio."
 }

@@ -50,6 +50,7 @@ class ConnectionPanel(ft.Column):
     def update_connection_state(self, state: str, reason: str = "") -> None:
         connecting = state in {"connecting", "retrying", "loading"}
         failed = state == "failed"
+        can_retry = state in {"failed", "disconnected"}
         if failed and reason:
             self._failure_reason = reason
         elif state in {"connected", "loading"}:
@@ -77,8 +78,8 @@ class ConnectionPanel(ft.Column):
         self.connection_reason.tooltip = render(display_reason) if display_reason else None
         self.connection_reason.visible = bool(display_reason) and not no_device
         self._reason_slot.visible = self.connection_reason.visible or self.report_status.visible
-        self.retry_button.visible = failed
-        self._retry_slot.visible = failed
+        self.retry_button.visible = can_retry
+        self._retry_slot.visible = can_retry
         self.retry_button.disabled = connecting
 
     def update_report_status(self, state):

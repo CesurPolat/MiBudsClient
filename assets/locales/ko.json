@@ -284,5 +284,9 @@
   "battery.history_empty": "아직 기록된 배터리 이력이 없습니다.",
   "battery.history_empty_range": "이 기간에 데이터가 없습니다.",
   "battery.clear_history": "이력 지우기",
-  "battery.last_updated": "마지막 업데이트: {time}"
+  "battery.last_updated": "마지막 업데이트: {time}",
+  "battery.idle_disconnect_title": "유휴 시 연결 해제",
+  "battery.idle_disconnect_desc": "선택한 시간 동안 연속 오디오가 재생되지 않으면 이어버드 연결을 해제합니다. 짧은 알림음은 무시됩니다.",
+  "battery.idle_minutes": "{minutes}분",
+  "battery.idle_disconnected": "{minutes}분 동안 오디오가 없어 연결을 해제했습니다."
 }

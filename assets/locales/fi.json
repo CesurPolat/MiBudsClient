@@ -284,5 +284,9 @@
   "battery.history_empty": "Akkuhistoriaa ei ole vielä tallennettu.",
   "battery.history_empty_range": "Tällä aikavälillä ei ole tietoja.",
   "battery.clear_history": "Tyhjennä historia",
-  "battery.last_updated": "Viimeksi päivitetty: {time}"
+  "battery.last_updated": "Viimeksi päivitetty: {time}",
+  "battery.idle_disconnect_title": "Katkaise yhteys käyttämättömänä",
+  "battery.idle_disconnect_desc": "Katkaisee kuulokkeiden yhteyden, jos jatkuvaa ääntä ei toisteta valittuun aikaan. Lyhyet ilmoitusäänet ohitetaan.",
+  "battery.idle_minutes": "{minutes} min",
+  "battery.idle_disconnected": "Yhteys katkaistiin {minutes} min äänettömyyden jälkeen."
 }

@@ -284,5 +284,9 @@
   "battery.history_empty": "暫無電池歷史記錄。",
   "battery.history_empty_range": "此時間範圍內暫無數據。",
   "battery.clear_history": "清除記錄",
-  "battery.last_updated": "最後更新：{time}"
+  "battery.last_updated": "最後更新：{time}",
+  "battery.idle_disconnect_title": "閒置時斷開連接",
+  "battery.idle_disconnect_desc": "在所選時間內沒有持續音訊播放時自動斷開耳機連接。短暫的通知提示音會被忽略。",
+  "battery.idle_minutes": "{minutes} 分鐘",
+  "battery.idle_disconnected": "已連續 {minutes} 分鐘沒有音訊播放，已斷開連接。"
 }

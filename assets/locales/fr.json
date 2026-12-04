@@ -284,5 +284,9 @@
   "battery.history_empty": "Aucun historique de batterie enregistré.",
   "battery.history_empty_range": "Aucune donnée sur cette période.",
   "battery.clear_history": "Effacer l'historique",
-  "battery.last_updated": "Dernière mise à jour : {time}"
+  "battery.last_updated": "Dernière mise à jour : {time}",
+  "battery.idle_disconnect_title": "Déconnecter en cas d'inactivité",
+  "battery.idle_disconnect_desc": "Déconnecte les écouteurs si aucun son continu n'est lu pendant la durée choisie. Les brefs sons de notification sont ignorés.",
+  "battery.idle_minutes": "{minutes} min",
+  "battery.idle_disconnected": "Déconnecté après {minutes} min sans audio."
 }

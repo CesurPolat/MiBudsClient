@@ -284,5 +284,9 @@
   "battery.history_empty": "Aku ajalugu pole veel salvestatud.",
   "battery.history_empty_range": "Selles ajavahemikus andmed puuduvad.",
   "battery.clear_history": "Tühjenda ajalugu",
-  "battery.last_updated": "Viimati uuendatud: {time}"
+  "battery.last_updated": "Viimati uuendatud: {time}",
+  "battery.idle_disconnect_title": "Katkesta ühendus jõudeolekus",
+  "battery.idle_disconnect_desc": "Katkestab kõrvaklappide ühenduse, kui valitud aja jooksul pidevat heli ei mängi. Lühikesi teavitushelisid eiratakse.",
+  "battery.idle_minutes": "{minutes} min",
+  "battery.idle_disconnected": "Ühendus katkestati pärast {minutes} min ilma helita."
 }

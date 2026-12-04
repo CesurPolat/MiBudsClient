@@ -284,5 +284,9 @@
   "battery.history_empty": "Історію заряду ще не записано.",
   "battery.history_empty_range": "Немає даних за цей період.",
   "battery.clear_history": "Очистити історію",
-  "battery.last_updated": "Останнє оновлення: {time}"
+  "battery.last_updated": "Останнє оновлення: {time}",
+  "battery.idle_disconnect_title": "Відключати при простої",
+  "battery.idle_disconnect_desc": "Відключає навушники, якщо протягом обраного часу немає безперервного звуку. Короткі звуки сповіщень ігноруються.",
+  "battery.idle_minutes": "{minutes} хв",
+  "battery.idle_disconnected": "Відключено після {minutes} хв без звуку."
 }

@@ -2,6 +2,8 @@
 
 from app.i18n import message as m
 from app.events.topics import Publisher, PubSubTopic
+from app.preferences import get_selected_bluetooth_address
+from infrastructure.desktop.audio_idle import reconnect_bluetooth_audio
 
 import threading
 from typing import Callable
@@ -79,8 +81,15 @@ class DeviceConnection:
             try:
                 if self._stopped.is_set():
                     return
+                was_idle = bool(getattr(controller, "idle_disconnected", False))
                 controller.resume_reconnect_attempts()
                 self.update_status(m("connection.reconnecting"), "orange")
+                if was_idle:
+                    address = getattr(controller, "device_address", None) or get_selected_bluetooth_address()
+                    name = getattr(controller, "device_name", None)
+                    if reconnect_bluetooth_audio(address, name):
+                        if self._stopped.wait(1.5):
+                            return
                 controller.reconnect(force_rediscovery=True)
             finally:
                 self._reset_reconnect()

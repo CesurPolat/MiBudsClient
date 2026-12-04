@@ -284,5 +284,9 @@
   "battery.history_empty": "バッテリー履歴はまだ記録されていません。",
   "battery.history_empty_range": "この期間のデータはありません。",
   "battery.clear_history": "履歴を消去",
-  "battery.last_updated": "最終更新: {time}"
+  "battery.last_updated": "最終更新: {time}",
+  "battery.idle_disconnect_title": "無音時に切断",
+  "battery.idle_disconnect_desc": "選択した時間、連続した音声再生がない場合にイヤホンを切断します。短い通知音は無視されます。",
+  "battery.idle_minutes": "{minutes}分",
+  "battery.idle_disconnected": "{minutes}分間音声がなかったため切断しました。"
 }

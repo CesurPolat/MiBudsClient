@@ -284,5 +284,9 @@
   "battery.history_empty": "Belum ada riwayat baterai yang tercatat.",
   "battery.history_empty_range": "Tidak ada data dalam rentang waktu ini.",
   "battery.clear_history": "Hapus riwayat",
-  "battery.last_updated": "Terakhir diperbarui: {time}"
+  "battery.last_updated": "Terakhir diperbarui: {time}",
+  "battery.idle_disconnect_title": "Putuskan saat diam",
+  "battery.idle_disconnect_desc": "Memutuskan earbud jika tidak ada audio berkelanjutan selama waktu yang dipilih. Suara notifikasi singkat diabaikan.",
+  "battery.idle_minutes": "{minutes} mnt",
+  "battery.idle_disconnected": "Terputus setelah {minutes} menit tanpa audio."
 }

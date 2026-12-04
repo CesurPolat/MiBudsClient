@@ -284,5 +284,9 @@
   "battery.history_empty": "Tiada sejarah bateri direkodkan lagi.",
   "battery.history_empty_range": "Tiada data dalam julat masa ini.",
   "battery.clear_history": "Kosongkan sejarah",
-  "battery.last_updated": "Kemas kini terakhir: {time}"
+  "battery.last_updated": "Kemas kini terakhir: {time}",
+  "battery.idle_disconnect_title": "Putuskan sambungan apabila melahu",
+  "battery.idle_disconnect_desc": "Memutuskan sambungan fon telinga jika tiada audio berterusan sepanjang masa dipilih. Bunyi pemberitahuan ringkas diabaikan.",
+  "battery.idle_minutes": "{minutes} min",
+  "battery.idle_disconnected": "Diputuskan selepas {minutes} min tanpa audio."
 }

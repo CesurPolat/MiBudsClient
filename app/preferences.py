@@ -9,6 +9,9 @@ from typing import Any, Dict
 LOW_LATENCY_MODES = {"off", "auto", "on"}
 DEFAULT_LOW_LATENCY_MODE = "off"
 DEFAULT_LOW_LATENCY_HOLD_UNTIL_APP_CLOSE = True
+IDLE_DISCONNECT_MINUTES_OPTIONS = (10, 15, 30, 60)
+DEFAULT_IDLE_DISCONNECT_ENABLED = False
+DEFAULT_IDLE_DISCONNECT_MINUTES = 30
 
 
 def get_selected_bluetooth_address():
@@ -293,4 +296,38 @@ def set_low_latency_hold_until_app_close(enabled: bool) -> None:
     """Persist the hold-until-app-close preference."""
     settings = _load_settings()
     settings["low_latency_hold_until_app_close"] = bool(enabled)
+    _save_settings(settings)
+
+
+def get_idle_disconnect_enabled() -> bool:
+    """Return whether earbuds should disconnect automatically after audio inactivity."""
+    settings = _load_settings()
+    value = settings.get("idle_disconnect_enabled")
+    if isinstance(value, bool):
+        return value
+    return DEFAULT_IDLE_DISCONNECT_ENABLED
+
+
+def set_idle_disconnect_enabled(enabled: bool) -> None:
+    """Persist the auto-disconnect-on-idle preference."""
+    settings = _load_settings()
+    settings["idle_disconnect_enabled"] = bool(enabled)
+    _save_settings(settings)
+
+
+def get_idle_disconnect_minutes() -> int:
+    """Return the persisted idle timeout in minutes."""
+    settings = _load_settings()
+    value = settings.get("idle_disconnect_minutes")
+    if isinstance(value, int) and value in IDLE_DISCONNECT_MINUTES_OPTIONS:
+        return value
+    return DEFAULT_IDLE_DISCONNECT_MINUTES
+
+
+def set_idle_disconnect_minutes(minutes: int) -> None:
+    """Persist the idle timeout in minutes if valid."""
+    if minutes not in IDLE_DISCONNECT_MINUTES_OPTIONS:
+        return
+    settings = _load_settings()
+    settings["idle_disconnect_minutes"] = int(minutes)
     _save_settings(settings)

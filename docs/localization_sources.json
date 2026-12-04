@@ -392,7 +392,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "en": {
@@ -683,7 +687,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "ar": {
@@ -1077,7 +1085,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "de": {
@@ -1471,7 +1483,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "es": {
@@ -1865,7 +1881,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "et": {
@@ -2163,7 +2183,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "fi": {
@@ -2461,7 +2485,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "fr": {
@@ -2855,7 +2883,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "hi": {
@@ -3153,7 +3185,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "hu": {
@@ -3451,7 +3487,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "id": {
@@ -3845,7 +3885,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "it": {
@@ -4239,7 +4283,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "ja": {
@@ -4633,7 +4681,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "ko": {
@@ -5027,7 +5079,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "ms": {
@@ -5421,7 +5477,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "nl": {
@@ -5815,7 +5875,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "pl": {
@@ -6209,7 +6273,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "pt-BR": {
@@ -6600,7 +6668,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "pt-PT": {
@@ -6991,7 +7063,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "ru": {
@@ -7385,7 +7461,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "sv": {
@@ -7683,7 +7763,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "th": {
@@ -8077,7 +8161,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "uk": {
@@ -8471,7 +8559,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "vi": {
@@ -8865,7 +8957,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "zh-CN": {
@@ -9256,7 +9352,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "zh-TW": {
@@ -9647,7 +9747,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     },
     "zh-HK": {
@@ -10038,7 +10142,11 @@
         "battery.history_empty",
         "battery.history_empty_range",
         "battery.clear_history",
-        "battery.last_updated"
+        "battery.last_updated",
+        "battery.idle_disconnect_title",
+        "battery.idle_disconnect_desc",
+        "battery.idle_minutes",
+        "battery.idle_disconnected"
       ]
     }
   },

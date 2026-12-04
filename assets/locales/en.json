@@ -284,5 +284,9 @@
   "battery.history_empty": "No battery history recorded yet.",
   "battery.history_empty_range": "No samples in this time range.",
   "battery.clear_history": "Clear history",
-  "battery.last_updated": "Last updated: {time}"
+  "battery.last_updated": "Last updated: {time}",
+  "battery.idle_disconnect_title": "Disconnect when idle",
+  "battery.idle_disconnect_desc": "Disconnect earbuds if no continuous audio plays for the selected time. Brief notification sounds are ignored.",
+  "battery.idle_minutes": "{minutes} min",
+  "battery.idle_disconnected": "Disconnected after {minutes} min without audio."
 }

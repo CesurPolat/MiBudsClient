@@ -284,5 +284,9 @@
   "battery.history_empty": "Nessuna cronologia batteria registrata.",
   "battery.history_empty_range": "Nessun dato in questo intervallo.",
   "battery.clear_history": "Cancella cronologia",
-  "battery.last_updated": "Ultimo aggiornamento: {time}"
+  "battery.last_updated": "Ultimo aggiornamento: {time}",
+  "battery.idle_disconnect_title": "Disconnetti se inattivo",
+  "battery.idle_disconnect_desc": "Disconnette gli auricolari se non c'è audio continuo per il tempo selezionato. I brevi suoni di notifica vengono ignorati.",
+  "battery.idle_minutes": "{minutes} min",
+  "battery.idle_disconnected": "Disconnesso dopo {minutes} min senza audio."
 }
