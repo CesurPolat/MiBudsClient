@@ -6,12 +6,14 @@ from app.i18n import render, t
 from app.preferences import (
     get_eq_active_hardware_custom_id,
     get_eq_custom_profiles,
+    get_eq_custom_profiles_seeded,
     get_eq_pinned_profiles,
     get_eq_software_active_profile,
     get_eq_software_bands,
     get_eq_source,
     set_eq_active_hardware_custom_id,
     set_eq_custom_profiles,
+    set_eq_custom_profiles_seeded,
     set_eq_pinned_profiles,
     set_eq_software_active_profile,
     set_eq_software_bands,
@@ -38,6 +40,7 @@ from .profiles import (
     CUSTOM_PROFILE_ICON_KEYS,
     CustomEqProfile,
     DEFAULT_CUSTOM_ICON,
+    DEFAULT_CUSTOM_PROFILES,
     SOFTWARE_BAND_FREQUENCIES,
     SOFTWARE_GAIN_BOUND,
     SOFTWARE_PRESETS,
@@ -426,6 +429,13 @@ class EqualizerSettings(ft.Column):
             parsed = CustomEqProfile.from_dict(raw)
             if parsed is not None:
                 result.append(parsed)
+        if not get_eq_custom_profiles_seeded():
+            existing_ids = {item.id for item in result}
+            for starter in DEFAULT_CUSTOM_PROFILES:
+                if starter.id not in existing_ids:
+                    result.append(starter)
+            set_eq_custom_profiles([profile.to_dict() for profile in result])
+            set_eq_custom_profiles_seeded(True)
         return result
 
     def _save_custom_profiles(self) -> None:

@@ -97,6 +97,40 @@ class CustomEqProfile:
         return cls(pid, cleaned_name, tuple(bands), icon)
 
 
+DEFAULT_CUSTOM_PROFILES: tuple[CustomEqProfile, ...] = (
+    CustomEqProfile(
+        id="custom:preset_gaming",
+        name="Gaming",
+        bands=tuple(zip(SOFTWARE_BAND_FREQUENCIES, (-2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.5, 5.0, 3.5, 1.5))),
+        icon="sports_esports",
+    ),
+    CustomEqProfile(
+        id="custom:preset_cinema",
+        name="Cinema",
+        bands=tuple(zip(SOFTWARE_BAND_FREQUENCIES, (5.0, 4.0, 2.5, 1.0, 0.0, 2.0, 3.0, 2.0, 2.5, 2.0))),
+        icon="movie",
+    ),
+    CustomEqProfile(
+        id="custom:preset_deep_bass",
+        name="Deep Bass",
+        bands=tuple(zip(SOFTWARE_BAND_FREQUENCIES, (7.0, 6.0, 4.5, 2.0, 0.0, 0.0, 0.5, 1.0, 1.5, 1.5))),
+        icon="speaker",
+    ),
+    CustomEqProfile(
+        id="custom:preset_podcast",
+        name="Podcast",
+        bands=tuple(zip(SOFTWARE_BAND_FREQUENCIES, (-4.0, -3.0, -1.0, 1.5, 3.5, 4.5, 4.0, 2.0, 0.0, -1.0))),
+        icon="mic",
+    ),
+    CustomEqProfile(
+        id="custom:preset_rock",
+        name="Rock",
+        bands=tuple(zip(SOFTWARE_BAND_FREQUENCIES, (4.0, 3.0, 1.5, -1.0, -0.5, 1.0, 3.0, 4.0, 4.0, 3.0))),
+        icon="electric_bolt",
+    ),
+)
+
+
 def hw_profile_id(code: int) -> str:
     return f"hw:{int(code)}"
 

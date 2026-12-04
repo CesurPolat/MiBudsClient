@@ -365,6 +365,18 @@ def set_eq_custom_profiles(profiles: list[dict]) -> None:
     _save_settings(settings)
 
 
+def get_eq_custom_profiles_seeded() -> bool:
+    """Return True if starter custom EQ profiles have already been seeded once."""
+    return bool(_load_settings().get("eq_custom_profiles_seeded", False))
+
+
+def set_eq_custom_profiles_seeded(seeded: bool = True) -> None:
+    """Mark starter custom EQ profiles as seeded so deletions are respected."""
+    settings = _load_settings()
+    settings["eq_custom_profiles_seeded"] = bool(seeded)
+    _save_settings(settings)
+
+
 def get_eq_pinned_profiles(scope_key: str) -> list[str] | None:
     """Return shared Home & Tray pinned profile IDs for a scope, or None if unset."""
     pinned_map = _load_settings().get("eq_pinned_profiles")
