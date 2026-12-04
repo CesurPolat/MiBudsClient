@@ -1,6 +1,7 @@
 """Cross-platform software-layer EQ (Equalizer APO on Windows, PipeWire on Linux)."""
 
 from dataclasses import dataclass
+import base64
 import ctypes
 import os
 import re
@@ -205,19 +206,20 @@ class EqualizerApoBackend:
             f"$out += '{escaped_line}'; "
             "Set-Content -Path $p -Value $out -Encoding UTF8"
         )
+        encoded_cmd = base64.b64encode(ps_cmd.encode("utf-16le")).decode("ascii")
         try:
             res = ctypes.windll.shell32.ShellExecuteW(
                 None,
                 "runas",
                 "powershell.exe",
-                f"-NoProfile -WindowStyle Hidden -Command \"{ps_cmd}\"",
+                f"-NoProfile -WindowStyle Hidden -EncodedCommand {encoded_cmd}",
                 None,
                 0,
             )
             if res <= 32:
                 return False, m("eq.software_setup_needed")
-            for _ in range(15):
-                time.sleep(0.2)
+            for _ in range(100):
+                time.sleep(0.25)
                 if self._is_linked(main_config) and self._is_live_writable():
                     return True, m("eq.software_ready")
             return False, m("eq.software_setup_needed")
@@ -236,6 +238,8 @@ class EqualizerApoBackend:
             return False, st.detail
         if not st.configured:
             return False, m("eq.software_setup_needed")
+        if not bands:
+            return False, m("eq.invalid")
 
         pairs = "; ".join(f"{int(freq)} {float(gain):.1f}" for freq, gain in bands)
         lines = ["# Managed by MiBudsClient - do not edit manually"]
@@ -429,6 +433,8 @@ class PipeWireEqBackend:
     ) -> tuple[bool, str]:
         if not self._has_pipewire():
             return False, m("eq.software_pipewire_missing")
+        if not bands:
+            return False, m("eq.invalid")
         target_sink = self._resolve_target_sink(device_address, device_name)
         current_default = self._pactl("get-default-sink")
         if current_default and current_default != self._SINK_NAME:
@@ -443,6 +449,7 @@ class PipeWireEqBackend:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
+            sink_ready = False
             for _ in range(10):
                 time.sleep(0.15)
                 if self._proc.poll() is not None:
@@ -450,7 +457,12 @@ class PipeWireEqBackend:
                     return False, m("eq.software_unavailable")
                 if self._SINK_NAME in self._pactl("list", "short", "sinks"):
                     self._pactl("set-default-sink", self._SINK_NAME)
+                    sink_ready = True
                     break
+            if not sink_ready:
+                self._active = False
+                self._stop_process()
+                return False, m("eq.software_unavailable")
             self._active = True
             return True, m("eq.software_applied")
         except Exception as exc:

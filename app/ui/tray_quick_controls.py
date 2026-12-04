@@ -5,6 +5,7 @@ import flet as ft
 from app.i18n import get_language, render, t
 from features.battery.stream import BATTERY_UNKNOWN, battery_state
 from features.battery.view import BatteryIndicator
+from features.equalizer.icons import HW_PROFILE_ICONS, resolve_eq_icon
 from features.equalizer.protocol import PROFILE_KEYS
 from .components.common import DeviceImage
 from .components.tray_panel import TrayPanel
@@ -33,45 +34,6 @@ _LATENCY_MODE_ICONS = {
     "off": ft.Icons.DO_NOT_DISTURB,
     "auto": ft.Icons.AUTORENEW,
     "on": ft.Icons.SPEED,
-}
-
-_EQ_PROFILE_ICONS = {
-    0: ft.Icons.TUNE,
-    1: ft.Icons.MIC,
-    2: ft.Icons.ELECTRIC_BOLT,
-    3: ft.Icons.PIANO,
-    4: ft.Icons.MUSIC_NOTE,
-    5: ft.Icons.SPEAKER,
-    6: ft.Icons.GRAPHIC_EQ,
-    7: ft.Icons.VOLUME_UP,
-    10: ft.Icons.SLIDERS if hasattr(ft.Icons, "SLIDERS") else ft.Icons.TUNE,
-    11: ft.Icons.PIANO,
-    12: ft.Icons.HEADPHONES,
-    13: ft.Icons.VOLUME_DOWN,
-    14: ft.Icons.WAVES,
-    15: ft.Icons.WORKSPACE_PREMIUM,
-    16: ft.Icons.SETTINGS_INPUT_COMPONENT,
-    17: ft.Icons.PARK,
-    18: ft.Icons.WATER,
-    21: ft.Icons.BALANCE,
-}
-
-_EQ_ICON_KEYS = {
-    "tune": ft.Icons.TUNE,
-    "speaker": ft.Icons.SPEAKER,
-    "mic": ft.Icons.MIC,
-    "graphic_eq": ft.Icons.GRAPHIC_EQ,
-    "balance": ft.Icons.BALANCE,
-    "equalizer": ft.Icons.EQUALIZER,
-    "custom": ft.Icons.EQUALIZER,
-    "music_note": ft.Icons.MUSIC_NOTE,
-    "headphones": ft.Icons.HEADPHONES,
-    "sports_esports": ft.Icons.SPORTS_ESPORTS,
-    "movie": ft.Icons.MOVIE,
-    "electric_bolt": ft.Icons.ELECTRIC_BOLT,
-    "piano": ft.Icons.PIANO,
-    "waves": ft.Icons.WAVES,
-    "star": ft.Icons.STAR,
 }
 
 
@@ -282,15 +244,6 @@ class TrayQuickControls(TrayPanel):
         )
         return [strip], height
 
-    @staticmethod
-    def _resolve_eq_icon(icon_key: str):
-        if isinstance(icon_key, str) and icon_key.startswith("hw:"):
-            try:
-                return _EQ_PROFILE_ICONS.get(int(icon_key[3:]), ft.Icons.GRAPHIC_EQ)
-            except ValueError:
-                return ft.Icons.GRAPHIC_EQ
-        return _EQ_ICON_KEYS.get(icon_key, ft.Icons.GRAPHIC_EQ)
-
     def _eq(self, session, data):
         current = data.get("current")
         enabled = bool(data.get("enabled", False))
@@ -301,7 +254,7 @@ class TrayQuickControls(TrayPanel):
                 (
                     item["id"],
                     item["label"],
-                    self._resolve_eq_icon(item.get("icon", "")),
+                    resolve_eq_icon(item.get("icon", "")),
                     self._request(session, "eq", "select", profile_id=item["id"]),
                     item["id"] == current,
                 )
@@ -312,7 +265,7 @@ class TrayQuickControls(TrayPanel):
                 (
                     p,
                     t("eq." + PROFILE_KEYS[p]),
-                    _EQ_PROFILE_ICONS.get(p, ft.Icons.GRAPHIC_EQ),
+                    HW_PROFILE_ICONS.get(p, ft.Icons.GRAPHIC_EQ),
                     self._request(session, "eq", "profile", profile=p),
                     p == current,
                 )

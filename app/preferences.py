@@ -333,23 +333,6 @@ def set_idle_disconnect_minutes(minutes: int) -> None:
     _save_settings(settings)
 
 
-def get_eq_source() -> str:
-    """Return active EQ source mode: 'hardware' or 'software'."""
-    value = _load_settings().get("eq_source")
-    if isinstance(value, str) and value in {"hardware", "software"}:
-        return value
-    return "hardware"
-
-
-def set_eq_source(source: str) -> None:
-    """Persist active EQ source mode."""
-    if source not in {"hardware", "software"}:
-        return
-    settings = _load_settings()
-    settings["eq_source"] = source
-    _save_settings(settings)
-
-
 def get_eq_custom_profiles() -> list[dict]:
     """Return persisted user-created custom EQ profiles."""
     value = _load_settings().get("eq_custom_profiles")

@@ -54,7 +54,7 @@ class TrayDeviceEvents:
         operation = message.get("operation")
         if feature == "eq" and operation == "select" and isinstance(message.get("profile_id"), str):
             eq_panel = self._settings.equalizer
-            if eq_panel.source == "software":
+            if eq_panel.source == "software" and message.get("session") == self._get_session():
                 eq_panel.select_from_tray("select", profile_id=message["profile_id"])
                 self.sync()
                 return

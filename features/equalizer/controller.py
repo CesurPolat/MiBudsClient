@@ -1,5 +1,6 @@
 """Execute Hardware and Software EQ work outside Flet and reject stale completions."""
 
+import queue
 import threading
 
 from app.events.topics import PubSubTopic
@@ -14,6 +15,24 @@ class EqSettingsController:
         self._panel = panel
         self._publish = publish
         self._software_eq = software_eq
+        self._sw_queue: queue.Queue = queue.Queue()
+        self._sw_worker_started = False
+        self._sw_worker_lock = threading.Lock()
+
+    def _ensure_sw_worker(self) -> None:
+        with self._sw_worker_lock:
+            if self._sw_worker_started:
+                return
+            self._sw_worker_started = True
+            threading.Thread(target=self._run_sw_queue, daemon=True).start()
+
+    def _run_sw_queue(self) -> None:
+        while True:
+            job = self._sw_queue.get()
+            try:
+                job()
+            finally:
+                self._sw_queue.task_done()
 
     def action(self, operation, **kwargs):
         if operation.startswith("sw_"):
@@ -94,4 +113,5 @@ class EqSettingsController:
                 profile_id=kwargs.get("profile_id"),
             )
 
-        threading.Thread(target=work, daemon=True).start()
+        self._ensure_sw_worker()
+        self._sw_queue.put(work)

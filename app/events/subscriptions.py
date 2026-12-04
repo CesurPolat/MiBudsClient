@@ -23,7 +23,7 @@ def subscribe_ui_events(
     *, page, device_status_card, settings_card, window_manager, latency, tray, debug_console,
     on_window_show, publish, update_ui, ui_lock, shutdown, get_capabilities=None,
     get_identity=None, get_device_session=None, is_connected=None, report_events=None,
-    battery_history=None, get_device_id=None,
+    battery_history=None, get_device_id=None, get_device_name=None,
 ):
     """Bind application events and return the tray synchronization callback."""
     pubsub = page.pubsub
@@ -83,6 +83,7 @@ def subscribe_ui_events(
         get_identity=get_identity, get_session=get_device_session, is_connected=is_connected,
         refresh_latency=latency_events.refresh, update_page=update_ui,
         battery_history=battery_history, get_device_id=get_device_id,
+        get_device_name=get_device_name,
     )
     app_events = AppEvents(
         page=page, settings=settings_card, status_card=device_status_card, tray=tray,

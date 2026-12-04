@@ -10,17 +10,15 @@ from app.preferences import (
     get_eq_pinned_profiles,
     get_eq_software_active_profile,
     get_eq_software_bands,
-    get_eq_source,
     set_eq_active_hardware_custom_id,
     set_eq_custom_profiles,
     set_eq_custom_profiles_seeded,
     set_eq_pinned_profiles,
     set_eq_software_active_profile,
     set_eq_software_bands,
-    set_eq_source,
 )
 from app.ui.components.common import settings_input_border
-from app.ui.components.setting_items import SettingItem, ToggleSettingItem
+from app.ui.components.setting_items import SettingItem
 from app.ui.constants import (
     COLOR_DISABLED,
     COLOR_DIVIDER,
@@ -36,6 +34,7 @@ from app.ui.constants import (
 )
 
 from .controller import EqSettingsController
+from .icons import EQ_ICON_KEY_MAP, HW_PROFILE_ICONS
 from .profiles import (
     CUSTOM_PROFILE_ICON_KEYS,
     CustomEqProfile,
@@ -54,46 +53,6 @@ from .profiles import (
     parse_hw_profile_id,
 )
 from .protocol import EqBand, PROFILE_KEYS
-
-
-_HW_PROFILE_ICONS = {
-    0: ft.Icons.TUNE,
-    1: ft.Icons.MIC,
-    2: ft.Icons.ELECTRIC_BOLT,
-    3: ft.Icons.PIANO,
-    4: ft.Icons.MUSIC_NOTE,
-    5: ft.Icons.SPEAKER,
-    6: ft.Icons.GRAPHIC_EQ,
-    7: ft.Icons.VOLUME_UP,
-    10: ft.Icons.SLIDERS if hasattr(ft.Icons, "SLIDERS") else ft.Icons.TUNE,
-    11: ft.Icons.PIANO,
-    12: ft.Icons.HEADPHONES,
-    13: ft.Icons.VOLUME_DOWN,
-    14: ft.Icons.WAVES,
-    15: ft.Icons.WORKSPACE_PREMIUM,
-    16: ft.Icons.SETTINGS_INPUT_COMPONENT,
-    17: ft.Icons.PARK,
-    18: ft.Icons.WATER,
-    21: ft.Icons.BALANCE,
-}
-
-_ICON_KEY_MAP = {
-    "tune": ft.Icons.TUNE,
-    "speaker": ft.Icons.SPEAKER,
-    "mic": ft.Icons.MIC,
-    "graphic_eq": ft.Icons.GRAPHIC_EQ,
-    "balance": ft.Icons.BALANCE,
-    "equalizer": ft.Icons.EQUALIZER,
-    "custom": ft.Icons.EQUALIZER,
-    "music_note": ft.Icons.MUSIC_NOTE,
-    "headphones": ft.Icons.HEADPHONES,
-    "sports_esports": ft.Icons.SPORTS_ESPORTS,
-    "movie": ft.Icons.MOVIE,
-    "electric_bolt": ft.Icons.ELECTRIC_BOLT,
-    "piano": ft.Icons.PIANO,
-    "waves": ft.Icons.WAVES,
-    "star": ft.Icons.STAR,
-}
 
 
 class EqualizerSettings(ft.Column):
@@ -126,6 +85,7 @@ class EqualizerSettings(ft.Column):
         self._device_address = ""
 
         self.source = "hardware"
+        self._pinned_cache: dict[str, list[str] | None] = {}
         self._custom_profiles: list[CustomEqProfile] = self._load_custom_profiles()
         self._active_hw_custom_id: str | None = get_eq_active_hardware_custom_id()
         self._active_sw_custom_id: str | None = None
@@ -492,33 +452,18 @@ class EqualizerSettings(ft.Column):
                 self._create_blocked_hint = False
         self._render()
 
-    def set_device_context(self, device_name: str = "", device_address: str = "") -> None:
+    def set_device_context(self, device_name: str = "", device_address: str = "", *, reapply: bool = True) -> None:
         self._device_name = device_name or ""
         self._device_address = device_address or ""
-        if self.source == "software" and self._sw_status and self._sw_status.configured:
+        if (
+            reapply
+            and self.source == "software"
+            and self._device_connected
+            and (self._device_name or self._device_address)
+            and self._sw_status
+            and self._sw_status.configured
+        ):
             self._apply_software_bands(self._sw_draft, profile_id=self._sw_active_profile)
-
-    def set_source(self, source: str) -> None:
-        if source not in ("hardware", "software") or source == self.source:
-            return
-        self.source = source
-        set_eq_source(source)
-        self._editor_mode = "live"
-        self._editing_profile_id = None
-        self._editor_draft = ()
-        if source == "hardware":
-            if self._software_eq is not None:
-                self._sw_act("sw_bypass")
-            if self._connected and self._needs_refresh:
-                self._act("read")
-        else:
-            if self._software_eq is not None:
-                self._sw_status = self._software_eq.status()
-                if self._sw_status.configured:
-                    self._apply_software_bands(self._sw_draft, profile_id=self._sw_active_profile)
-        self._render()
-        self.on_home_visibility_change()
-        self._on_update()
 
     def set_connection(self, connected, *, capabilities=None, device_connected: bool | None = None):
         if capabilities is not None:
@@ -586,9 +531,19 @@ class EqualizerSettings(ft.Column):
             return [preset.id for preset in SOFTWARE_PRESETS]
         return [hw_profile_id(p) for p in self._profiles if p in PROFILE_KEYS]
 
+    def _get_saved_pinned(self, scope: str) -> list[str] | None:
+        if scope not in self._pinned_cache:
+            self._pinned_cache[scope] = get_eq_pinned_profiles(scope)
+        return self._pinned_cache[scope]
+
+    def _save_pinned(self, scope: str, profile_ids: list[str]) -> None:
+        cleaned = list(dict.fromkeys(profile_ids))
+        self._pinned_cache[scope] = cleaned
+        set_eq_pinned_profiles(scope, cleaned)
+
     def _pinned_ids(self) -> list[str]:
         scope = self._scope_key()
-        saved = get_eq_pinned_profiles(scope)
+        saved = self._get_saved_pinned(scope)
         builtins = self._available_builtin_ids()
         custom_ids = [item.id for item in self._custom_profiles]
         valid = set(builtins) | set(custom_ids)
@@ -605,7 +560,7 @@ class EqualizerSettings(ft.Column):
             updated = [pid for pid in current if pid != profile_id]
         else:
             updated = [*current, profile_id]
-        set_eq_pinned_profiles(self._scope_key(), updated)
+        self._save_pinned(self._scope_key(), updated)
         self._render()
         self._on_update()
 
@@ -625,14 +580,14 @@ class EqualizerSettings(ft.Column):
     def _profile_icon(self, profile_id: str):
         hw_code = parse_hw_profile_id(profile_id)
         if hw_code is not None:
-            return _HW_PROFILE_ICONS.get(hw_code, ft.Icons.GRAPHIC_EQ)
+            return HW_PROFILE_ICONS.get(hw_code, ft.Icons.GRAPHIC_EQ)
         preset = SOFTWARE_PRESET_MAP.get(profile_id)
         if preset is not None:
-            return _ICON_KEY_MAP.get(preset.icon_key, ft.Icons.GRAPHIC_EQ)
+            return EQ_ICON_KEY_MAP.get(preset.icon_key, ft.Icons.GRAPHIC_EQ)
         custom = self._find_custom_profile(profile_id)
         if custom is not None:
-            return _ICON_KEY_MAP.get(custom.icon, ft.Icons.EQUALIZER)
-        return _ICON_KEY_MAP["custom"]
+            return EQ_ICON_KEY_MAP.get(custom.icon, ft.Icons.EQUALIZER)
+        return EQ_ICON_KEY_MAP["custom"]
 
     def _profile_icon_key(self, profile_id: str) -> str:
         hw_code = parse_hw_profile_id(profile_id)
@@ -779,8 +734,10 @@ class EqualizerSettings(ft.Column):
                 "can_read": False,
             }
 
+        scope = self._scope_key()
+        saved_pinned = self._get_saved_pinned(scope)
         pinned = self._pinned_ids()
-        if not pinned and capabilities.supports("eq"):
+        if saved_pinned is None and not pinned and capabilities.supports("eq"):
             pinned = [hw_profile_id(p) for p in capabilities.profiles if p in PROFILE_KEYS]
         sw_ready = bool(self._sw_status and self._sw_status.configured)
         items = tuple(
@@ -806,9 +763,10 @@ class EqualizerSettings(ft.Column):
                 self.ready
                 and self._state.profile is not None
                 and not self._busy
+                and not self._sw_busy
                 and not self._needs_refresh
             ),
-            "busy": self._busy,
+            "busy": self._busy or self._sw_busy,
             "error": render(self.status.value) if self.status.color == "red" else "",
             "can_read": self._connected and not self._busy,
         }
@@ -959,11 +917,17 @@ class EqualizerSettings(ft.Column):
         self._on_update()
 
     def _cancel_editor(self) -> None:
+        was_hw_editor = self._use_hardware_bands_for_editor()
         self._editor_mode = "live"
         self._editing_profile_id = None
         self._editor_draft = ()
         self._profile_name_error.visible = False
-        if self._software_eq is not None and self._custom_uses_software():
+        if was_hw_editor and self._connected and not self._busy and not self._needs_refresh and self._state is not None:
+            if self._state.profile == 10 and self._state.custom:
+                self._act("preview", bands=self._state.custom.bands)
+            elif self._state.profile in self._profiles:
+                self._act("profile", profile=self._state.profile)
+        elif self._software_eq is not None and self._custom_uses_software():
             if self.source == "hardware" and self._active_sw_custom_id is None:
                 self._sw_act("sw_bypass")
             elif self.source == "hardware" and self._active_sw_custom_id is not None:
@@ -990,7 +954,7 @@ class EqualizerSettings(ft.Column):
             selected = key == self._editor_icon
             buttons.append(
                 ft.IconButton(
-                    icon=_ICON_KEY_MAP.get(key, ft.Icons.EQUALIZER),
+                    icon=EQ_ICON_KEY_MAP.get(key, ft.Icons.EQUALIZER),
                     icon_size=16,
                     icon_color=COLOR_TEXT_PRIMARY if selected else COLOR_HOME_MUTED,
                     width=34,
@@ -1027,7 +991,7 @@ class EqualizerSettings(ft.Column):
                 # Pin newly created custom profile to Home & Tray
                 pinned = self._pinned_ids()
                 if profile.id not in pinned:
-                    set_eq_pinned_profiles(self._scope_key(), [*pinned, profile.id])
+                    self._save_pinned(self._scope_key(), [*pinned, profile.id])
                 saved_id = profile.id
             else:
                 saved_id = self._editing_profile_id
@@ -1094,10 +1058,14 @@ class EqualizerSettings(ft.Column):
                 self._sw_act("sw_bypass")
         if self._sw_active_profile == profile_id:
             self._sw_active_profile = "sw:flat"
+            self._sw_draft = default_software_bands()
             set_eq_software_active_profile("sw:flat")
+            set_eq_software_bands([[f, g] for f, g in self._sw_draft])
+            if self.source == "software" and self._sw_status and self._sw_status.configured:
+                self._apply_software_bands(self._sw_draft, profile_id="sw:flat")
         pinned = self._pinned_ids()
         if profile_id in pinned:
-            set_eq_pinned_profiles(self._scope_key(), [pid for pid in pinned if pid != profile_id])
+            self._save_pinned(self._scope_key(), [pid for pid in pinned if pid != profile_id])
         self._render()
         self._on_update()
 
@@ -1153,7 +1121,7 @@ class EqualizerSettings(ft.Column):
             if self._use_hardware_bands_for_editor() and self._connected and not self._busy and not self._needs_refresh:
                 preview_bands = tuple(EqBand(int(f), int(round(g))) for f, g in self._editor_draft)
                 self._act("preview", bands=preview_bands)
-            elif self.source == "software" and self._sw_status and self._sw_status.configured:
+            elif self._custom_uses_software() and self._sw_status and self._sw_status.configured:
                 self._apply_software_bands(self._editor_draft)
             return
         if self.source == "software":
@@ -1481,7 +1449,7 @@ class EqualizerSettings(ft.Column):
         # Software setup banner (at bottom; highlighted when user attempted to create a profile)
         show_sw_banner = (
             uses_sw_for_custom
-            and (self._device_connected or is_sw or bool(self._custom_profiles) or self._create_blocked_hint)
+            and (self._device_connected or is_sw or self._create_blocked_hint)
             and self._sw_status is not None
             and not self._sw_status.configured
         )

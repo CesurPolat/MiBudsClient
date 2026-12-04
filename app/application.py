@@ -273,6 +273,7 @@ async def main(page: ft.Page):
         report_events=ErrorReportEvents(dialog=report_dialog, reports=reports, queue=report_queue),
         battery_history=battery_history,
         get_device_id=active_device_id,
+        get_device_name=lambda: controller.device_name,
     )
     if SHOW_STARTUP_TEST_ERROR:
         try:
