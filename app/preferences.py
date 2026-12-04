@@ -440,6 +440,22 @@ def set_eq_active_hardware_custom_id(profile_id: str | None) -> None:
     _save_settings(settings)
 
 
+def get_eq_active_software_custom_id() -> str | None:
+    """Return the custom profile ID last applied via Software EQ in hybrid mode."""
+    value = _load_settings().get("eq_active_software_custom_id")
+    return value if isinstance(value, str) and value.startswith("custom:") else None
+
+
+def set_eq_active_software_custom_id(profile_id: str | None) -> None:
+    """Persist the custom profile ID last applied via Software EQ in hybrid mode."""
+    settings = _load_settings()
+    if isinstance(profile_id, str) and profile_id.startswith("custom:"):
+        settings["eq_active_software_custom_id"] = profile_id
+    else:
+        settings.pop("eq_active_software_custom_id", None)
+    _save_settings(settings)
+
+
 def get_eq_apo_config_dir() -> str | None:
     """Return optional user override for Equalizer APO config directory."""
     value = _load_settings().get("eq_apo_config_dir")

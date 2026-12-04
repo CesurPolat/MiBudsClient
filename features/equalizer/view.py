@@ -5,12 +5,14 @@ import flet as ft
 from app.i18n import render, t
 from app.preferences import (
     get_eq_active_hardware_custom_id,
+    get_eq_active_software_custom_id,
     get_eq_custom_profiles,
     get_eq_custom_profiles_seeded,
     get_eq_pinned_profiles,
     get_eq_software_active_profile,
     get_eq_software_bands,
     set_eq_active_hardware_custom_id,
+    set_eq_active_software_custom_id,
     set_eq_custom_profiles,
     set_eq_custom_profiles_seeded,
     set_eq_pinned_profiles,
@@ -75,6 +77,7 @@ class EqualizerSettings(ft.Column):
         self._opened = True
         self._busy = False
         self._sw_busy = False
+        self._sw_setup_busy = False
         self._needs_refresh = True
         self._token = 0
         self._sw_token = 0
@@ -88,7 +91,7 @@ class EqualizerSettings(ft.Column):
         self._pinned_cache: dict[str, list[str] | None] = {}
         self._custom_profiles: list[CustomEqProfile] = self._load_custom_profiles()
         self._active_hw_custom_id: str | None = get_eq_active_hardware_custom_id()
-        self._active_sw_custom_id: str | None = None
+        self._active_sw_custom_id: str | None = get_eq_active_software_custom_id()
         self._neutralizing_hw_for_sw: bool = False
         self._sw_active_profile: str = get_eq_software_active_profile()
         self._sw_draft: tuple[tuple[int, float], ...] = self._load_software_bands()
@@ -188,6 +191,16 @@ class EqualizerSettings(ft.Column):
             visible=False,
             style=ft.ButtonStyle(color=COLOR_HOME_SELECTED_BORDER),
         )
+        self._sw_refresh_btn = ft.IconButton(
+            icon=ft.Icons.REFRESH,
+            tooltip=t("eq.refresh"),
+            icon_size=18,
+            icon_color=COLOR_HOME_MUTED,
+            on_click=lambda _: self._refresh_software_status(),
+            width=34,
+            height=34,
+            padding=0,
+        )
         self._sw_setup_banner = ft.Container(
             content=ft.Column(
                 [
@@ -200,7 +213,12 @@ class EqualizerSettings(ft.Column):
                         vertical_alignment=ft.CrossAxisAlignment.START,
                     ),
                     self._sw_include_text,
-                    ft.Row([self._sw_setup_btn, self._sw_download_btn], spacing=8, wrap=True),
+                    ft.Row(
+                        [self._sw_setup_btn, self._sw_download_btn, self._sw_refresh_btn],
+                        spacing=8,
+                        wrap=True,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    ),
                 ],
                 spacing=6,
                 tight=True,
@@ -404,7 +422,11 @@ class EqualizerSettings(ft.Column):
     def _load_software_bands(self) -> tuple[tuple[int, float], ...]:
         saved = get_eq_software_bands()
         if saved:
-            return tuple((int(freq), round(float(gain), 1)) for freq, gain in saved)
+            limit = float(SOFTWARE_GAIN_BOUND)
+            return tuple(
+                (int(freq), max(-limit, min(limit, round(float(gain), 1))))
+                for freq, gain in saved
+            )
         preset = SOFTWARE_PRESET_MAP.get(self._sw_active_profile)
         if preset is not None:
             return preset.bands
@@ -451,6 +473,10 @@ class EqualizerSettings(ft.Column):
             if self._sw_status.configured:
                 self._create_blocked_hint = False
         self._render()
+
+    def _refresh_software_status(self) -> None:
+        self.refresh()
+        self._on_update()
 
     def set_device_context(self, device_name: str = "", device_address: str = "", *, reapply: bool = True) -> None:
         self._device_name = device_name or ""
@@ -502,12 +528,13 @@ class EqualizerSettings(ft.Column):
         self._profiles = ()
         self.draft = ()
         if not connected and self.source == "hardware":
-            self._active_sw_custom_id = None
             if self._software_eq is not None:
                 self._sw_act("sw_bypass")
             self.status.value = t("eq.connect")
             self.status.color = COLOR_DISABLED
         elif connected and self.source == "hardware":
+            if self._software_eq is not None:
+                self._sw_status = self._software_eq.status()
             self.status.value = t("eq.open")
             self.status.color = COLOR_DISABLED
         self.quick_controls.visible = connected or self.software_home_visible
@@ -607,6 +634,8 @@ class EqualizerSettings(ft.Column):
     def _active_profile_id(self) -> str | None:
         if self.source == "software":
             return self._sw_active_profile
+        if not self._connected:
+            return None
         if self._active_sw_custom_id and self._find_custom_profile(self._active_sw_custom_id) is not None:
             return self._active_sw_custom_id
         if not self._state or self._state.profile is None:
@@ -646,6 +675,7 @@ class EqualizerSettings(ft.Column):
         if hw_code is not None:
             self._neutralizing_hw_for_sw = False
             self._active_sw_custom_id = None
+            set_eq_active_software_custom_id(None)
             if self._software_eq is not None:
                 self._sw_act("sw_bypass")
             self._select_profile(hw_code)
@@ -656,6 +686,7 @@ class EqualizerSettings(ft.Column):
         if self._custom_uses_software():
             bands = map_bands_to_target(custom.bands, SOFTWARE_BAND_FREQUENCIES, SOFTWARE_GAIN_BOUND)
             self._active_sw_custom_id = custom.id
+            set_eq_active_software_custom_id(custom.id)
             self._sw_draft = bands
             set_eq_software_bands([[f, g] for f, g in bands])
             self._apply_software_bands(bands, profile_id=custom.id)
@@ -818,7 +849,7 @@ class EqualizerSettings(ft.Column):
     def _sw_act(self, operation, **kwargs):
         if self._software_eq is None or self._on_action is None:
             return
-        if self._sw_busy and operation != "sw_bypass":
+        if operation == "sw_setup" and self._sw_setup_busy:
             return
         self._on_action(operation, **kwargs)
 
@@ -1054,6 +1085,7 @@ class EqualizerSettings(ft.Column):
             set_eq_active_hardware_custom_id(None)
         if self._active_sw_custom_id == profile_id:
             self._active_sw_custom_id = None
+            set_eq_active_software_custom_id(None)
             if self._software_eq is not None:
                 self._sw_act("sw_bypass")
         if self._sw_active_profile == profile_id:
@@ -1079,8 +1111,10 @@ class EqualizerSettings(ft.Column):
 
     def _change(self, index, event):
         if self._editor_mode in ("create", "edit"):
+            if not (0 <= index < len(self._editor_draft)):
+                return
             freq, _ = self._editor_draft[index]
-            bound = self._editor_bound()
+            bound = max(1, self._editor_bound())
             if self._editor_uses_integers():
                 gain = float(max(-bound, min(bound, round(float(event.control.value)))))
                 text = f"{int(gain):+d} dB"
@@ -1094,7 +1128,7 @@ class EqualizerSettings(ft.Column):
             return
 
         if self.source == "software":
-            if self._sw_busy:
+            if self._sw_busy or not (0 <= index < len(self._sw_draft)):
                 return
             freq, _ = self._sw_draft[index]
             gain = round(float(event.control.value) * 2) / 2.0
@@ -1105,12 +1139,18 @@ class EqualizerSettings(ft.Column):
             self._update_gain_label(index, f"{gain:+.1f} dB")
             return
 
-        if self._busy or not self._connected or self._needs_refresh:
+        if (
+            self._busy
+            or not self._connected
+            or self._needs_refresh
+            or not self._state
+            or not self._state.custom
+            or not (0 <= index < len(self.draft))
+        ):
             return
         band = self.draft[index]
-        gain = round(float(event.control.value))
-        if not -self._state.custom.bound <= gain <= self._state.custom.bound:
-            return
+        bound = max(1, int(self._state.custom.bound))
+        gain = max(-bound, min(bound, round(float(event.control.value))))
         draft = list(self.draft)
         draft[index] = EqBand(band.frequency, gain)
         self.draft = tuple(draft)
@@ -1119,7 +1159,11 @@ class EqualizerSettings(ft.Column):
     def _change_end(self, _):
         if self._editor_mode in ("create", "edit"):
             if self._use_hardware_bands_for_editor() and self._connected and not self._busy and not self._needs_refresh:
-                preview_bands = tuple(EqBand(int(f), int(round(g))) for f, g in self._editor_draft)
+                bound = max(1, int(self._state.custom.bound))
+                preview_bands = tuple(
+                    EqBand(int(f), max(-bound, min(bound, int(round(g)))))
+                    for f, g in self._editor_draft
+                )
                 self._act("preview", bands=preview_bands)
             elif self._custom_uses_software() and self._sw_status and self._sw_status.configured:
                 self._apply_software_bands(self._editor_draft)
@@ -1145,10 +1189,12 @@ class EqualizerSettings(ft.Column):
         return self._token
 
     def begin_software(self, operation):
-        if self._sw_busy and operation != "sw_bypass":
+        if operation == "sw_setup" and self._sw_setup_busy:
             return None
         self._sw_token += 1
         self._sw_busy = True
+        if operation == "sw_setup":
+            self._sw_setup_busy = True
         if self.source == "software" and operation != "sw_bypass":
             self.status.value = t("eq.working")
             self.status.color = COLOR_DISABLED
@@ -1162,11 +1208,22 @@ class EqualizerSettings(ft.Column):
             if result.state.profile != 10:
                 self._active_hw_custom_id = None
                 set_eq_active_hardware_custom_id(None)
+            if (
+                self._active_sw_custom_id
+                and result.state.profile is not None
+                and result.state.profile != self._default_hardware_profile()
+            ):
+                self._active_sw_custom_id = None
+                set_eq_active_software_custom_id(None)
+                if self._software_eq is not None:
+                    self._sw_act("sw_bypass")
             self._needs_refresh = False
             self._render()
 
     def complete(self, token, result, profiles, operation, **extra):
         if operation.startswith("sw_"):
+            if operation == "sw_setup":
+                self._sw_setup_busy = False
             if token != self._sw_token:
                 return
             self._sw_busy = False
@@ -1187,7 +1244,28 @@ class EqualizerSettings(ft.Column):
             self._profiles = tuple(p for p in profiles if p in PROFILE_KEYS)
             if operation != "preview":
                 self.draft = result.state.custom.bands if result.state.custom else ()
-            if operation == "save" and result.success:
+            if operation == "read" and result.success and self.source == "hardware" and not self.custom_supported:
+                if self._active_sw_custom_id:
+                    custom = self._find_custom_profile(self._active_sw_custom_id)
+                    default_hw = self._default_hardware_profile()
+                    if (
+                        custom is not None
+                        and self._software_eq is not None
+                        and (default_hw is None or result.state.profile == default_hw)
+                    ):
+                        self._sw_status = self._software_eq.status()
+                        if self._sw_status.configured:
+                            bands = map_bands_to_target(
+                                custom.bands, SOFTWARE_BAND_FREQUENCIES, SOFTWARE_GAIN_BOUND,
+                            )
+                            self._sw_draft = bands
+                            self._apply_software_bands(bands, profile_id=custom.id)
+                        else:
+                            self._active_sw_custom_id = None
+                    else:
+                        self._active_sw_custom_id = None
+                        set_eq_active_software_custom_id(None)
+            elif operation == "save" and result.success:
                 custom_id = extra.get("custom_profile_id")
                 self._active_hw_custom_id = custom_id
                 set_eq_active_hardware_custom_id(custom_id)
@@ -1198,6 +1276,7 @@ class EqualizerSettings(ft.Column):
                     self._neutralizing_hw_for_sw = False
                 else:
                     self._active_sw_custom_id = None
+                    set_eq_active_software_custom_id(None)
         else:
             self._neutralizing_hw_for_sw = False
         if self.source == "hardware":
@@ -1386,13 +1465,16 @@ class EqualizerSettings(ft.Column):
     def _build_band_rows(self, bands, *, bound: int, integer: bool, enabled: bool) -> None:
         self.sliders = []
         self.rows.controls = []
-        divisions = (2 * bound) if integer else (bound * 4)
+        safe_bound = max(1, int(bound))
+        divisions = (2 * safe_bound) if integer else (safe_bound * 4)
         for index, item in enumerate(bands):
             freq = item.frequency if isinstance(item, EqBand) else item[0]
-            gain = item.gain if isinstance(item, EqBand) else item[1]
+            raw_gain = item.gain if isinstance(item, EqBand) else item[1]
+            clamped = max(-float(safe_bound), min(float(safe_bound), float(raw_gain)))
+            gain = int(round(clamped)) if integer else round(clamped, 1)
             slider = ft.Slider(
-                min=-bound,
-                max=bound,
+                min=-safe_bound,
+                max=safe_bound,
                 divisions=divisions,
                 value=gain,
                 label="{value} dB",
@@ -1402,7 +1484,7 @@ class EqualizerSettings(ft.Column):
                 on_change_end=self._change_end,
             )
             self.sliders.append(slider)
-            gain_text = f"{int(round(gain)):+d} dB" if integer else f"{float(gain):+.1f} dB"
+            gain_text = f"{int(gain):+d} dB" if integer else f"{float(gain):+.1f} dB"
             self.rows.controls.append(
                 ft.Row(
                     [
@@ -1461,6 +1543,7 @@ class EqualizerSettings(ft.Column):
             self._sw_download_btn.visible = (
                 not self._sw_status.available and self._sw_status.backend == "equalizer_apo"
             )
+            self._sw_refresh_btn.disabled = self._sw_busy
             self._sw_include_text.value = self._sw_status.include_line
             self._sw_include_text.visible = bool(self._sw_status.include_line and self._sw_status.available)
             self._sw_setup_banner.border = ft.Border.all(
