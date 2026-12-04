@@ -58,8 +58,14 @@ class DeviceEvents:
         device_id = self._get_device_id() if self._get_device_id is not None else None
         if state == "connected":
             self._settings.battery_section.set_device(device_id)
-        elif state in {"disconnected", "failed"} and self._battery_history is not None:
-            self._battery_history.mark_disconnected(device_id)
+            caps = self._get_capabilities() if self._get_capabilities is not None else None
+            self._settings.equalizer.set_device_context(
+                caps.name if caps is not None else "", device_id or "",
+            )
+        elif state in {"disconnected", "failed"}:
+            self._settings.equalizer.set_device_context("", "")
+            if self._battery_history is not None:
+                self._battery_history.mark_disconnected(device_id)
         self._update_page()
 
     def on_report_status(self, message):
@@ -123,7 +129,15 @@ class DeviceEvents:
         self._update_page()
 
     def on_eq_settings(self, message):
-        self._settings.equalizer.complete(message["token"], message["result"], message["profiles"], message["operation"])
+        self._settings.equalizer.complete(
+            message["token"],
+            message["result"],
+            message["profiles"],
+            message["operation"],
+            custom_profile_id=message.get("custom_profile_id"),
+            software_status=message.get("software_status"),
+            profile_id=message.get("profile_id"),
+        )
         self._settings.refresh_connection_panel()
         self._update_page()
 

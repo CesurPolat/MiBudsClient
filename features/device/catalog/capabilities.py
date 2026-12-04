@@ -1,7 +1,7 @@
 """Implemented controls follow the selected model's catalog function list.
 
-Function IDs are UI capabilities, never RFCOMM configuration IDs. Custom EQ
-is intentionally deferred; unknown/unimplemented functions remain metadata.
+Function IDs are UI capabilities, never RFCOMM configuration IDs. Unknown or
+unimplemented functions remain metadata.
 """
 from dataclasses import dataclass, field
 import json
@@ -149,7 +149,7 @@ def resolve_capabilities(device_name="", identity=None):
         legacy = options.get(2006, {}).get("sound_effect", [])
         if isinstance(legacy, list):
             catalog_effects = tuple(v for v in legacy if type(v) is int)
-    profiles = tuple(dict.fromkeys(v for v in catalog_effects if v in PROFILE_KEYS and v != 10))
+    profiles = tuple(dict.fromkeys(v for v in catalog_effects if v in PROFILE_KEYS))
     gestures = {}
     for fid, gesture in GESTURE_FUNCTION_TYPES.items():
         actions = options.get(fid, {}).get("click_action")
@@ -173,7 +173,8 @@ def resolve_capabilities(device_name="", identity=None):
                  if any(fid in functions for fid in ids)}
     # Battery is basic device telemetry and has no func_list feature ID.
     available.add("battery")
-    # Never grant custom_eq, even when effects contains 10: deferred by request.
+    if 10 in catalog_effects:
+        available.add("custom_eq")
     return DeviceCapabilities(model["model"], model["name"],
                               (model.get("vid"), model.get("pid")), functions,
                               options, frozenset(available), profiles, gestures,

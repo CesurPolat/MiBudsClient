@@ -29,6 +29,7 @@ from features.diagnostics.error_reports import ErrorReportManager, ReportQueue, 
 from features.latency import LatencyController
 from features.latency.game_monitor import FullscreenGameMonitor
 from features.updates.updater import start_update_check
+from infrastructure.audio.software_eq import SoftwareEqEngine
 from infrastructure.bluetooth import BTController
 
 application_shutdown = ApplicationShutdown()
@@ -197,6 +198,8 @@ async def main(page: ft.Page):
     # Build Settings Card with Controller Actions
     # ─────────────────────────────────────────────────────────────────────────
     battery_history = BatteryHistoryStore()
+    software_eq = SoftwareEqEngine()
+    application_shutdown.register("software eq", software_eq.stop)
     idle_disconnect = IdleDisconnectMonitor(
         get_controller=lambda: controller,
         get_tray=lambda: tray,
@@ -224,6 +227,7 @@ async def main(page: ft.Page):
         on_refresh_battery=device_connection.request_battery,
         on_idle_disconnect_change=idle_disconnect.set_enabled,
         on_idle_minutes_change=idle_disconnect.set_minutes,
+        software_eq=software_eq,
     )
     settings_card.connection_panel.device_selector.on_select = (
         lambda event: device_connection.select_device(event.control.value)

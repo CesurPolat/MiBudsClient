@@ -48,15 +48,25 @@ class TrayDeviceEvents:
             self._battery = (left, right, case)
 
     def on_action(self, message):
-        if (self._get_capabilities is None or self._get_session is None or self._is_connected is None
-                or not self._is_connected() or message.get("session") != self._get_session()):
+        if self._get_capabilities is None or self._get_session is None or self._is_connected is None:
             return
-        capabilities = self._get_capabilities()
         feature = message.get("feature")
         operation = message.get("operation")
+        if feature == "eq" and operation == "select" and isinstance(message.get("profile_id"), str):
+            eq_panel = self._settings.equalizer
+            if eq_panel.source == "software":
+                eq_panel.select_from_tray("select", profile_id=message["profile_id"])
+                self.sync()
+                return
+        if not self._is_connected() or message.get("session") != self._get_session():
+            return
+        capabilities = self._get_capabilities()
         if feature == "eq" and capabilities.supports("eq"):
             profile = message.get("profile")
-            if operation == "read" or (type(profile) is int and profile in capabilities.profiles and profile != 10):
+            profile_id = message.get("profile_id")
+            if operation == "select" and isinstance(profile_id, str):
+                self._settings.equalizer.select_from_tray("select", profile_id=profile_id)
+            elif operation == "read" or (type(profile) is int and profile in capabilities.profiles):
                 self._settings.equalizer.select_from_tray(operation, profile)
         elif feature == "noise" and capabilities.supports("noise"):
             self._settings.noise.select_from_tray(operation, message.get("mode"), message.get("level"))

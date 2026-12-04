@@ -44,6 +44,7 @@ _EQ_PROFILE_ICONS = {
     5: ft.Icons.SPEAKER,
     6: ft.Icons.GRAPHIC_EQ,
     7: ft.Icons.VOLUME_UP,
+    10: ft.Icons.SLIDERS if hasattr(ft.Icons, "SLIDERS") else ft.Icons.TUNE,
     11: ft.Icons.PIANO,
     12: ft.Icons.HEADPHONES,
     13: ft.Icons.VOLUME_DOWN,
@@ -53,6 +54,24 @@ _EQ_PROFILE_ICONS = {
     17: ft.Icons.PARK,
     18: ft.Icons.WATER,
     21: ft.Icons.BALANCE,
+}
+
+_EQ_ICON_KEYS = {
+    "tune": ft.Icons.TUNE,
+    "speaker": ft.Icons.SPEAKER,
+    "mic": ft.Icons.MIC,
+    "graphic_eq": ft.Icons.GRAPHIC_EQ,
+    "balance": ft.Icons.BALANCE,
+    "equalizer": ft.Icons.EQUALIZER,
+    "custom": ft.Icons.EQUALIZER,
+    "music_note": ft.Icons.MUSIC_NOTE,
+    "headphones": ft.Icons.HEADPHONES,
+    "sports_esports": ft.Icons.SPORTS_ESPORTS,
+    "movie": ft.Icons.MOVIE,
+    "electric_bolt": ft.Icons.ELECTRIC_BOLT,
+    "piano": ft.Icons.PIANO,
+    "waves": ft.Icons.WAVES,
+    "star": ft.Icons.STAR,
 }
 
 
@@ -124,7 +143,7 @@ class TrayQuickControls(TrayPanel):
             tooltip=tooltip,
             on_click=on_click,
             disabled=not enabled,
-            expand=expand,
+            expand=True if expand else None,
             width=width,
             height=height,
             style=ft.ButtonStyle(
@@ -202,7 +221,7 @@ class TrayQuickControls(TrayPanel):
                         tooltip=label,
                         on_click=self._request(session, "noise", "write", mode=mode, level=value),
                         disabled=not enabled,
-                        expand=compact, height=28,
+                        expand=True if compact else None, height=28,
                         style=ft.ButtonStyle(
                             bgcolor=COLOR_HOME_SELECTED if value == level else COLOR_HOME_CONTROL,
                             color=COLOR_TEXT_PRIMARY if value == level else COLOR_HOME_MUTED,
@@ -263,25 +282,61 @@ class TrayQuickControls(TrayPanel):
         )
         return [strip], height
 
+    @staticmethod
+    def _resolve_eq_icon(icon_key: str):
+        if isinstance(icon_key, str) and icon_key.startswith("hw:"):
+            try:
+                return _EQ_PROFILE_ICONS.get(int(icon_key[3:]), ft.Icons.GRAPHIC_EQ)
+            except ValueError:
+                return ft.Icons.GRAPHIC_EQ
+        return _EQ_ICON_KEYS.get(icon_key, ft.Icons.GRAPHIC_EQ)
+
     def _eq(self, session, data):
         current = data.get("current")
         enabled = bool(data.get("enabled", False))
         busy = bool(data.get("busy"))
-        profiles = [(p, t("eq." + PROFILE_KEYS[p])) for p in data.get("profiles", ())
-                    if p in PROFILE_KEYS and p != 10]
-        single_row = len(profiles) <= 5
+        items = data.get("items")
+        if items is not None:
+            entries = [
+                (
+                    item["id"],
+                    item["label"],
+                    self._resolve_eq_icon(item.get("icon", "")),
+                    self._request(session, "eq", "select", profile_id=item["id"]),
+                    item["id"] == current,
+                )
+                for item in items
+            ]
+        else:
+            entries = [
+                (
+                    p,
+                    t("eq." + PROFILE_KEYS[p]),
+                    _EQ_PROFILE_ICONS.get(p, ft.Icons.GRAPHIC_EQ),
+                    self._request(session, "eq", "profile", profile=p),
+                    p == current,
+                )
+                for p in data.get("profiles", ())
+                if p in PROFILE_KEYS
+            ]
         buttons = [
             self._icon_choice(
-                _EQ_PROFILE_ICONS.get(p, ft.Icons.GRAPHIC_EQ),
+                icon,
                 label,
-                self._request(session, "eq", "profile", profile=p),
-                selected=p == current, enabled=enabled,
-                expand=single_row, width=None if single_row else 38, height=34,
+                callback,
+                selected=selected,
+                enabled=enabled,
+                expand=True,
+                height=34,
             )
-            for p, label in profiles
+            for _, label, icon, callback, selected in entries
         ]
+        button_rows = [
+            ft.Row(buttons[i:i + 5], spacing=5)
+            for i in range(0, len(buttons), 5)
+        ] or [ft.Row([], spacing=5)]
         extra = []
-        rows = 1 if single_row else max(1, (len(buttons) + 4) // 5)
+        rows = len(button_rows)
         height = 14 + rows * 39
         if data.get("error"):
             extra.append(ft.Text(render(data["error"]), size=11, color=COLOR_HOME_MUTED))
@@ -289,7 +344,7 @@ class TrayQuickControls(TrayPanel):
 
         strip = self._strip(
             ft.Icons.GRAPHIC_EQ, t("eq.title"),
-            [ft.Row(buttons, spacing=5, run_spacing=5, wrap=not single_row, expand=True)],
+            [ft.Column(button_rows, spacing=5, tight=True, expand=True)],
             busy=busy, extra_rows=extra,
         )
         return [strip], height
@@ -341,7 +396,8 @@ class TrayQuickControls(TrayPanel):
             ("eq", eq if eq.get("visible") else None, self._eq),
         )
         for key, data, build in sections:
-            signature = (session, language, data) if connected and data is not None else None
+            allow_disconnected = key == "eq" and isinstance(data, dict) and data.get("source") == "software"
+            signature = (session, language, data) if (connected or allow_disconnected) and data is not None else None
             if signature != self._previous.get(key):
                 self._previous[key] = signature
                 if signature:

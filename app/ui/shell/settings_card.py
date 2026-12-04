@@ -64,8 +64,7 @@ class SettingsCard(ft.Container):
 
         self.gestures = gestures if gestures is not None else GestureSettings(on_update=on_update)
         self.equalizer = equalizer if equalizer is not None else EqualizerSettings(on_update=on_update)
-        # Temporarily disable custom EQ while keeping presets available.
-        self.equalizer.custom_supported = False
+        self.equalizer.on_home_visibility_change = self._render_capabilities
         self.noise = noise if noise is not None else NoiseSettings(on_update=on_update)
         self.home_controls_card = HomeControls(
             self.latency_item, self.noise.quick_controls, self.equalizer.quick_controls,
@@ -76,7 +75,7 @@ class SettingsCard(ft.Container):
         self.latency_card = self.home_controls_card.latency_card
         self.noise_card = self.home_controls_card.noise_card
         self.equalizer_card = self.home_controls_card.equalizer_card
-        self.device_components = {"gestures": self.gestures, "eq": self.equalizer}
+        self.device_components = {"gestures": self.gestures}
         general = general if general is not None else GeneralSection()
         self.battery_section = (
             battery_section if battery_section is not None else BatterySection(on_update=on_update)
@@ -88,6 +87,7 @@ class SettingsCard(ft.Container):
         self._sections = {
             "general": general,
             "battery": self.battery_section,
+            "equalizer": self.equalizer,
             "auto": self.auto_settings,
             "gestures": self.gestures, "identity": self.identity_section,
         }
@@ -138,9 +138,11 @@ class SettingsCard(ft.Container):
         }
         self.noise.capabilities = noise_capabilities(caps)
         noise_available = self._connected and bool(self.noise.capabilities.modes)
+        self.equalizer.set_connection(available["eq"], capabilities=caps, device_connected=self._connected)
         self.home_controls_card.update_available_controls(
             connected=self._connected, latency=available["latency"],
-            noise=noise_available, equalizer=available["eq"],
+            noise=noise_available,
+            equalizer=available["eq"] or self.equalizer.software_home_visible,
         )
         self.noise.set_connection(noise_available, noise_backend_enabled(caps))
         self.battery_section.set_connected(self._connected and caps.supports("battery"))
@@ -151,6 +153,7 @@ class SettingsCard(ft.Container):
         self._available_sections = {
             "general": True,
             "battery": True,
+            "equalizer": True,
             "auto": available["latency"],
             "gestures": available["gestures"],
             "identity": True,
@@ -163,6 +166,7 @@ class SettingsCard(ft.Container):
         labels = {
             "general": (ft.Icons.SETTINGS_OUTLINED, "settings.general"),
             "battery": (ft.Icons.BATTERY_STD, "settings.battery"),
+            "equalizer": (ft.Icons.GRAPHIC_EQ, "eq.title"),
             "auto": (ft.Icons.SPORTS_ESPORTS, "auto.title"),
             "gestures": (ft.Icons.TOUCH_APP, "gesture.title"),
             "identity": (ft.Icons.INFO_OUTLINE, "settings.device_info"),
@@ -220,6 +224,8 @@ class SettingsCard(ft.Container):
         self._selected_section = section
         if section == "battery":
             self.battery_section.refresh()
+        elif section == "equalizer":
+            self.equalizer.refresh()
         self._render_sections()
         self._on_update()
 
@@ -239,7 +245,12 @@ class SettingsCard(ft.Container):
         self._render_capabilities()
 
     def _waiting_for_initial_eq(self) -> bool:
-        return self._connected and self._capabilities.supports("eq") and not self.equalizer.ready
+        return (
+            self.equalizer.source == "hardware"
+            and self._connected
+            and self._capabilities.supports("eq")
+            and not self.equalizer.ready
+        )
 
     def refresh_connection_panel(self):
         waiting = self._waiting_for_initial_eq()
@@ -290,6 +301,7 @@ def create_settings_card(
     on_refresh_battery: Callable[[], None] | None = None,
     on_idle_disconnect_change: Callable[[bool], None] | None = None,
     on_idle_minutes_change: Callable[[int], None] | None = None,
+    software_eq=None,
 ) -> SettingsCard:
     """Assemble the settings and home controls from their feature views."""
     general = SettingsController(
@@ -309,7 +321,7 @@ def create_settings_card(
             controller, publish=publish, on_update=on_update, update_status=update_status,
         ),
         gestures=GestureSettings.for_device(controller, publish, on_update),
-        equalizer=EqualizerSettings.for_device(controller, publish, on_update),
+        equalizer=EqualizerSettings.for_device(controller, publish, on_update, software_eq=software_eq),
         noise=NoiseSettings.for_device(controller, publish, on_update),
         latency_item=LowLatencyModeSettingItem.for_controller(latency),
         auto_settings=AutoModeSettingsAccordion.for_controller(latency),

@@ -331,3 +331,131 @@ def set_idle_disconnect_minutes(minutes: int) -> None:
     settings = _load_settings()
     settings["idle_disconnect_minutes"] = int(minutes)
     _save_settings(settings)
+
+
+def get_eq_source() -> str:
+    """Return active EQ source mode: 'hardware' or 'software'."""
+    value = _load_settings().get("eq_source")
+    if isinstance(value, str) and value in {"hardware", "software"}:
+        return value
+    return "hardware"
+
+
+def set_eq_source(source: str) -> None:
+    """Persist active EQ source mode."""
+    if source not in {"hardware", "software"}:
+        return
+    settings = _load_settings()
+    settings["eq_source"] = source
+    _save_settings(settings)
+
+
+def get_eq_custom_profiles() -> list[dict]:
+    """Return persisted user-created custom EQ profiles."""
+    value = _load_settings().get("eq_custom_profiles")
+    if isinstance(value, list):
+        return [item for item in value if isinstance(item, dict)]
+    return []
+
+
+def set_eq_custom_profiles(profiles: list[dict]) -> None:
+    """Persist user-created custom EQ profiles."""
+    settings = _load_settings()
+    settings["eq_custom_profiles"] = [item for item in profiles if isinstance(item, dict)]
+    _save_settings(settings)
+
+
+def get_eq_pinned_profiles(scope_key: str) -> list[str] | None:
+    """Return shared Home & Tray pinned profile IDs for a scope, or None if unset."""
+    pinned_map = _load_settings().get("eq_pinned_profiles")
+    if not isinstance(pinned_map, dict):
+        return None
+    values = pinned_map.get(scope_key)
+    if not isinstance(values, list):
+        return None
+    return list(dict.fromkeys(item for item in values if isinstance(item, str) and item.strip()))
+
+
+def set_eq_pinned_profiles(scope_key: str, profile_ids: list[str]) -> None:
+    """Persist shared Home & Tray pinned profile IDs for a scope."""
+    settings = _load_settings()
+    pinned_map = settings.get("eq_pinned_profiles")
+    if not isinstance(pinned_map, dict):
+        pinned_map = {}
+    pinned_map[scope_key] = list(dict.fromkeys(
+        item for item in profile_ids if isinstance(item, str) and item.strip()
+    ))
+    settings["eq_pinned_profiles"] = pinned_map
+    _save_settings(settings)
+
+
+def get_eq_software_active_profile() -> str:
+    """Return the active profile ID for Software EQ."""
+    value = _load_settings().get("eq_software_active_profile")
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return "sw:flat"
+
+
+def set_eq_software_active_profile(profile_id: str) -> None:
+    """Persist the active profile ID for Software EQ."""
+    if not isinstance(profile_id, str) or not profile_id.strip():
+        return
+    settings = _load_settings()
+    settings["eq_software_active_profile"] = profile_id.strip()
+    _save_settings(settings)
+
+
+def get_eq_software_bands() -> list[list[float]] | None:
+    """Return persisted Software EQ band curve."""
+    value = _load_settings().get("eq_software_bands")
+    if isinstance(value, list) and value:
+        cleaned: list[list[float]] = []
+        for item in value:
+            if isinstance(item, list) and len(item) == 2:
+                try:
+                    cleaned.append([int(item[0]), float(item[1])])
+                except (TypeError, ValueError):
+                    return None
+        if cleaned:
+            return cleaned
+    return None
+
+
+def set_eq_software_bands(bands: list[list[float]]) -> None:
+    """Persist Software EQ band curve."""
+    settings = _load_settings()
+    settings["eq_software_bands"] = [[int(freq), float(gain)] for freq, gain in bands]
+    _save_settings(settings)
+
+
+def get_eq_active_hardware_custom_id() -> str | None:
+    """Return the custom profile ID last applied to hardware slot 10."""
+    value = _load_settings().get("eq_active_hardware_custom_id")
+    return value if isinstance(value, str) and value.startswith("custom:") else None
+
+
+def set_eq_active_hardware_custom_id(profile_id: str | None) -> None:
+    """Persist the custom profile ID last applied to hardware slot 10."""
+    settings = _load_settings()
+    if isinstance(profile_id, str) and profile_id.startswith("custom:"):
+        settings["eq_active_hardware_custom_id"] = profile_id
+    else:
+        settings.pop("eq_active_hardware_custom_id", None)
+    _save_settings(settings)
+
+
+def get_eq_apo_config_dir() -> str | None:
+    """Return optional user override for Equalizer APO config directory."""
+    value = _load_settings().get("eq_apo_config_dir")
+    return value if isinstance(value, str) and value.strip() else None
+
+
+def set_eq_apo_config_dir(path: str | None) -> None:
+    """Persist optional Equalizer APO config directory override."""
+    settings = _load_settings()
+    if isinstance(path, str) and path.strip():
+        settings["eq_apo_config_dir"] = path.strip()
+    else:
+        settings.pop("eq_apo_config_dir", None)
+    _save_settings(settings)

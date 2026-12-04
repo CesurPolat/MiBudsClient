@@ -226,12 +226,33 @@ class SystemTray:
 
         eq = state.get("eq", {})
         if eq.get("visible"):
-            children = [choice(t("eq." + PROFILE_KEYS[p]), action("eq", "profile", profile=p),
-                               eq.get("current") == p, connected and eq.get("enabled", False))
-                        for p in eq.get("profiles", ())]
-            current = eq.get("current")
-            if current is not None and current != 10 and current not in eq.get("profiles", ()):
-                children.append(item(str(t("eq.current", code=f"{current:02X}")), None, enabled=False))
+            is_sw = eq.get("source") == "software"
+            eq_enabled = (True if is_sw else connected) and eq.get("enabled", False)
+            items = eq.get("items")
+            if items is not None:
+                children = [
+                    choice(
+                        item["label"],
+                        action("eq", "select", profile_id=item["id"]),
+                        eq.get("current") == item["id"],
+                        eq_enabled,
+                    )
+                    for item in items
+                ]
+            else:
+                children = [
+                    choice(
+                        t("eq." + PROFILE_KEYS[p]),
+                        action("eq", "profile", profile=p),
+                        eq.get("current") == p,
+                        eq_enabled,
+                    )
+                    for p in eq.get("profiles", ())
+                    if p in PROFILE_KEYS
+                ]
+                current = eq.get("current")
+                if isinstance(current, int) and current not in eq.get("profiles", ()):
+                    children.append(item(str(t("eq.current", code=f"{current:02X}")), None, enabled=False))
             feedback("eq", eq, children)
             group(t("eq.title"), children)
 
