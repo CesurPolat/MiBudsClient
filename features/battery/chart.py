@@ -53,6 +53,20 @@ def _format_hover_time(ts: float, window_seconds: float) -> str:
     return dt.strftime("%H:%M")
 
 
+def _compact_segment(
+    segment: list[tuple[float, float, int, bool]],
+) -> list[tuple[float, float, int, bool]]:
+    """Drop intermediate points whose percentage matches the previous kept point."""
+    if len(segment) <= 2:
+        return segment
+    compacted = [segment[0]]
+    for point in segment[1:-1]:
+        if point[2] != compacted[-1][2]:
+            compacted.append(point)
+    compacted.append(segment[-1])
+    return compacted
+
+
 class BatteryHistoryChart(ft.Container):
     """Responsive vector line chart rendered with Flet's built-in Canvas."""
 
@@ -342,9 +356,9 @@ class BatteryHistoryChart(ft.Container):
         gap_threshold = max(3600.0, self._window_seconds * 0.35)
 
         for series_name, color, _label_key in active_series:
-            segments: list[list[tuple[float, float, bool]]] = []
+            segments: list[list[tuple[float, float, int, bool]]] = []
             bridges: list[tuple[tuple[float, float], tuple[float, float]]] = []
-            current: list[tuple[float, float, bool]] = []
+            current: list[tuple[float, float, int, bool]] = []
             prev_ts: float | None = None
             prev_xy: tuple[float, float] | None = None
             saw_gap = False
@@ -367,17 +381,17 @@ class BatteryHistoryChart(ft.Container):
 
                 if prev_xy is not None and saw_gap:
                     if current:
-                        segments.append(current)
+                        segments.append(_compact_segment(current))
                         current = []
                     bridges.append((prev_xy, (x, y)))
 
-                current.append((x, y, charging))
+                current.append((x, y, percent, charging))
                 prev_ts = sample.ts
                 prev_xy = (x, y)
                 saw_gap = False
 
             if current:
-                segments.append(current)
+                segments.append(_compact_segment(current))
 
             line_paint = ft.Paint(
                 color=color,
@@ -403,20 +417,20 @@ class BatteryHistoryChart(ft.Container):
             for segment in segments:
                 if len(segment) >= 2:
                     elements: list[cv.Path.PathElement] = [cv.Path.MoveTo(segment[0][0], segment[0][1])]
-                    for x, y, _ in segment[1:]:
+                    for x, y, _, _ in segment[1:]:
                         elements.append(cv.Path.LineTo(x, y))
                     shapes.append(cv.Path(elements=elements, paint=line_paint))
 
                 if len(segment) == 1:
-                    x, y, charging = segment[0]
+                    x, y, _, charging = segment[0]
                     shapes.append(cv.Circle(x, y, 3.5, paint=dot_paint))
                     if charging:
                         shapes.append(cv.Circle(x, y, 6.0, paint=ring_paint))
                 else:
                     if len(segment) <= 16:
-                        for x, y, _ in segment[:-1]:
+                        for x, y, _, _ in segment[:-1]:
                             shapes.append(cv.Circle(x, y, 2.5, paint=dot_paint))
-                    last_x, last_y, last_charging = segment[-1]
+                    last_x, last_y, _, last_charging = segment[-1]
                     shapes.append(cv.Circle(last_x, last_y, 3.5, paint=dot_paint))
                     if last_charging:
                         shapes.append(cv.Circle(last_x, last_y, 6.0, paint=ring_paint))
