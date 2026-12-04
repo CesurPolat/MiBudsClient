@@ -164,7 +164,7 @@ class PlatformBackend:
         encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
         with subprocess.Popen(
             ["powershell", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=0x08000000,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=0x08000000,
         ) as process:
             try:
                 while True:

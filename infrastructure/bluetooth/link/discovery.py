@@ -208,6 +208,7 @@ class BluetoothDiscovery:
             encoding="utf-8",
             errors="ignore",
             timeout=5,
+            stdin=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
             creationflags=creation_flags
         ).strip()

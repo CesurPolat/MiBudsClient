@@ -227,7 +227,7 @@ class WindowManager:
                     subprocess.run(
                         ["taskkill", "/F", "/T", "/PID", str(os.getpid())],
                         creationflags=subprocess.CREATE_NO_WINDOW, timeout=2,
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                     )
                 finally:
                     os._exit(0)

@@ -25,6 +25,7 @@ def is_process_running(app_id: str) -> bool:
 
             result = subprocess.run(
                 ["tasklist", "/FI", f"IMAGENAME eq {app_name}"],
+                stdin=subprocess.DEVNULL,
                 capture_output=True,
                 text=True,
                 startupinfo=startupinfo,
