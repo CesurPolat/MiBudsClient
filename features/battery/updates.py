@@ -1,6 +1,6 @@
 """Publish battery refreshes and play the app's own case-transition melodies."""
 
-from app.events.topics import Publisher, PubSubTopic
+from app.events.topics import BatteryMessage, Publisher, PubSubTopic
 from infrastructure.notifications.sound import play_tones
 
 from .stream import battery_state
@@ -36,7 +36,7 @@ class BatteryUpdates:
                 self.play_charge_transition_sound(started=current)
             self._previous_charging_state[side] = current
 
-        payload = {
+        payload: BatteryMessage = {
             "left": left,
             "right": right,
             "case": case,

@@ -8,14 +8,14 @@ from urllib.parse import unquote, urlsplit
 from .catalog.capabilities import resolve_capabilities
 from .catalog.device_catalog import get_device_models_by_name, install_catalog
 from infrastructure.api.mibuds_api import CatalogClient
-from app.events.topics import PubSubTopic
+from app.events.topics import CatalogDeviceMessage, Publisher, PubSubTopic
 
 
 class CatalogSync:
     def __init__(
         self,
         *,
-        publish,
+        publish: Publisher,
         get_identity,
         app_version,
         client=None,
@@ -106,7 +106,7 @@ class CatalogSync:
         if presentation != self._last_presentation or published_key != self._last_published:
             if image_path and presentation != self._last_presentation:
                 self.client.remember_device_image(presentation[0], image_path)
-            payload = {"name": presentation[0], "image_path": image_path}
+            payload: CatalogDeviceMessage = {"name": presentation[0], "image_path": image_path}
             if session is not None:
                 payload["session"] = session
             self._publish(PubSubTopic.CATALOG_DEVICE, **payload)

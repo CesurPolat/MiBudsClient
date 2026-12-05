@@ -4,7 +4,11 @@ import threading
 
 from .stream import battery_state
 from app.i18n import t
-from app.events.topics import PubSubTopic
+from app.events.topics import (
+    ConnectionEventMessage,
+    ConnectionNotificationTimeoutMessage,
+    PubSubTopic,
+)
 from infrastructure.notifications.sound import play_connection_melody, play_disconnection_melody
 
 
@@ -91,7 +95,7 @@ class BatteryNotifications:
                 # Keep the last sample for the disconnect notice, ignoring late samples.
                 self._state.active = False
 
-    def on_connection_event(self, message):
+    def on_connection_event(self, message: ConnectionEventMessage) -> None:
         event = message.get("event")
         if event not in ("connected", "disconnected"):
             return
@@ -136,7 +140,7 @@ class BatteryNotifications:
             elif inserted:
                 self._show(self._case_event("inserted", inserted))
 
-    def on_connection_timeout(self, message):
+    def on_connection_timeout(self, message: ConnectionNotificationTimeoutMessage) -> None:
         with self._lock:
             if message.get("token") == self._token and self._timer is not None and self._state.active:
                 self._show_connected()

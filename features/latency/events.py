@@ -3,7 +3,12 @@
 import threading
 
 from app.i18n import t
-from app.events.topics import PubSubTopic
+from app.events.topics import (
+    AutoHoldReleasedMessage,
+    FullscreenStateMessage,
+    LatencyMessage,
+    PubSubTopic,
+)
 
 
 class LatencyEvents:
@@ -22,7 +27,7 @@ class LatencyEvents:
             PubSubTopic.FULLSCREEN_STATE: self.on_fullscreen_state,
         }
 
-    def on_latency(self, message):
+    def on_latency(self, message: LatencyMessage) -> None:
         self.refresh()
 
     def refresh(self, *, commit: bool = True):
@@ -48,10 +53,10 @@ class LatencyEvents:
                 self._request_content_fit()
             return text, color
 
-    def on_hold_released(self, message):
+    def on_hold_released(self, message: AutoHoldReleasedMessage) -> None:
         self._latency.on_hold_released(str(message.get("app_id", "")))
 
-    def on_fullscreen_state(self, message):
+    def on_fullscreen_state(self, message: FullscreenStateMessage) -> None:
         is_fullscreen = bool(message.get("is_fullscreen", False))
         app_id = str(message.get("app_id", "")).strip().lower()
         self._latency.on_monitor_state(is_fullscreen, app_id)

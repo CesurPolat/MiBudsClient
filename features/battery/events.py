@@ -1,6 +1,6 @@
 """Apply battery samples to the home screen, tray, and notifications."""
 
-from app.events.topics import PubSubTopic
+from app.events.topics import BatteryMessage, PubSubTopic
 
 from .stream import BATTERY_UNKNOWN
 
@@ -28,7 +28,7 @@ class BatteryEvents:
     def topic_handlers(self):
         return {PubSubTopic.BATTERY: self.on_battery}
 
-    def on_battery(self, message):
+    def on_battery(self, message: BatteryMessage) -> None:
         if (self._get_session is not None
                 and "session" in message
                 and message["session"] is not None

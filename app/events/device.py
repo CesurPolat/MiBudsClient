@@ -1,10 +1,27 @@
 """Apply device and device-setting topics to the UI."""
 
+from collections.abc import Mapping
 from datetime import datetime
+from typing import Any
 
 import flet as ft
 
-from app.events.topics import PubSubTopic
+from app.events.topics import (
+    CapabilitiesChangedMessage,
+    CatalogDeviceMessage,
+    ConfigNotificationMessage,
+    ConnectionReportStatusMessage,
+    ConnectionStateMessage,
+    DeviceCandidatesMessage,
+    DeviceIdentityMessage,
+    EqSettingsMessage,
+    FirmwareInfoMessage,
+    GestureSettingsMessage,
+    NoiseNotificationMessage,
+    NoiseSettingsMessage,
+    PubSubTopic,
+    StatusMessage,
+)
 
 
 class DeviceEvents:
@@ -52,11 +69,11 @@ class DeviceEvents:
             PubSubTopic.CONFIG_NOTIFICATION: self.on_config_notification,
         }
 
-    def on_status(self, message):
+    def on_status(self, message: StatusMessage) -> None:
         self._status_card.update_status(message.get("text", ""), message.get("color", "white"))
         self._update_page()
 
-    def on_connection_state(self, message):
+    def on_connection_state(self, message: ConnectionStateMessage) -> None:
         state, reason = message.get("state", ""), message.get("reason", "")
         device_id = self._get_device_id() if self._get_device_id is not None else None
         if state == "connected":
@@ -77,7 +94,7 @@ class DeviceEvents:
                 self._battery_history.mark_disconnected(device_id)
         self._commit(fit_content=True)
 
-    def on_report_status(self, message):
+    def on_report_status(self, message: ConnectionReportStatusMessage) -> None:
         if message.get("action") not in {"bluetooth_connect", "bluetooth_discovery", "bluetooth_receive"}:
             return
         state = message.get("state")
@@ -96,19 +113,19 @@ class DeviceEvents:
         self._settings.connection_panel.update_report_status(state)
         self._commit(fit_content=True)
 
-    def on_candidates(self, message):
+    def on_candidates(self, message: DeviceCandidatesMessage) -> None:
         devices = message["devices"]
         selector = self._settings.connection_panel.device_selector
         selector.options = [ft.DropdownOption(address, name) for name, address in devices]
         selector.visible = len(devices) > 1
         self._commit(fit_content=True)
 
-    def _session_matches(self, message) -> bool:
+    def _session_matches(self, message: Mapping[str, Any]) -> bool:
         if self._get_session is None or "session" not in message or message["session"] is None:
             return True
         return message["session"] == self._get_session()
 
-    def on_catalog_device(self, message):
+    def on_catalog_device(self, message: CatalogDeviceMessage) -> None:
         if not self._session_matches(message):
             return
         name, image_path = message.get("name", ""), message.get("image_path", "")
@@ -117,7 +134,7 @@ class DeviceEvents:
         self._status_card.update_catalog_device(name, image_path)
         self._update_page()
 
-    def on_capabilities_changed(self, message):
+    def on_capabilities_changed(self, message: CapabilitiesChangedMessage) -> None:
         if not self._session_matches(message):
             return
         self._refresh_capabilities()
@@ -131,22 +148,22 @@ class DeviceEvents:
             self._latency.refresh_device_state()
             self._tray.refresh_menu()
 
-    def on_identity(self, message):
+    def on_identity(self, message: DeviceIdentityMessage) -> None:
         self._settings.set_device_identity_result(message["text"])
         self._update_page()
 
-    def on_firmware(self, message):
+    def on_firmware(self, message: FirmwareInfoMessage) -> None:
         identity = message.get("identity")
         if identity is not None and self._get_identity is not None and self._get_identity() is identity:
             self._settings.set_firmware_version(identity.firmware_version)
             self._refresh_capabilities()
             self._commit(fit_content=True)
 
-    def on_gesture_settings(self, message):
+    def on_gesture_settings(self, message: GestureSettingsMessage) -> None:
         self._settings.gestures.complete(message["token"], message["result"], message["capabilities"])
         self._update_page()
 
-    def on_eq_settings(self, message):
+    def on_eq_settings(self, message: EqSettingsMessage) -> None:
         self._settings.equalizer.complete(
             message["token"],
             message["result"],
@@ -159,17 +176,17 @@ class DeviceEvents:
         self._settings.refresh_connection_panel()
         self._commit(fit_content=True)
 
-    def on_noise_settings(self, message):
+    def on_noise_settings(self, message: NoiseSettingsMessage) -> None:
         self._settings.noise.complete(message["token"], message["state"], message.get("error"))
         self._commit(fit_content=True)
 
-    def on_noise_notification(self, message):
+    def on_noise_notification(self, message: NoiseNotificationMessage) -> None:
         if self._get_session and message["session"] != self._get_session():
             return
         self._settings.noise.notification(message["session"], message["state"])
         self._commit(fit_content=True)
 
-    def on_config_notification(self, message):
+    def on_config_notification(self, message: ConfigNotificationMessage) -> None:
         if (self._get_session is None or message["session"] != self._get_session()
                 or (self._is_connected and not self._is_connected())):
             return

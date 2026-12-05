@@ -3,7 +3,14 @@
 import time
 
 from app.i18n import LANGUAGE_CHOICES, is_rtl, set_language, t
-from app.events.topics import PubSubTopic
+from app.events.topics import (
+    AppMessage,
+    DebugConsoleMessage,
+    LanguageMessage,
+    PubSubTopic,
+    UpdateNotificationMessage,
+    WindowMessage,
+)
 from app.preferences import set_language_preference
 from app.ui.localization import refresh_translations
 
@@ -34,14 +41,14 @@ class AppEvents:
             PubSubTopic.DEBUG_CONSOLE: self.on_debug_console,
         }
 
-    def on_app(self, message):
+    def on_app(self, message: AppMessage) -> None:
         if message.get("action") == "close":
             if self._report_events is not None:
                 self._report_events.stop()
             self._begin_shutdown()
             self._window_manager.close()
 
-    def on_window(self, message):
+    def on_window(self, message: WindowMessage) -> None:
         action = message.get("action")
         if action == "show":
             self._window_manager.apply_show()
@@ -51,7 +58,7 @@ class AppEvents:
         elif action == "hide":
             self._window_manager.apply_hide()
 
-    def on_language(self, message):
+    def on_language(self, message: LanguageMessage) -> None:
         language = message.get("language")
         if not isinstance(language, str) or language not in LANGUAGE_CHOICES:
             return
@@ -65,10 +72,10 @@ class AppEvents:
         self._update_page()
         self._window_manager.request_content_fit()
 
-    def on_update_notification(self, message):
+    def on_update_notification(self, message: UpdateNotificationMessage) -> None:
         show_update_notification(self._page, message.get("latest_ver"))
 
-    def on_debug_console(self, message):
+    def on_debug_console(self, message: DebugConsoleMessage) -> None:
         if message.get("action") != "toggle":
             return
         now = time.monotonic()

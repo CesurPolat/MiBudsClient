@@ -1,11 +1,11 @@
 """Background noise transactions, delivered through the existing UI pubsub."""
 import threading
 from app.i18n import message as m, error_message
-from app.events.topics import PubSubTopic
+from app.events.topics import Publisher, PubSubTopic
 
 
 class NoiseSettingsController:
-    def __init__(self, controller, panel, publish):
+    def __init__(self, controller, panel, publish: Publisher):
         self.controller, self.panel, self.publish = controller, panel, publish
         controller.noise_callback = lambda session, state: publish(
             PubSubTopic.NOISE_NOTIFICATION, session=session, state=state)

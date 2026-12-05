@@ -3,7 +3,7 @@
 import threading
 
 from features.battery.stream import BATTERY_UNKNOWN
-from app.events.topics import PubSubTopic
+from app.events.topics import PubSubTopic, TrayDeviceActionMessage
 
 
 class TrayDeviceEvents:
@@ -53,7 +53,7 @@ class TrayDeviceEvents:
                 self._session = self._get_session()
             self._battery = (left, right, case)
 
-    def on_action(self, message):
+    def on_action(self, message: TrayDeviceActionMessage) -> None:
         if self._get_capabilities is None or self._get_session is None or self._is_connected is None:
             return
         feature = message.get("feature")
