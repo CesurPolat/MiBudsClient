@@ -27,6 +27,22 @@ def noise_backend_enabled(caps):
     return bool(noise_capabilities(caps).modes)
 
 
+class NoiseRejectedError(ConnectionError):
+    """Raised when the device rejects a noise control command with non-zero status."""
+
+
+class NoiseTimeoutError(TimeoutError):
+    """Raised when the device does not respond to a noise control command before deadline."""
+
+
+class NoiseUnconfirmedError(TimeoutError):
+    """Raised when a write ACK succeeded but device state was not confirmed before deadline."""
+
+    def __init__(self, message, *, last_state=None):
+        super().__init__(message)
+        self.last_state = last_state
+
+
 @dataclass(frozen=True)
 class NoiseCapabilities:
     modes: tuple = ()
@@ -36,6 +52,25 @@ class NoiseCapabilities:
     wear_type: int | None = None
     anc_schema: str = "unknown"
     transparency_schema: str = "unknown"
+    adaptive_transport: str | None = None
+    adaptive_available: bool | str | None = None
+
+    def __post_init__(self):
+        transport = self.adaptive_transport
+        if transport is None:
+            transport = self.adaptive if self.adaptive in ("level", "switch") else "none"
+        adaptive = transport if transport in ("level", "switch") else None
+        available = self.adaptive_available
+        if available is None:
+            available = (True if transport in ("level", "switch")
+                         else "unresolved" if transport == "unresolved" else False)
+        object.__setattr__(self, "adaptive", adaptive)
+        object.__setattr__(self, "adaptive_transport", transport)
+        object.__setattr__(self, "adaptive_available", available)
+
+    @property
+    def anc_supported(self) -> bool:
+        return 1 in self.modes
 
     def levels(self, mode):
         return self.anc_levels if mode == 1 else self.transparency_levels if mode == 2 else ()
@@ -48,6 +83,9 @@ class NoiseCapabilities:
     def slider_levels(self, mode):
         special = self.special_levels(mode)
         return tuple(value for value in self.levels(mode) if value not in special)
+
+    def has_slider(self) -> bool:
+        return len(self.slider_levels(1)) > 1 or len(self.slider_levels(2)) > 1
 
     def level_label_key(self, mode, value):
         if value not in self.levels(mode):
@@ -72,8 +110,19 @@ def noise_capabilities(caps):
 
     options = caps.options.get(anc, {})
     code = caps.model.rsplit(".", 1)[-1].casefold()
-    adaptive = "level" if anc and 3 in gears(anc) and any(code == old or code == old + "g" for old in OLD_ADAPTIVE_MODELS) else (
-        "switch" if anc and options.get("auto_fit") == 1 else None)
+    anc_levels, trans_levels = gears(anc), gears(trans)
+    unresolved = getattr(caps, "unresolved_options", ())
+    if anc and 3 in anc_levels and any(code == old or code == old + "g" for old in OLD_ADAPTIVE_MODELS):
+        adaptive_transport = "level"
+    elif anc and options.get("auto_fit") == 1:
+        adaptive_transport = "switch"
+    elif anc and (anc, "ota_tws_gear") in unresolved:
+        adaptive_transport = "unresolved"
+    else:
+        adaptive_transport = "none"
+    adaptive = adaptive_transport if adaptive_transport in ("level", "switch") else None
+    adaptive_available = (True if adaptive is not None
+                          else "unresolved" if adaptive_transport == "unresolved" else False)
     wear = options.get("anc_wear_type")
     # APK NoiseReductionVM exceptions are interpretation rules, not gates.
     if code in ("n76", "n76g", "k73", "k73g", "k73a", "k73ag", "k75", "k75g"):
@@ -82,7 +131,6 @@ def noise_capabilities(caps):
         caps.model == SPECIAL_ANC_MODEL and firmware_at_least(caps.firmware_version, "2.5.6.4")
     ):
         wear = 2
-    anc_levels, trans_levels = gears(anc), gears(trans)
     anc_schema = "unknown"
     if caps.model == SPECIAL_ANC_MODEL:
         anc_schema = "l71_special"
@@ -95,7 +143,7 @@ def noise_capabilities(caps):
     return NoiseCapabilities((0,) + ((1,) if anc else ()) + ((2,) if trans else ())
                              if anc or trans else (), anc_levels, trans_levels, adaptive,
                              wear if type(wear) is int and wear in (1, 2, 3) else None,
-                             anc_schema, trans_schema)
+                             anc_schema, trans_schema, adaptive_transport, adaptive_available)
 
 
 @dataclass(frozen=True)
@@ -105,6 +153,19 @@ class NoiseState:
     extra: bytes = b""
     adaptive: bool | None = None
     wear: int | None = None
+    adaptive_error: object = None
+    wear_error: object = None
+
+    @property
+    def adaptive_enabled(self) -> bool | None:
+        return self.adaptive
+
+    def effective_adaptive(self, capabilities: NoiseCapabilities) -> bool | None:
+        if capabilities.adaptive_transport == "level":
+            return self.mode == 1 and self.level == 3
+        if capabilities.adaptive_transport == "switch":
+            return self.adaptive
+        return None
 
 
 def wear_requirement(capabilities, wear, mode):
@@ -133,6 +194,25 @@ def build_noise_level(counter, mode, level, supported_levels):
 
 def build_noise_read(counter):
     return build_command_frame(0xF3, counter, bytes.fromhex("00 0b"))
+
+
+def build_config_read(counter, config_id):
+    if type(config_id) is not int or not 0 <= config_id <= 0xFFFF:
+        raise ValueError("Invalid config ID")
+    return build_command_frame(0xF3, counter, config_id.to_bytes(2, "big"))
+
+
+def build_adaptive_write(counter, enabled):
+    if type(enabled) is not bool:
+        raise ValueError("Adaptive noise state must be boolean")
+    return build_command_frame(0xF2, counter, bytes((3, 0, 37, int(enabled))))
+
+
+def parse_adaptive_state(data):
+    value = _records(data).get(37)
+    if value not in (b"\x00", b"\x01"):
+        raise ValueError("Invalid adaptive noise state")
+    return value == b"\x01"
 
 
 def parse_noise_state(data):

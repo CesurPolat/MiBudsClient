@@ -127,6 +127,9 @@ class BTController(BluetoothSession):
     def request_device_identity(self, timeout: float = 5.0, *, reconnect: bool = True) -> tuple[bool, str]:
         return self._commands.request_device_identity(timeout, reconnect=reconnect)
 
+    def current_noise_state(self, session):
+        return self._commands.current_noise_state(session)
+
     def request_noise_settings(self, *, session, timeout=2.0):
         return self._commands.request_noise_settings(session=session, timeout=timeout)
 

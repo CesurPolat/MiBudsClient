@@ -163,9 +163,11 @@ class TrayQuickControls(TrayPanel):
         height = 48
 
         levels = data.get("levels") or ()
-        if levels:
+        adaptive_can_toggle = bool(data.get("adaptive_can_toggle"))
+        adaptive_on = data.get("adaptive") is True
+        if levels or adaptive_can_toggle:
             level = data.get("level")
-            compact = len(levels) <= 5
+            compact = (len(levels) + (1 if adaptive_can_toggle else 0)) <= 5
             level_buttons = []
             for value, label in levels:
                 icon = _NOISE_LEVEL_ICONS.get(value)
@@ -196,6 +198,14 @@ class TrayQuickControls(TrayPanel):
                         ),
                     )
                 level_buttons.append(btn)
+            if adaptive_can_toggle:
+                level_buttons.append(self._icon_choice(
+                    ft.Icons.AUTO_AWESOME,
+                    t("noise.anc_adaptive"),
+                    self._request(session, "noise", "adaptive", enabled=not adaptive_on),
+                    selected=adaptive_on, enabled=enabled,
+                    expand=compact, width=None if compact else 36, height=28,
+                ))
             extra.append(ft.Row(
                 [ft.Container(width=22), *level_buttons],
                 spacing=5, run_spacing=5, wrap=not compact,

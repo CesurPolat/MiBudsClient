@@ -172,6 +172,7 @@ class TrayDeviceActionMessage(TypedDict):
     profile_id: NotRequired[str]
     mode: NotRequired[int | str | None]
     level: NotRequired[int | None]
+    enabled: NotRequired[bool | None]
 
 
 class UpdateNotificationMessage(TypedDict):

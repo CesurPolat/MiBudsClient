@@ -4,10 +4,21 @@ import threading
 import time
 from dataclasses import replace
 
-from app.i18n import message as m
-from .protocol import build_noise_mode, build_noise_level, build_noise_read, parse_noise_state, wear_requirement
+from app.i18n import error_message, message as m
+from .protocol import (
+    NoiseRejectedError,
+    NoiseTimeoutError,
+    NoiseUnconfirmedError,
+    build_adaptive_write,
+    build_config_read,
+    build_noise_level,
+    build_noise_mode,
+    build_noise_read,
+    parse_adaptive_state,
+    parse_noise_state,
+    wear_requirement,
+)
 from infrastructure.bluetooth.packets.config_transport import parse_config_records
-from infrastructure.bluetooth.packets.rcsp import build_command_frame
 
 
 class NoiseTransport:
@@ -16,16 +27,20 @@ class NoiseTransport:
         self._updates = threading.Condition()
         self._revision = 0
         self._notification = None
+        self._state_session = None
         self._aux_session = None
         self._wear = self._adaptive = None
+        self._wear_error = self._adaptive_error = None
         self._last_state = None
 
     def reset(self):
         """Called after the shared channel generation changes on disconnect."""
         with self._updates:
             self._notification = None
+            self._state_session = None
             self._aux_session = None
             self._wear = self._adaptive = None
+            self._wear_error = self._adaptive_error = None
             self._last_state = None
             self._revision += 1
             self._updates.notify_all()
@@ -35,18 +50,29 @@ class NoiseTransport:
         with self._updates:
             if session != self.channel.generation:
                 return
-            self._notification = (session, self.enrich(session, state))
-            self._last_state = self._notification[1]
+            self._state_session = session
+            enriched = self.enrich(session, state)
+            self._notification = (session, enriched)
+            self._last_state = enriched
             self._revision += 1
             self._updates.notify_all()
 
     def enrich(self, session, state):
-        return replace(state, wear=self._wear, adaptive=self._adaptive) if self._aux_session == session else state
+        if self._aux_session != session:
+            return state
+        return replace(
+            state,
+            wear=self._wear,
+            adaptive=self._adaptive,
+            adaptive_error=self._adaptive_error,
+            wear_error=self._wear_error,
+        )
 
     def current_state(self, session):
-        if self._last_state is not None and self._aux_session == session:
-            return self.enrich(session, self._last_state)
-        return None
+        with self._updates:
+            if self._last_state is not None and self._state_session == session:
+                return self.enrich(session, self._last_state)
+            return None
 
     def notify_aux(self, session, records):
         with self._updates:
@@ -55,44 +81,102 @@ class NoiseTransport:
             self._aux_session = session
             if 12 in records and len(records[12]) == 1:
                 self._wear = records[12][0]
+                self._wear_error = None
             if records.get(37) in (b"\x00", b"\x01"):
                 self._adaptive = records[37] == b"\x01"
+                self._adaptive_error = None
             if self._notification is not None and self._notification[0] == session:
                 self._notification = (session, self.enrich(session, self._notification[1]))
+            if self._last_state is not None and self._state_session == session:
+                self._last_state = self.enrich(session, self._last_state)
+            self._revision += 1
+            self._updates.notify_all()
+
+    def _record_aux_error(self, session, config, error):
+        with self._updates:
+            if session != self.channel.generation:
+                return
+            self._aux_session = session
+            if config == 37:
+                self._adaptive_error = error
+            elif config == 12:
+                self._wear_error = error
+            if self._last_state is not None and self._state_session == session:
+                self._last_state = self.enrich(session, self._last_state)
             self._revision += 1
             self._updates.notify_all()
 
     def read_aux(self, capabilities, session, timeout=0.4):
-        for config in (12, 37) if capabilities.adaptive == "switch" else (12,):
+        configs = (12, 37) if capabilities.adaptive_transport == "switch" else (12,)
+        for config in configs:
             try:
-                data = self.channel.exchange(0xF3, lambda ss: build_command_frame(0xF3, ss, config.to_bytes(2, "big")),
-                                             timeout, session, config, namespace="noise")
+                data = self.channel.exchange(
+                    0xF3, lambda ss, cfg=config: build_config_read(ss, cfg),
+                    timeout, session, config, namespace="noise",
+                )
                 self.notify_aux(session, parse_config_records(data))
-            except (OSError, ValueError):
+            except (OSError, ValueError) as exc:
                 self._check_session(session)
+                self._record_aux_error(session, config, error_message(exc))
+
+    def _exchange_write(self, opcode, builder, timeout, session, config_id):
+        try:
+            return self.channel.exchange(opcode, builder, timeout, session, config_id, namespace="noise")
+        except TimeoutError as exc:
+            raise NoiseTimeoutError(exc.args[0] if exc.args else m("noise.timeout")) from exc
+        except ConnectionError as exc:
+            self._check_session(session)
+            raise NoiseRejectedError(exc.args[0] if exc.args else m("noise.rejected", code="??")) from exc
 
     def set_adaptive(self, capabilities, session, enabled, timeout=2.0):
-        if capabilities.adaptive != "switch" or type(enabled) is not bool:
+        if capabilities.adaptive_transport != "switch" or type(enabled) is not bool:
             raise ValueError("Separate adaptive noise control is unavailable")
         with self.channel.transaction():
+            self._check_session(session)
             revision = self.channel.revision
             deadline = time.monotonic() + timeout
-            self.channel.exchange(0xF2, lambda ss: build_command_frame(0xF2, ss, bytes((3, 0, 37, int(enabled)))),
-                                  timeout, session, 37, namespace="noise")
-            def parse(data):
-                value = parse_config_records(data).get(37)
-                if value not in (b"\x00", b"\x01"):
-                    raise ValueError("Invalid adaptive noise state")
-                return value == b"\x01"
+            try:
+                self._exchange_write(
+                    0xF2, lambda ss: build_adaptive_write(ss, enabled),
+                    timeout, session, 37,
+                )
+            except (NoiseRejectedError, NoiseTimeoutError) as exc:
+                self._record_aux_error(session, 37, error_message(exc))
+                raise
             confirmed, actual = self.channel.confirm(
-                37, parse,
-                lambda remaining: parse(self.channel.exchange(0xF3, lambda ss: build_command_frame(0xF3, ss, b"\x00\x25"),
-                                       remaining, session, 37, namespace="noise")),
-                lambda value: value == enabled, max(0, deadline - time.monotonic()), session, revision, namespace="noise")
-            self._aux_session, self._adaptive = session, actual
+                37, parse_adaptive_state,
+                lambda remaining: parse_adaptive_state(self.channel.exchange(
+                    0xF3, lambda ss: build_config_read(ss, 37),
+                    remaining, session, 37, namespace="noise",
+                )),
+                lambda value: value == enabled,
+                max(0, deadline - time.monotonic()), session, revision, namespace="noise",
+            )
+            with self._updates:
+                self._aux_session = session
+                if actual is not None:
+                    self._adaptive = actual
+                if confirmed:
+                    self._adaptive_error = None
+                else:
+                    self._adaptive_error = m("noise.unconfirmed")
+                if self._last_state is not None and self._state_session == session:
+                    self._last_state = self.enrich(session, self._last_state)
             if not confirmed:
-                raise TimeoutError(m("noise.unconfirmed"))
-            return self.read(session, max(0.1, deadline - time.monotonic()))
+                raise NoiseUnconfirmedError(
+                    m("noise.unconfirmed"), last_state=self.current_state(session),
+                )
+            remaining = deadline - time.monotonic()
+            cached = self.current_state(session)
+            if remaining >= 0.1 or cached is None:
+                try:
+                    return self.read(session, max(0.1, remaining))
+                except (TimeoutError, OSError):
+                    self._check_session(session)
+                    if cached is not None:
+                        return cached
+                    raise
+            return cached
 
     def _check_session(self, session):
         if session != self.channel.generation:
@@ -113,7 +197,9 @@ class NoiseTransport:
                 now = time.monotonic()
                 remaining = deadline - now
                 if remaining <= 0:
-                    raise TimeoutError("Device readback could not confirm the requested noise setting before timeout")
+                    raise NoiseUnconfirmedError(
+                        m("noise.unconfirmed"), last_state=self.current_state(session),
+                    )
                 if self._revision != revision:
                     revision = self._revision
                     notification = self._notification
@@ -141,10 +227,14 @@ class NoiseTransport:
                 return actual
 
     def read(self, session, timeout=2.0):
-        state = self.enrich(session, parse_noise_state(self.channel.exchange(
-            0xF3, build_noise_read, timeout, session, 11, namespace="noise")))
+        raw_state = parse_noise_state(self.channel.exchange(
+            0xF3, build_noise_read, timeout, session, 11, namespace="noise",
+        ))
         self._check_session(session)
-        self._last_state = state
+        with self._updates:
+            self._state_session = session
+            state = self.enrich(session, raw_state)
+            self._last_state = state
         return state
 
     def apply(self, capabilities, session, mode, level=None, timeout=2.0):
@@ -171,7 +261,6 @@ class NoiseTransport:
             # ACK rawData is not CommonConfig and is never reported as state.
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise TimeoutError(m("noise.timeout"))
-            self.channel.exchange(opcode, builder, remaining,
-                                  session, None, namespace="noise")
+                raise NoiseTimeoutError(m("noise.timeout"))
+            self._exchange_write(opcode, builder, remaining, session, None)
             return self._wait_for_confirmation(session, mode, level, deadline, revision)

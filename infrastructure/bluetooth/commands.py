@@ -105,10 +105,14 @@ class DeviceCommands:
         if not self._link.session_ready or not noise_backend_enabled(self.capabilities):
             raise ValueError("Device session is not ready or catalog has no ANC/transparency feature")
 
+    def current_noise_state(self, session):
+        return self._noise.current_state(session)
+
     def request_noise_settings(self, *, session, timeout=2.0):
         self._require_noise_backend()
+        state = self._noise.read(session, timeout)
         self._noise.read_aux(self.noise_capabilities, session)
-        return self._noise.read(session, timeout)
+        return self._noise.current_state(session) or state
 
     def set_adaptive_noise(self, enabled, *, session, timeout=2.0):
         self._require_noise_backend()

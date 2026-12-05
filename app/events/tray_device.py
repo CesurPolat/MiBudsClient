@@ -75,7 +75,9 @@ class TrayDeviceEvents:
             elif operation == "read" or (type(profile) is int and profile in capabilities.profiles):
                 self._settings.equalizer.select_from_tray(operation, profile)
         elif feature == "noise" and capabilities.supports("noise"):
-            self._settings.noise.select_from_tray(operation, message.get("mode"), message.get("level"))
+            self._settings.noise.select_from_tray(
+                operation, message.get("mode"), message.get("level"), message.get("enabled"),
+            )
         elif feature == "latency" and operation == "toggle" and capabilities.supports("latency"):
             threading.Thread(target=self._latency.toggle_latency_from_tray,
                              args=(message["session"],), daemon=True).start()

@@ -29,6 +29,9 @@ class NoiseSettingsController:
                     raise ValueError("Unknown noise operation")
             except (OSError, ValueError) as exc:
                 error = m("noise.failed", details=error_message(exc))
+                state = getattr(exc, "last_state", None)
+                if state is None and hasattr(self.controller, "current_noise_state"):
+                    state = self.controller.current_noise_state(session)
             if session == self.controller.eq_session:
                 self.publish(PubSubTopic.NOISE_SETTINGS, token=token,
                               state=state, error=error)

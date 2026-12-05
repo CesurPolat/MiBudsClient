@@ -262,11 +262,18 @@ class SystemTray:
             children = [choice(t("noise.mode_" + str(mode)), action("noise", "write", mode=mode),
                                noise.get("mode") == mode, enabled) for mode in noise["modes"]]
             mode, level = noise.get("mode"), noise.get("level")
+            adaptive_on = noise.get("adaptive") is True
             unknown = (mode if mode is not None and mode not in noise["modes"] else
-                       level if mode in (1, 2) and level is not None
+                       level if mode in (1, 2) and level is not None and not adaptive_on
                        and level not in tuple(value for value, _ in noise.get("levels", ())) else None)
             if unknown is not None:
                 children.append(item(str(t("noise.unknown", code=unknown)), None, enabled=False))
+            if noise.get("adaptive_can_toggle"):
+                children.append(choice(
+                    t("noise.anc_adaptive"),
+                    action("noise", "adaptive", enabled=not adaptive_on),
+                    adaptive_on, enabled,
+                ))
             feedback("noise", noise, children)
             group(t("noise.title"), children)
             group(t("noise.level"), [

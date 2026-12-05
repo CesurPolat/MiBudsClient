@@ -28,15 +28,12 @@ class NoiseSettings:
         self.capabilities = NoiseCapabilities()
         self._connected = self._backend_enabled = self._busy = False
         self._token = 0
-        self._session = self._state = self._error = None
+        self._session = self._state = self._error = self._adaptive_error = None
         self._pending = {}
         self._operation = None
         self._preview = None
         self._last_anc_manual = None
         self.quick_status = ft.Text(size=12, color=COLOR_DISABLED, visible=False)
-        self.adaptive_switch = ft.Switch(label=t("noise.anc_adaptive"), value=False,
-                                         visible=False, disabled=True,
-                                         on_change=lambda event: self._act("adaptive", enabled=bool(event.control.value)))
         self.retry_button = ft.TextButton(t("connection.retry"), visible=False,
                                          on_click=lambda _: self._act("read"))
         self.quick_mode_buttons = {}
@@ -66,15 +63,23 @@ class NoiseSettings:
         self.quick_level_label = ft.Text(size=11, color=COLOR_DISABLED,
                                          text_align=ft.TextAlign.CENTER)
         self.special_level_buttons = {}
+        self._special_icons = {}
         self._special_progress = {}
-        for value in (3, 4):
+        self._special_labels = {}
+        for value, icon in ((3, ft.Icons.AUTO_AWESOME), (4, ft.Icons.AIR)):
+            self._special_icons[value] = ft.Icon(icon, size=16)
             self._special_progress[value] = ft.ProgressRing(width=14, height=14, stroke_width=2,
                                                             visible=False, color="#9BC7FF",
                                                             semantics_label=t("noise.working"))
             label_key = "noise.anc_adaptive" if value == 3 else "noise.anc_wind"
+            self._special_labels[value] = ft.Text(t(label_key), size=11)
             self.special_level_buttons[value] = ft.Button(
-                content=ft.Row([self._special_progress[value], ft.Text(t(label_key), size=11)],
-                               spacing=6, tight=True, alignment=ft.MainAxisAlignment.CENTER),
+                content=ft.Row([
+                    ft.Stack([self._special_icons[value], self._special_progress[value]],
+                             width=16, height=16, alignment=ft.Alignment.CENTER),
+                    self._special_labels[value],
+                ], spacing=6, tight=True, alignment=ft.MainAxisAlignment.CENTER,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER),
                 expand=True, height=36, visible=False,
                 on_click=lambda _, level=value: self._select_special_level(level))
         self.special_level_controls = ft.Row(list(self.special_level_buttons.values()),
@@ -117,7 +122,7 @@ class NoiseSettings:
             return
         self._connected, self._backend_enabled = connected, backend_enabled
         self._token += 1
-        self._state = self._session = self._error = None
+        self._state = self._session = self._error = self._adaptive_error = None
         self._preview = self._last_anc_manual = None
         self._busy = False
         self._pending, self._operation = {}, None
@@ -133,23 +138,34 @@ class NoiseSettings:
     def tray_state(self):
         """Copy confirmed state; pending writes never become checked values."""
         mode = self._state.mode if self._state else None
+        effective_adaptive = self._state.effective_adaptive(self.capabilities) if self._state else None
+        adaptive_switch = self.capabilities.adaptive_transport == "switch"
         return {
             "modes": self.capabilities.modes,
             "mode": mode,
             "level": self._state.level if self._state else None,
             "levels": tuple((level, render(self._level_text(mode, level)))
                             for level in self.capabilities.levels(mode))
-                      if not self._state or self._state.adaptive is not True else (),
+                      if not (adaptive_switch and effective_adaptive is True) else (),
+            "adaptive": effective_adaptive,
+            "adaptive_transport": self.capabilities.adaptive_transport,
+            "adaptive_can_toggle": bool(mode == 1 and adaptive_switch),
             "enabled": bool(self._connected and self._backend_enabled and not self._busy
                             and self._state is not None and not self._error),
             "busy": self._busy,
-            "error": render(self._error) if self._error else "",
+            "error": render(self._error or self._adaptive_error) if (self._error or self._adaptive_error) else "",
             "can_read": self._connected and self._backend_enabled and not self._busy,
         }
 
-    def select_from_tray(self, operation, mode=None, level=None):
+    def select_from_tray(self, operation, mode=None, level=None, enabled=None):
         if operation == "read":
             self._act("read")
+            return
+        if operation == "adaptive":
+            if (not self._error and self._state and self._state.mode == 1
+                    and self.capabilities.adaptive_transport == "switch"):
+                target = (not bool(self._state.adaptive)) if enabled is None else bool(enabled)
+                self._act("adaptive", enabled=target)
             return
         if (operation != "write" or self._error or not self._state
                 or type(mode) is not int or mode not in self.capabilities.modes):
@@ -212,7 +228,13 @@ class NoiseSettings:
         self._render()
 
     def _select_special_level(self, level):
-        if not self._state or self._state.mode != 1 or level not in self.capabilities.special_levels(1):
+        if not self._state or self._state.mode != 1:
+            return
+        if level == 3 and self.capabilities.adaptive_transport == "switch":
+            self._act("adaptive", enabled=not bool(self._state.adaptive))
+            self._render()
+            return
+        if level not in self.capabilities.special_levels(1):
             return
         if level == self._state.level:
             regular = self.capabilities.slider_levels(1)
@@ -228,7 +250,11 @@ class NoiseSettings:
         self._token += 1
         self._preview = None
         self._session, self._busy = session, True
-        self._operation, self._pending, self._error = operation, pending, None
+        self._operation, self._pending = operation, pending
+        if operation == "adaptive":
+            self._adaptive_error = None
+        else:
+            self._error = None
         self._render()
         self._on_update()
         return self._token
@@ -236,19 +262,31 @@ class NoiseSettings:
     def complete(self, token, state, error=None):
         if token != self._token or not self._connected or not self._busy:
             return
+        operation = self._operation
         self._busy = False
         self._preview = None
-        # A failed write rolls the thumb back to the last confirmed position.
-        # Keep that position visible but locked until a fresh read succeeds.
-        if not error or self._operation != "write":
+        if operation == "adaptive":
+            # A failed 0025 query/write is bound to the adaptive control and
+            # preserves the last real device state without locking all ANC.
+            if state is not None:
+                self._state = state
+            self._adaptive_error = error
+        elif operation == "write":
+            if state is not None:
+                self._state = state
+            self._error = error
+            if not error and state is not None:
+                self._adaptive_error = state.adaptive_error
+        else:
             self._state = None if error else state
+            self._error = error
+            self._adaptive_error = None if error else (state.adaptive_error if state else None)
         self._pending, self._operation = {}, None
-        self._error = error
         self._render()
 
     def notification(self, session, state):
         if self._connected and not self._busy and self._session == session:
-            self._state, self._error = state, None
+            self._state, self._error, self._adaptive_error = state, None, state.adaptive_error
             self._render()
 
     def _render(self):
@@ -256,13 +294,9 @@ class NoiseSettings:
         mode = self._state.mode if self._state else None
         level = self._state.level if self._state else None
         self.quick_mode.disabled = not enabled
-        adaptive = self._state.adaptive if self._state else None
-        self.adaptive_switch.visible = self.capabilities.adaptive == "switch"
-        self.adaptive_switch.label = t("noise.anc_adaptive") + (" —" if adaptive is None else "")
-        self.adaptive_switch.value = bool(adaptive)
-        self.adaptive_switch.disabled = not enabled or adaptive is None
-        # With the separate automatic controller on, manual gears are not
-        # authoritative. Its switch remains available to return to manual mode.
+        adaptive_switch = self.capabilities.adaptive_transport == "switch"
+        adaptive_state = self._state.effective_adaptive(self.capabilities) if self._state else None
+        adaptive_active = adaptive_state is True
         for value, button in self.quick_mode_buttons.items():
             selected = mode == value
             pending = self._busy and self._operation == "write" and "level" not in self._pending and self._pending.get("mode") == value
@@ -279,7 +313,11 @@ class NoiseSettings:
         special_levels = self.capabilities.special_levels(mode)
         if mode == 1 and level in levels:
             self._last_anc_manual = level
-        self.quick_level.max = max(1, len(levels) - 1)
+        has_slider = self.capabilities.has_slider()
+        display_levels = levels if len(levels) > 1 else (
+            self.capabilities.slider_levels(1) or self.capabilities.slider_levels(2)
+        )
+        self.quick_level.max = max(1, len(display_levels) - 1)
         # Pending is a local thumb position, not a confirmed device setting.
         display_level = (self._pending.get("level", level)
                          if self._busy and self._operation == "write" and self._pending.get("mode") == mode
@@ -287,34 +325,58 @@ class NoiseSettings:
         preview = self._preview if self._preview and self._preview[0] == mode and not self._busy else None
         if preview:
             display_level = preview[2]
-        self.quick_level.value = (preview[1] if preview else levels.index(display_level)
-                                 if display_level in levels else 0)
-        self.quick_level.disabled = not enabled or adaptive is True or mode not in self.capabilities.modes or level not in levels or len(levels) < 2
-        self.quick_level.visible = self.quick_level_controls.visible = len(levels) > 1
-        self.quick_level_controls.opacity = 1 if mode in (1, 2) and level in levels else .35
-        text = (t("noise.mode_0") if mode == 0 else self._level_text(mode, display_level)
-                if display_level is not None else t("noise.level"))
+        if preview:
+            slider_pos = preview[1]
+        elif display_level in levels:
+            slider_pos = levels.index(display_level)
+        elif self._last_anc_manual in display_levels:
+            slider_pos = display_levels.index(self._last_anc_manual)
+        else:
+            slider_pos = 0
+        self.quick_level.value = slider_pos
+        special_active = mode == 1 and level in special_levels
+        slider_live = mode in (1, 2) and len(levels) > 1 and level in levels and not adaptive_active and not special_active
+        self.quick_level.disabled = not enabled or not slider_live
+        self.quick_level.visible = self.quick_level_controls.visible = has_slider
+        self.quick_level_controls.opacity = 1 if slider_live else .35
+        text = (t("noise.mode_0") if mode == 0 else
+                t("noise.anc_adaptive") if adaptive_switch and adaptive_active else
+                self._level_text(mode, display_level) if display_level is not None else t("noise.level"))
         self.quick_level_label.value = text
+        show_switch_adaptive = mode == 1 and adaptive_switch
+        any_special_visible = False
         for value, button in self.special_level_buttons.items():
-            selected = level == value and value in special_levels
-            pending = self._busy and self._pending.get("mode") == 1 and self._pending.get("level") == value
-            button.visible = value in special_levels
+            if value == 3 and show_switch_adaptive:
+                visible = True
+                selected = adaptive_active
+                pending = self._busy and self._operation == "adaptive"
+                self._special_labels[3].value = t("noise.anc_adaptive") + (" —" if adaptive_state is None else "")
+            else:
+                visible = value in special_levels
+                selected = level == value and visible
+                pending = self._busy and self._pending.get("mode") == 1 and self._pending.get("level") == value
+                if value == 3:
+                    self._special_labels[3].value = t("noise.anc_adaptive")
+            button.visible = visible
+            any_special_visible = any_special_visible or visible
             button.disabled = not enabled
+            self._special_icons[value].visible = not pending
             self._special_progress[value].visible = pending
             button.style = ft.ButtonStyle(
                 bgcolor=COLOR_HOME_SELECTED if selected else COLOR_HOME_CONTROL, color=COLOR_TEXT_PRIMARY,
                 side=ft.BorderSide(1, COLOR_HOME_SELECTED_BORDER if selected or pending else COLOR_HOME_BORDER),
                 shape=ft.RoundedRectangleBorder(radius=ICON_BORDER_RADIUS), padding=8, elevation=0)
-        self.special_level_controls.visible = bool(special_levels)
+        self.special_level_controls.visible = any_special_visible
         self._level_progress.opacity = 1 if self._busy and "level" in self._pending else 0
         self._read_progress.visible = self._busy and self._operation == "read"
         self._header_icon.visible = not self._read_progress.visible
-        self.quick_status.color = "red" if self._error else COLOR_DISABLED
+        active_error = self._error or self._adaptive_error
+        self.quick_status.color = "red" if active_error else COLOR_DISABLED
         self.quick_status.value = ""
         if self._connected and not self._backend_enabled:
             self.quick_status.value = t("noise.unvalidated")
-        elif self._error:
-            self.quick_status.value = render(self._error)
+        elif active_error:
+            self.quick_status.value = render(active_error)
         elif self._state and (mode not in self.capabilities.modes or (mode in (1, 2) and level not in all_levels)):
             self.quick_status.value = t("noise.unknown", code=mode if mode not in self.capabilities.modes else level)
         self.quick_status.visible = bool(self.quick_status.value)
@@ -325,6 +387,6 @@ class NoiseSettings:
         self.retry_button.visible = bool(self._error) and self._connected and self._backend_enabled
         self.retry_button.disabled = self._busy
         self._quick_body.controls = [self.quick_mode] + [
-            control for control in (self.quick_level_controls, self.special_level_controls, self.adaptive_switch, self.quick_status, self.retry_button)
+            control for control in (self.quick_level_controls, self.special_level_controls, self.quick_status, self.retry_button)
             if control.visible
         ]
