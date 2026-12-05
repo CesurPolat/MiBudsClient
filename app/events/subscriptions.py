@@ -68,9 +68,9 @@ def subscribe_ui_events(
 
     latency_events = LatencyEvents(
         latency=latency, settings=settings_card, publish=publish, update_page=update_ui,
+        request_content_fit=window_manager.request_content_fit,
     )
     battery_events = BatteryEvents(
-        sync_tray=sync_tray,
         update_tray=tray_events.on_battery,
         notify_battery=notifications.on_battery,
         update_battery=device_status_card.update_battery,
@@ -85,6 +85,7 @@ def subscribe_ui_events(
         refresh_latency=latency_events.refresh, update_page=update_ui,
         battery_history=battery_history, get_device_id=get_device_id,
         get_device_name=get_device_name,
+        request_content_fit=window_manager.request_content_fit,
     )
     app_events = AppEvents(
         page=page, settings=settings_card, status_card=device_status_card, tray=tray,

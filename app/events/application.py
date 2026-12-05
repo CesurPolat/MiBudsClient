@@ -5,6 +5,7 @@ import time
 from app.i18n import LANGUAGE_CHOICES, is_rtl, set_language, t
 from app.events.topics import PubSubTopic
 from app.preferences import set_language_preference
+from app.ui.localization import refresh_translations
 
 from features.updates.view import show_update_notification
 
@@ -58,8 +59,11 @@ class AppEvents:
         set_language(language)
         self._page.rtl = is_rtl()
         self._settings.language_selector.value = language
+        refresh_translations(self._page.controls)
+        refresh_translations(self._page.overlay)
         self._tray.refresh_menu()
         self._update_page()
+        self._window_manager.request_content_fit()
 
     def on_update_notification(self, message):
         show_update_notification(self._page, message.get("latest_ver"))

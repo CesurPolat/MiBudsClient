@@ -18,6 +18,7 @@ class TrayDeviceEvents:
         self._set_single_body = set_single_body
         self._session = None
         self._battery = (BATTERY_UNKNOWN,) * 3
+        self._last_state = None
 
     def topic_handlers(self):
         return {PubSubTopic.TRAY_DEVICE_ACTION: self.on_action}
@@ -32,7 +33,7 @@ class TrayDeviceEvents:
         self._session = session
         capabilities = self._get_capabilities()
         self._set_single_body(capabilities.single_body)
-        self._tray.set_state({
+        state = {
             "session": session, "connected": connected, "name": capabilities.name,
             "battery": self._battery,
             "single_body": capabilities.single_body,
@@ -40,11 +41,16 @@ class TrayDeviceEvents:
             "noise": self._settings.noise.tray_state(),
             "latency": self._latency.get_display_state(),
             "latency_available": capabilities.supports("latency"),
-        })
+        }
+        if state != self._last_state:
+            self._last_state = state
+            self._tray.set_state(state)
 
     def on_battery(self, left, right, case, *, transient):
         # A UI-only battery refresh must not overwrite the last device sample.
         if not transient and self._is_connected is not None and self._is_connected():
+            if self._get_session is not None:
+                self._session = self._get_session()
             self._battery = (left, right, case)
 
     def on_action(self, message):

@@ -7,11 +7,12 @@ from app.events.topics import PubSubTopic
 
 
 class LatencyEvents:
-    def __init__(self, *, latency, settings, publish, update_page):
+    def __init__(self, *, latency, settings, publish, update_page, request_content_fit=None):
         self._latency = latency
         self._settings = settings
         self._publish = publish
         self._update_page = update_page
+        self._request_content_fit = request_content_fit
         self._display_lock = threading.Lock()
 
     def topic_handlers(self):
@@ -24,7 +25,7 @@ class LatencyEvents:
     def on_latency(self, message):
         self.refresh()
 
-    def refresh(self):
+    def refresh(self, *, commit: bool = True):
         # Messages can arrive out of order. Render the controller's current state.
         with self._display_lock:
             state = self._latency.get_display_state()
@@ -39,8 +40,13 @@ class LatencyEvents:
                 text, color = t("latency.low_set"), "blue"
             else:
                 text, color = t("latency.standard_set"), "white"
+            if not commit:
+                return text, color
             self._publish(PubSubTopic.STATUS, text=text, color=color)
             self._update_page()
+            if self._request_content_fit is not None:
+                self._request_content_fit()
+            return text, color
 
     def on_hold_released(self, message):
         self._latency.on_hold_released(str(message.get("app_id", "")))

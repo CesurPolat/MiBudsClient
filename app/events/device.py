@@ -11,7 +11,7 @@ class DeviceEvents:
     def __init__(self, *, settings, status_card, latency, tray, notifications,
                  get_capabilities, get_identity, get_session, is_connected,
                  refresh_latency, update_page, battery_history=None, get_device_id=None,
-                 get_device_name=None):
+                 get_device_name=None, request_content_fit=None):
         self._settings = settings
         self._status_card = status_card
         self._latency = latency
@@ -26,8 +26,14 @@ class DeviceEvents:
         self._battery_history = battery_history
         self._get_device_id = get_device_id
         self._get_device_name = get_device_name
+        self._request_content_fit = request_content_fit
         self._latest_report = float("-inf")
         self._report_state = None
+
+    def _commit(self, *, fit_content: bool = False):
+        self._update_page()
+        if fit_content and self._request_content_fit is not None:
+            self._request_content_fit()
 
     def topic_handlers(self):
         return {
@@ -69,7 +75,7 @@ class DeviceEvents:
         elif state in {"disconnected", "failed"}:
             if self._battery_history is not None:
                 self._battery_history.mark_disconnected(device_id)
-        self._update_page()
+        self._commit(fit_content=True)
 
     def on_report_status(self, message):
         if message.get("action") not in {"bluetooth_connect", "bluetooth_discovery", "bluetooth_receive"}:
@@ -88,14 +94,14 @@ class DeviceEvents:
         self._latest_report = occurred_at
         self._report_state = state
         self._settings.connection_panel.update_report_status(state)
-        self._update_page()
+        self._commit(fit_content=True)
 
     def on_candidates(self, message):
         devices = message["devices"]
         selector = self._settings.connection_panel.device_selector
         selector.options = [ft.DropdownOption(address, name) for name, address in devices]
         selector.visible = len(devices) > 1
-        self._update_page()
+        self._commit(fit_content=True)
 
     def _session_matches(self, message) -> bool:
         if self._get_session is None or "session" not in message or message["session"] is None:
@@ -115,7 +121,7 @@ class DeviceEvents:
         if not self._session_matches(message):
             return
         self._refresh_capabilities()
-        self._update_page()
+        self._commit(fit_content=True)
 
     def _refresh_capabilities(self):
         if self._get_capabilities is not None:
@@ -134,7 +140,7 @@ class DeviceEvents:
         if identity is not None and self._get_identity is not None and self._get_identity() is identity:
             self._settings.set_firmware_version(identity.firmware_version)
             self._refresh_capabilities()
-            self._update_page()
+            self._commit(fit_content=True)
 
     def on_gesture_settings(self, message):
         self._settings.gestures.complete(message["token"], message["result"], message["capabilities"])
@@ -151,27 +157,32 @@ class DeviceEvents:
             profile_id=message.get("profile_id"),
         )
         self._settings.refresh_connection_panel()
-        self._update_page()
+        self._commit(fit_content=True)
 
     def on_noise_settings(self, message):
         self._settings.noise.complete(message["token"], message["state"], message.get("error"))
-        self._update_page()
+        self._commit(fit_content=True)
 
     def on_noise_notification(self, message):
         if self._get_session and message["session"] != self._get_session():
             return
         self._settings.noise.notification(message["session"], message["state"])
-        self._update_page()
+        self._commit(fit_content=True)
 
     def on_config_notification(self, message):
         if (self._get_session is None or message["session"] != self._get_session()
                 or (self._is_connected and not self._is_connected())):
             return
         records = message["records"]
+        fit_content = False
         if message.get("eq") is not None:
             self._settings.equalizer.notification(message["eq"])
+            fit_content = True
         if message.get("gestures") is not None:
             self._settings.gestures.notification(message["gestures"])
         if 47 in records:
-            self._refresh_latency()
-        self._update_page()
+            status = self._refresh_latency(commit=False)
+            if status is not None:
+                self._status_card.update_status(*status)
+            fit_content = True
+        self._commit(fit_content=fit_content)

@@ -9,7 +9,7 @@ class BatteryEvents:
     def __init__(
         self,
         *,
-        sync_tray,
+        sync_tray=None,
         update_tray,
         notify_battery,
         update_battery,
@@ -38,7 +38,6 @@ class BatteryEvents:
         right = message.get("right", BATTERY_UNKNOWN)
         case = message.get("case", BATTERY_UNKNOWN)
         transient = message.get("transient", False)
-        self._sync_tray()
         self._update_tray(left, right, case, transient=transient)
         self._notify_battery(left, right, case, transient=transient)
         self._update_battery(left, right, case, transient=transient)

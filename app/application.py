@@ -52,11 +52,17 @@ async def main(page: ft.Page):
         if not application_shutdown.started.is_set():
             page.pubsub.send_all_on_topic(topic.value, message)
 
-    def update_ui():
+    def update_ui(*, sync_tray_state: bool = True, refresh_i18n: bool = False, fit_content: bool = False):
         with ui_lock:
             if application_shutdown.started.is_set():
                 return
-            refresh_page(page, window_mgr, sync_tray=sync_tray)
+            refresh_page(
+                page,
+                window_mgr,
+                sync_tray=sync_tray if sync_tray_state else None,
+                refresh_i18n=refresh_i18n,
+                fit_content=fit_content,
+            )
 
     debug_console = DebugConsoleManager(publish=publish)
     debug_console.install()
@@ -219,7 +225,7 @@ async def main(page: ft.Page):
         latency=latency,
         update_status=device_connection.update_status,
         publish=publish,
-        on_update=update_ui,
+        on_update=lambda: update_ui(fit_content=True),
         on_language_change=lambda e: publish(
             PubSubTopic.LANGUAGE, language=e.control.value,
         ),
@@ -245,7 +251,7 @@ async def main(page: ft.Page):
                        on_settings_change=window_mgr.set_settings_open)
     async def on_page_resize(_):
         if layout.set_viewport_width(page.width):
-            update_ui()
+            update_ui(fit_content=True)
         if layout.fit_settings_height():
             page.update()
     page.on_resize = on_page_resize
