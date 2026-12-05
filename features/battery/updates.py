@@ -12,6 +12,7 @@ class BatteryUpdates:
     def __init__(self, publish: Publisher):
         self._publish = publish
         self._previous_charging_state = {"left": None, "right": None}
+        self._last_session = None
 
     @staticmethod
     def get_charging_state(raw_value):
@@ -24,7 +25,10 @@ class BatteryUpdates:
         stop_pattern = [(1568, 80), (1175, 90), (880, 120)]
         play_tones(start_pattern if started else stop_pattern)
 
-    def update(self, left, right, case):
+    def update(self, left, right, case, *, session=None):
+        if session is not None and session != self._last_session:
+            self._previous_charging_state = {"left": None, "right": None}
+            self._last_session = session
         for side, raw_value in (("left", left), ("right", right)):
             previous = self._previous_charging_state[side]
             current = self.get_charging_state(raw_value)
@@ -32,10 +36,12 @@ class BatteryUpdates:
                 self.play_charge_transition_sound(started=current)
             self._previous_charging_state[side] = current
 
-        self._publish(
-            PubSubTopic.BATTERY,
-            left=left,
-            right=right,
-            case=case,
-            transient=False,
-        )
+        payload = {
+            "left": left,
+            "right": right,
+            "case": case,
+            "transient": False,
+        }
+        if session is not None:
+            payload["session"] = session
+        self._publish(PubSubTopic.BATTERY, **payload)

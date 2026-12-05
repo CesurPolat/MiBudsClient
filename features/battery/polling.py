@@ -87,7 +87,7 @@ class BatteryPolling:
         with self._lock:
             self._last_received_at = time.monotonic()
 
-    def on_statuses(self, statuses):
+    def on_statuses(self, statuses, *, session=None):
         with self._lock:
             self._clear_pending()
             self._has_value = True
@@ -104,7 +104,10 @@ class BatteryPolling:
                         value += " (charging)"
                 values.append(f"{label}={value} [raw={raw}]")
             print("[Bluetooth] Battery received: " + "; ".join(values))
-            self._notify(status.left, status.right, status.case)
+            if session is None:
+                self._notify(status.left, status.right, status.case)
+            else:
+                self._notify(status.left, status.right, status.case, session=session)
 
     def reset(self):
         with self._lock:

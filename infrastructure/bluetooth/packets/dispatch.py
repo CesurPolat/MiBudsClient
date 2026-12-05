@@ -90,5 +90,5 @@ class PacketDispatcher:
                                       bytes((packet.opcode, 0, 2, 0, packet.payload[0], 0xEF)))
 
         if statuses:
-            self._on_battery(statuses)
+            self._on_battery(statuses, session=session)
         return bool(statuses or config_response)

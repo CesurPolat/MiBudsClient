@@ -76,6 +76,7 @@ def subscribe_ui_events(
         update_battery=device_status_card.update_battery,
         record_battery=record_battery,
         update_page=update_ui,
+        get_session=get_device_session,
     )
     device_events = DeviceEvents(
         settings=settings_card, status_card=device_status_card, latency=latency, tray=tray,

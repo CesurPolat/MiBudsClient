@@ -35,10 +35,14 @@ class DeviceConnection:
             return
         self._publish(PubSubTopic.STATUS, text=text, color=color)
 
-    def update_battery(self, left: int, right: int, case: int) -> None:
+    def update_battery(self, left: int, right: int, case: int, *, session=None) -> None:
         if self._stopped.is_set():
             return
-        self._battery_updates.update(left, right, case)
+        if session is None:
+            controller = self._get_controller()
+            if controller is not None:
+                session = controller.eq_session
+        self._battery_updates.update(left, right, case, session=session)
 
     def request_battery(self) -> None:
         """Request fresh battery readings from the earbuds on a background thread."""

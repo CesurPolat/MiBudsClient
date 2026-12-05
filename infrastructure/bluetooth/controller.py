@@ -198,18 +198,22 @@ class BTController(BluetoothSession):
 
     def _reset_session_state(self, reason: str) -> None:
         with self._rx_lock:
-            self._battery.reset()
             self._dispatcher.reset()
             self._gestures.reset(m("gesture.connection_changed"))
             self._noise.reset()
             self._identity.reset(reason)
+            self._battery.reset()
 
     def _trigger_battery_check(self) -> None:
         """Trigger battery check callback."""
         if self._check_battery_callback:
             self._check_battery_callback()
 
-    def _notify_battery(self, left: int, right: int, case: int) -> None:
+    def _notify_battery(self, left: int, right: int, case: int, *, session=None) -> None:
         """Notify UI of battery status."""
         if self._battery_callback:
-            self._battery_callback(left, right, case)
+            active_session = self.eq_session if session is None else session
+            try:
+                self._battery_callback(left, right, case, session=active_session)
+            except TypeError:
+                self._battery_callback(left, right, case)

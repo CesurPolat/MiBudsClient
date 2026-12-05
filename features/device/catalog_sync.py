@@ -12,18 +12,34 @@ from app.events.topics import PubSubTopic
 
 
 class CatalogSync:
-    def __init__(self, *, publish, get_identity, app_version, client=None, get_device_name=lambda: ""):
+    def __init__(
+        self,
+        *,
+        publish,
+        get_identity,
+        app_version,
+        client=None,
+        get_device_name=lambda: "",
+        get_session=None,
+    ):
         self.client = client if client is not None else CatalogClient(app_version=app_version)
         self._publish = publish
         self._get_identity = get_identity
         self._get_device_name = get_device_name
+        self._get_session = get_session
         self._wake = threading.Event()
         self._stopped = threading.Event()
         self._thread = None
         self.cached_device = self.client.load_last_device_image()
         self._last_presentation = self.cached_device if self.cached_device[1] else None
+        self._last_published = (None, self._last_presentation) if self._last_presentation is not None else None
         self._awaiting_first_device = True
         self._last_capabilities = None
+
+    def _matches_device(self, session, identity, device_name) -> bool:
+        if self._get_session is not None and self._get_session() != session:
+            return False
+        return self._get_identity() is identity and self._get_device_name() == device_name
 
     def start(self):
         self._thread = threading.Thread(target=self._run, daemon=True)
@@ -38,6 +54,7 @@ class CatalogSync:
         self._wake.set()
 
     def _publish_device(self):
+        session = self._get_session() if self._get_session is not None else None
         identity = self._get_identity()
         device_name = self._get_device_name()
         if identity is not None or device_name:
@@ -51,7 +68,10 @@ class CatalogSync:
         capabilities = resolve_capabilities(device_name, identity)
         if capabilities != self._last_capabilities:
             self._last_capabilities = capabilities
-            self._publish(PubSubTopic.CAPABILITIES_CHANGED)
+            if session is None:
+                self._publish(PubSubTopic.CAPABILITIES_CHANGED)
+            else:
+                self._publish(PubSubTopic.CAPABILITIES_CHANGED, session=session)
         normalized_name = " ".join(device_name.split()).casefold()
         model = next((item for item in models
                       if " ".join(item["name"].split()).casefold() == normalized_name),
@@ -76,12 +96,22 @@ class CatalogSync:
                 except ValueError:
                     continue
         image_path = self.client.cache_image(image_url) if image_url else ""
+        if self._stopped.is_set():
+            return
+        if not self._matches_device(session, identity, device_name):
+            self._wake.set()
+            return
         presentation = (model["name"] if model else "", image_path)
-        if presentation != self._last_presentation:
-            if image_path:
+        published_key = (session, presentation)
+        if presentation != self._last_presentation or published_key != self._last_published:
+            if image_path and presentation != self._last_presentation:
                 self.client.remember_device_image(presentation[0], image_path)
-            self._publish(PubSubTopic.CATALOG_DEVICE, name=presentation[0], image_path=image_path)
+            payload = {"name": presentation[0], "image_path": image_path}
+            if session is not None:
+                payload["session"] = session
+            self._publish(PubSubTopic.CATALOG_DEVICE, **payload)
             self._last_presentation = presentation
+            self._last_published = published_key
 
     def _run(self):
         if self.client.catalog is not None:

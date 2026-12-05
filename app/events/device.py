@@ -98,7 +98,14 @@ class DeviceEvents:
         selector.visible = len(devices) > 1
         self._update_page()
 
+    def _session_matches(self, message) -> bool:
+        if self._get_session is None or "session" not in message or message["session"] is None:
+            return True
+        return message["session"] == self._get_session()
+
     def on_catalog_device(self, message):
+        if not self._session_matches(message):
+            return
         name, image_path = message.get("name", ""), message.get("image_path", "")
         self._tray.set_device(name, image_path)
         self._settings.set_catalog_device(name, image_path)
@@ -106,6 +113,8 @@ class DeviceEvents:
         self._update_page()
 
     def on_capabilities_changed(self, message):
+        if not self._session_matches(message):
+            return
         self._refresh_capabilities()
         self._update_page()
 

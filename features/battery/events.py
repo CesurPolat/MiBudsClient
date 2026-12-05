@@ -15,6 +15,7 @@ class BatteryEvents:
         update_battery,
         update_page,
         record_battery=None,
+        get_session=None,
     ):
         self._sync_tray = sync_tray
         self._update_tray = update_tray
@@ -22,11 +23,17 @@ class BatteryEvents:
         self._update_battery = update_battery
         self._update_page = update_page
         self._record_battery = record_battery
+        self._get_session = get_session
 
     def topic_handlers(self):
         return {PubSubTopic.BATTERY: self.on_battery}
 
     def on_battery(self, message):
+        if (self._get_session is not None
+                and "session" in message
+                and message["session"] is not None
+                and message["session"] != self._get_session()):
+            return
         left = message.get("left", BATTERY_UNKNOWN)
         right = message.get("right", BATTERY_UNKNOWN)
         case = message.get("case", BATTERY_UNKNOWN)

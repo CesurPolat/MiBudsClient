@@ -149,6 +149,7 @@ async def main(page: ft.Page):
         publish=publish,
         get_identity=lambda: controller.device_identity if controller is not None else None,
         get_device_name=lambda: controller.device_name if controller is not None else "",
+        get_session=lambda: controller.eq_session if controller is not None else None,
         app_version=APP_VERSION,
     )
     application_shutdown.register("catalog sync", catalog_sync.stop)
