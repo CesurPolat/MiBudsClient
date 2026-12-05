@@ -1,7 +1,6 @@
 """Distribute complete RCSP packets from the Bluetooth session's sole reader."""
 
 from features.battery.stream import BatteryStreamParser
-from features.gestures.protocol import parse_gesture_records
 from features.noise.capture import record
 from features.noise.protocol import parse_noise_notification
 from ..auth.auth_session import CommandAuthSession
@@ -53,14 +52,9 @@ class PacketDispatcher:
                     records = parse_config_records(packet.payload[offset:])
                 except ValueError:
                     continue
-                self._gestures.notify(session, records)
+                gestures = self._gestures.notify(session, records)
                 self._latency.notify(session, records)
                 eq = self._equalizer.notify(session, records)
-                if 2 in records or 80 in records:
-                    try:
-                        self._gestures._last_read = parse_gesture_records(packet.payload[offset:], physical=True)
-                    except ValueError:
-                        pass
                 self._noise.notify_aux(session, records)
                 try:
                     state = parse_noise_notification(packet)
@@ -74,7 +68,7 @@ class PacketDispatcher:
                     state = self._noise.current_state(session)
                     if state is not None:
                         self._on_noise(session, state)
-                self._on_config(session, records, eq)
+                self._on_config(session, records, eq, gestures)
             elif packet.opcode == 0x0E:
                 try:
                     if not packet.flags & 0x80 or not packet.payload:

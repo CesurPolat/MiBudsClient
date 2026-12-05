@@ -4,7 +4,6 @@ from datetime import datetime
 
 import flet as ft
 
-from features.gestures.protocol import parse_gesture_records
 from app.events.topics import PubSubTopic
 
 
@@ -171,17 +170,8 @@ class DeviceEvents:
         records = message["records"]
         if message.get("eq") is not None:
             self._settings.equalizer.notification(message["eq"])
-        if 2 in records or 80 in records:
-            config = 80 if 80 in records else 2
-            value = records[config]
-            try:
-                assignments = parse_gesture_records(
-                    bytes((len(value) + 2,)) + config.to_bytes(2, "big") + value, physical=True,
-                )
-            except ValueError:
-                pass
-            else:
-                self._settings.gestures.notification(assignments)
+        if message.get("gestures") is not None:
+            self._settings.gestures.notification(message["gestures"])
         if 47 in records:
             self._refresh_latency()
         self._update_page()

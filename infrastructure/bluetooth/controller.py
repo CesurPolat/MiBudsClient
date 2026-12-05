@@ -192,9 +192,12 @@ class BTController(BluetoothSession):
         if self.noise_callback:
             self.noise_callback(session, state)
 
-    def _notify_config(self, session, records, eq):
+    def _notify_config(self, session, records, eq, gestures=None):
         if self.config_callback:
-            self.config_callback(session, records, eq)
+            try:
+                self.config_callback(session, records, eq, gestures)
+            except TypeError:
+                self.config_callback(session, records, eq)
 
     def _reset_session_state(self, reason: str) -> None:
         with self._rx_lock:

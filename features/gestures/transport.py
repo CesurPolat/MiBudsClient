@@ -2,13 +2,37 @@
 from app.i18n import message as m, error_message
 import time
 from infrastructure.bluetooth.packets.config_transport import RcspConfigTransport
-from .protocol import GestureResult, build_gesture_assignment, build_gesture_request, parse_gesture_records, gesture_config
+from .protocol import (
+    GestureResult,
+    build_gesture_assignment,
+    build_gesture_request,
+    gesture_config,
+    parse_gesture_record_map,
+    parse_gesture_records,
+)
 
 
 class GestureTransport(RcspConfigTransport):
     @staticmethod
     def _parse(data):
         return parse_gesture_records(data, physical=True)
+
+    def notify(self, generation, records):
+        with self._condition:
+            if generation != self._generation:
+                return None
+            self._revision += 1
+            for config, value in records.items():
+                self._values[config] = (self._revision, value)
+            self._condition.notify_all()
+            if 2 not in records and 80 not in records:
+                return None
+            try:
+                assignments = parse_gesture_record_map(records, physical=True)
+            except ValueError:
+                return None
+            self._last_read = dict(assignments)
+            return dict(assignments)
 
     def read(self, timeout=5.0, generation=None, configs=(2,)):
         if timeout <= 0:

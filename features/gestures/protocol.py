@@ -75,12 +75,11 @@ def build_gesture_assignment(counter: int, gesture_type: int, side: str, action:
         f"{gesture_type:02x} {left:02x} {right:02x} ef")
 
 
-def parse_gesture_records(data: bytes, *, physical=False) -> dict[int, tuple[int, int]]:
-    """Validate the complete record list before returning any assignments."""
+def parse_gesture_record_map(records: dict[int, bytes], *, physical=False) -> dict[int, tuple[int, int]]:
+    """Validate gesture config records (0x0002 / 0x0050) before returning any assignments."""
     assignments = {}
     found = False
-    from infrastructure.bluetooth.packets.config_transport import parse_config_records
-    for config_id, value in parse_config_records(data).items():
+    for config_id, value in records.items():
         if config_id == 2:
             found = True
             if len(value) % 3:
@@ -109,3 +108,9 @@ def parse_gesture_records(data: bytes, *, physical=False) -> dict[int, tuple[int
     if not found:
         raise ValueError("Device response contains no gesture settings")
     return assignments
+
+
+def parse_gesture_records(data: bytes, *, physical=False) -> dict[int, tuple[int, int]]:
+    """Validate the complete record list before returning any assignments."""
+    from infrastructure.bluetooth.packets.config_transport import parse_config_records
+    return parse_gesture_record_map(parse_config_records(data), physical=physical)

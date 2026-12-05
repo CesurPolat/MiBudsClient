@@ -183,8 +183,8 @@ async def main(page: ft.Page):
         connection_event_callback=on_connection_event,
     )
     
-    controller.config_callback = lambda session, records, eq: publish(
-        PubSubTopic.CONFIG_NOTIFICATION, session=session, records=records, eq=eq,
+    controller.config_callback = lambda session, records, eq, gestures=None: publish(
+        PubSubTopic.CONFIG_NOTIFICATION, session=session, records=records, eq=eq, gestures=gestures,
     )
     controller.device_candidates_callback = lambda devices: publish(
         PubSubTopic.DEVICE_CANDIDATES, devices=[(item.name, item.address) for item in devices],
