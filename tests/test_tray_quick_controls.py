@@ -35,10 +35,10 @@ class QuickControlTests(unittest.TestCase):
 
     def test_battery_refresh_keeps_the_active_menu_and_actions_bind_the_presented_session(self):
         self.present()
-        eq_buttons = self.panel._sections["eq"][0].content.controls[0].controls[1].controls
-        self.assertEqual(len(eq_buttons), 3)
+        eq_buttons = self.panel._sections["eq"][0].content.controls[0].controls[1].controls[0].controls
+        self.assertEqual(len(eq_buttons), 4)
         self.present(battery=(100, 127, 255))
-        self.assertIs(self.panel._sections["eq"][0].content.controls[0].controls[1].controls[0], eq_buttons[0])
+        self.assertIs(self.panel._sections["eq"][0].content.controls[0].controls[1].controls[0].controls[0], eq_buttons[0])
         self.present(session=43)
         eq_buttons[2].on_click(None)
         self.action.assert_called_once_with(dict(session=42, feature="eq", operation="profile", profile=2))
@@ -80,6 +80,10 @@ class TrayWindowTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(page.window.visible)
             await win._show(None, win._generation)
             self.assertTrue(page.window.visible)
+            # Blur within the 0.25s post-show grace period is ignored.
+            await win._window_event(SimpleNamespace(type=ft.WindowEventType.BLUR))
+            self.assertTrue(page.window.visible)
+            win._shown_at -= 1.0
             await win._window_event(SimpleNamespace(type=ft.WindowEventType.BLUR))
             self.assertFalse(page.window.visible)
         win._on_unavailable.assert_not_called()

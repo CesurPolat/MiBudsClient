@@ -40,7 +40,7 @@ class WindowGeometryTests(unittest.TestCase):
         ), patch.object(window_geometry.subprocess, "run", return_value=SimpleNamespace(stdout=output)):
             self.assertEqual(window_geometry.get_work_area_size(), (1280, 680))
 
-    def test_screen_fitting_allows_linux_resize_and_locks_windows(self):
+    def test_screen_fitting_locks_manual_resize_on_windows_and_linux(self):
         for platform in (ft.PagePlatform.WINDOWS, ft.PagePlatform.LINUX):
             for work_area, expected in (((1920, 1080), (655, 400)),
                                         ((400, 360), (376, 336))):
@@ -49,7 +49,7 @@ class WindowGeometryTests(unittest.TestCase):
                     with patch("app.ui.window_manager.get_work_area_size", return_value=work_area):
                         WindowManager(page, auto_resize=True)
                     self.assertEqual((page.window.width, page.window.height), expected)
-                    self.assertEqual(page.window.resizable, platform == ft.PagePlatform.LINUX)
+                    self.assertFalse(page.window.resizable)
                     self.assertFalse(page.window.maximizable)
 
     def test_linux_missing_display_tool_is_nonfatal(self):

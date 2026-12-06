@@ -80,7 +80,8 @@ class AuthSessionTests(unittest.TestCase):
 
     def test_wrong_sequence_or_target_is_ignored(self):
         self.session.feed(self.answer(sequence=13))
-        wrong_target = bytearray(self.answer()); wrong_target[3] = 0
+        # Supported target roles are {0, 4, 7}; role 1 must be ignored.
+        wrong_target = bytearray(self.answer()); wrong_target[3] = 1
         self.session.feed(bytes(wrong_target))
         self.assertEqual(self.session.state, "waiting_answer")
         self.assertEqual(len(self.sent), 1)

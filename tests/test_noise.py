@@ -45,7 +45,8 @@ class NoiseTests(unittest.TestCase):
         channel.transaction.return_value.__exit__ = Mock(return_value=False)
         channel.exchange.side_effect = [b"arbitrary ACK", bytes.fromhex("04 00 0b 02 00")]
         caps = noise_capabilities(resolve_capabilities("Redmi Buds 5 Pro"))
+        from features.noise.protocol import NoiseUnconfirmedError
         # An ACK followed by a different reported mode is not a successful write.
-        with patch("features.noise.transport.time.monotonic", side_effect=[0] * 7 + [3]), self.assertRaisesRegex(TimeoutError, "readback"):
+        with patch("features.noise.transport.time.monotonic", side_effect=[0] * 7 + [3]), self.assertRaises(NoiseUnconfirmedError):
             NoiseTransport(channel).apply(caps, 7, 1)
         self.assertEqual([call.args[0] for call in channel.exchange.call_args_list], [8, 243])

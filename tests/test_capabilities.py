@@ -41,6 +41,7 @@ class CapabilityTests(unittest.TestCase):
             "eq": {2006, 2016},
             "gestures": {4006, 4001, 4002, 4003, 4004, 4005, 4011, 4012, 4013, 4014, 4018},
             "latency": {3011}, "noise": {1002, 1003, 1004, 1005, 1006, 1007},
+            "spatial": {2001, 2002, 2003, 2004, 2005, 2007, 2009, 2020},
         }
         from features.device.catalog.device_catalog import _APP_CATALOG
         for model in _APP_CATALOG["result"]["tw_product_list"]:
@@ -49,8 +50,10 @@ class CapabilityTests(unittest.TestCase):
             self.assertEqual(caps.functions, frozenset(f["func_id"] for f in model["func_list"]))
             expected = {"battery"} | {feature for feature, ids in implemented.items()
                                         if caps.functions.intersection(ids)}
+            if 10 in caps.catalog_effects:
+                expected.add("custom_eq")
             self.assertEqual(caps.available, expected)
-            self.assertFalse(caps.supports("custom_eq"))
+            self.assertEqual(caps.supports("custom_eq"), 10 in caps.catalog_effects)
 
     def test_catalog_effects_enable_only_each_models_profiles(self):
         expected = {
@@ -78,8 +81,9 @@ class CapabilityTests(unittest.TestCase):
             with self.subTest(name=name):
                 caps = self.resolve(get_device_models_by_name(name), name)
                 self.assertEqual(caps.catalog_effects, effects)
-                self.assertEqual(caps.profiles, tuple(p for p in effects if p != 10))
+                self.assertEqual(caps.profiles, effects)
                 self.assertEqual(caps.supports("eq"), bool(effects))
+                self.assertEqual(caps.supports("custom_eq"), 10 in effects)
 
     def test_controller_limits_profile_writes_to_selected_model(self):
         controller = BTController()
@@ -87,8 +91,9 @@ class CapabilityTests(unittest.TestCase):
         controller._device_name = "Xiaomi Buds 5 Pro"
         controller._equalizer.apply = Mock(return_value=EqResult(True))
         self.assertTrue(controller.apply_eq("profile", profile=14).success)
+        self.assertTrue(controller.apply_eq("profile", profile=10).success)
         controller._equalizer.apply.reset_mock()
-        for profile in (0, 5, 7, 10, 21, True, 14.0):
+        for profile in (0, 5, 7, 21, True, 14.0):
             with self.subTest(profile=profile):
                 self.assertFalse(controller.apply_eq("profile", profile=profile).success)
         controller._equalizer.apply.assert_not_called()
@@ -102,8 +107,8 @@ class CapabilityTests(unittest.TestCase):
 
     def test_metadata_limits_and_custom_eq(self):
         caps = self.resolve([self.with_effects([0, 10, 999, True, 0])])
-        self.assertEqual(caps.profiles, (0,))
-        self.assertFalse(caps.supports("custom_eq"))
+        self.assertEqual(caps.profiles, (0, 10))
+        self.assertTrue(caps.supports("custom_eq"))
         self.assertFalse(self.resolve([self.play]).supports("custom_eq"))
         model = self.with_effects([])
         for func in model["func_list"]:
@@ -135,7 +140,8 @@ class CapabilityTests(unittest.TestCase):
         self.assertIsNone(card.equalizer._state)
         self.assertFalse(card.gestures.visible)
         self.assertFalse(card.equalizer.visible)
-        self.assertEqual(card.connected_controls.controls, [card.noise_card])
+        self.assertEqual(card.connected_controls.controls, [card.noise_card, card.equalizer_card])
+        self.assertEqual(card.equalizer.source, "software")
         self.assertTrue(card.noise.quick_mode.disabled)
         self.assertNotIn("noise", card._available_sections)
         self.assertEqual(card._selected_section, "general")

@@ -141,7 +141,7 @@ class ConnectionFeedbackTests(unittest.TestCase):
         self.assertEqual(feedback.call_args_list[0].args, ("connecting", ""))
         state, reason = feedback.call_args.args
         self.assertEqual(state, "failed")
-        self.assertIn("No connected earbuds found in the catalog", reason)
+        self.assertIn("No connected Bluetooth device found", reason)
         controller._connection.connect.assert_not_called()
 
     def test_socket_timeout_keeps_reason_and_success_clears_it(self):

@@ -49,7 +49,7 @@ class BatteryStreamTests(unittest.TestCase):
         size = 0
         for _ in range(3):
             size = controller._process_data(size)
-        callback.assert_called_once_with(60, 70, 80)
+        callback.assert_called_once_with(60, 70, 80, session=0)
 
     def test_controller_resets_partial_battery_on_disconnect(self):
         callback = Mock()

@@ -9,7 +9,7 @@ from features.device.controller import DeviceConnection
 class DeviceConnectionTests(unittest.TestCase):
     def setUp(self):
         self.publish = Mock()
-        self.controller = Mock(connected=False)
+        self.controller = Mock(connected=False, idle_disconnected=False, eq_session=7)
         self.connection = DeviceConnection(self.publish, lambda: self.controller)
 
     def test_status_and_battery_updates_use_publisher(self):
@@ -17,7 +17,7 @@ class DeviceConnectionTests(unittest.TestCase):
         self.publish.assert_called_once_with("status", text="Connected", color="white")
         with patch.object(self.connection._battery_updates, "update") as update:
             self.connection.update_battery(188, 70, 80)
-        update.assert_called_once_with(188, 70, 80)
+        update.assert_called_once_with(188, 70, 80, session=7)
 
     def test_battery_request_waits_in_background_and_reads_connected_device(self):
         self.controller.connected = True

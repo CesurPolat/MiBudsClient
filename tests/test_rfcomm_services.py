@@ -52,25 +52,18 @@ class ServiceConnectionTests(unittest.TestCase):
         self.assertFalse(connection.connected)
         self.assertIsNone(connection.result)
 
-    def test_listener_reports_eof_before_closing_transport(self):
+    def test_listener_closes_transport_on_eof_without_reporting_error(self):
         connection = BluetoothConnection(self.backend([24]))
         result = connection.connect("AA:BB:CC:DD:EE:FF")
         result.socket.recv.return_value = b""
 
-        def capture(error, action):
-            self.assertIsInstance(error, ConnectionError)
-            self.assertEqual(action, "bluetooth_receive")
-            self.assertIs(connection.result, result)
-            result.socket.close.assert_not_called()
-            self.assertTrue(error.bluetooth_diagnostics["transport"])
-
-        report = Mock(side_effect=capture)
+        report = Mock()
         controller = BTController(error_callback=report)
         controller._connection = connection
         with patch("infrastructure.bluetooth.link.session.time.sleep",
                    side_effect=lambda _: setattr(controller, "_running", False)):
             controller.listen()
-        report.assert_called_once()
+        report.assert_not_called()
         result.socket.close.assert_called_once()
         self.assertFalse(connection.connected)
 

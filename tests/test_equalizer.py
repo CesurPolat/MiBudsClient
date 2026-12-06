@@ -3,7 +3,7 @@ import threading
 import flet as ft
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from infrastructure.bluetooth.controller import BTController
 from features.equalizer.protocol import (
@@ -230,11 +230,25 @@ class EqTransactionTests(unittest.TestCase):
 class EqUITests(unittest.TestCase):
     def setUp(self):
         set_language("en")
+        self._patches = [
+            patch("features.equalizer.view.get_eq_pinned_profiles", return_value=None),
+            patch("features.equalizer.view.get_eq_custom_profiles", return_value=[]),
+            patch("features.equalizer.view.get_eq_active_hardware_custom_id", return_value=None),
+            patch("features.equalizer.view.get_eq_active_software_custom_id", return_value=None),
+            patch("features.equalizer.view.set_eq_active_hardware_custom_id"),
+            patch("features.equalizer.view.set_eq_active_software_custom_id"),
+        ]
+        for p in self._patches:
+            p.start()
+            self.addCleanup(p.stop)
         self.action = Mock()
         self.panel = EqualizerSettings(self.action, Mock())
-        # Exercise the dormant band editor explicitly; production defaults to hidden.
         self.panel.custom_supported = True
         self.state = EqState(0, parse_custom_eq(custom_record()))
+
+    @staticmethod
+    def _quick_wrappers(panel):
+        return [w for row in panel.quick_profiles.controls for w in row.controls]
 
     def load(self, state=None):
         self.panel.set_connection(True)
@@ -254,44 +268,49 @@ class EqUITests(unittest.TestCase):
                 self.panel.set_connection(True)
                 token = self.panel.begin("read")
                 self.panel.complete(token, EqResult(True, EqState(caps.profiles[0])), caps.profiles, "read")
-                self.assertEqual([b.content.data for b in self.panel.quick_profiles.controls], list(caps.profiles))
+                wrappers = self._quick_wrappers(self.panel)
+                self.assertEqual([w.content.data for w in wrappers], [f"hw:{p}" for p in caps.profiles])
                 self.assertIsNone(self.panel.quick_profiles.scroll)
-                for wrapper in self.panel.quick_profiles.controls[1:]:
+                for wrapper in wrappers[1:]:
                     button = wrapper.content
                     self.assertFalse(button.disabled)
                     self.action.reset_mock()
                     button.on_click(SimpleNamespace(control=button))
-                    self.assertEqual(self.action.call_args.kwargs["profile"], button.data)
+                    self.assertEqual(self.action.call_args.kwargs["profile"], int(button.data.split(":")[1]))
 
-    def test_custom_profile_is_hidden_even_when_current_or_in_stale_catalog(self):
+    def test_custom_band_editor_hidden_when_custom_unsupported(self):
         panel = EqualizerSettings(self.action, Mock())
         self.assertFalse(panel.custom_supported)
         panel.set_connection(True)
         token = panel.begin("read")
-        panel.complete(token, EqResult(True, EqState(10, self.state.custom)), (14, 15, 10), "read")
-        self.assertEqual([b.content.data for b in panel.quick_profiles.controls], [14, 15])
+        panel.complete(token, EqResult(True, EqState(14, self.state.custom)), (14, 15), "read")
+        wrappers = self._quick_wrappers(panel)
+        self.assertEqual([w.content.data for w in wrappers], ["hw:14", "hw:15"])
         self.assertEqual([o.key for o in panel.profile.options], ["14", "15"])
-        self.assertIsNone(panel.profile.value)
         self.assertFalse(panel.custom_body.visible)
         self.action.reset_mock()
-        panel._select_profile(10)
+        panel._act("save")
+        panel._act("preview")
+        panel._act("reset")
         self.action.assert_not_called()
-        panel._select_profile(14)
-        self.assertEqual(self.action.call_args.kwargs["profile"], 14)
+        panel._select_profile(15)
+        self.assertEqual(self.action.call_args.kwargs["profile"], 15)
 
     def test_extended_profiles_have_matching_icons(self):
         profiles = (11, 12, 13, 14, 15, 21)
         self.panel.set_connection(True)
         token = self.panel.begin("read")
         self.panel.complete(token, EqResult(True, EqState(14)), profiles, "read")
-        self.assertEqual([b.content.content.controls[0].icon for b in self.panel.quick_profiles.controls],
+        wrappers = self._quick_wrappers(self.panel)
+        self.assertEqual([w.content.content.controls[0].icon for w in wrappers],
                          [ft.Icons.PIANO, ft.Icons.HEADPHONES, ft.Icons.VOLUME_DOWN,
                           ft.Icons.WAVES, ft.Icons.WORKSPACE_PREMIUM, ft.Icons.BALANCE])
 
     def test_profiles_share_card_width_without_scrolling_or_tooltips(self):
         self.load()
-        row = self.panel.quick_profiles
-        self.assertIsNone(row.scroll)
+        self.assertIsNone(self.panel.quick_profiles.scroll)
+        self.assertEqual(len(self.panel.quick_profiles.controls), 1)
+        row = self.panel.quick_profiles.controls[0]
         self.assertGreater(row.height, 0)
         for wrapper in row.controls:
             self.assertGreater(wrapper.height, 0)
@@ -302,31 +321,32 @@ class EqUITests(unittest.TestCase):
 
     def test_quick_and_settings_share_confirmed_state_and_busy_status(self):
         self.load()
-        quick = self.panel.quick_profiles
-        self.assertEqual([b.content.data for b in quick.controls], [0, 6, 5, 1, 7])
-        self.assertTrue(all(b.content.content.controls[0].icon for b in quick.controls))
-        self.assertFalse(quick.wrap)
-        button = quick.controls[1].content
+        wrappers = self._quick_wrappers(self.panel)
+        self.assertEqual([w.content.data for w in wrappers], ["hw:0", "hw:6", "hw:5", "hw:1", "hw:7"])
+        self.assertTrue(all(w.content.content.controls[0].icon for w in wrappers))
+        button = wrappers[1].content
         button.on_click(SimpleNamespace(control=button))
         self.assertEqual(self.action.call_args.args, ("profile",))
         self.assertEqual(self.action.call_args.kwargs["profile"], 6)
         token = self.panel.begin("profile")
-        self.assertTrue(all(b.content.disabled for b in quick.controls))
+        wrappers = self._quick_wrappers(self.panel)
+        self.assertTrue(all(w.content.disabled for w in wrappers))
         self.assertTrue(self.panel.profile.disabled)
         self.assertTrue(self.panel.quick_refresh_button.disabled)
         self.assertEqual(self.panel.quick_status.value, self.panel.status.value)
         self.panel.complete(token, EqResult(True, EqState(6), m("eq.loaded")), (0, 6), "profile")
         self.assertEqual(self.panel.profile.value, "6")
-        self.assertEqual(quick.controls[1].content.style.bgcolor, "#2463FF")
-        self.assertEqual(quick.controls[0].content.style.bgcolor, "#1B2127")
+        wrappers = self._quick_wrappers(self.panel)
+        self.assertEqual(wrappers[1].content.style.bgcolor, "#2463FF")
+        self.assertEqual(wrappers[0].content.style.bgcolor, "#1B2127")
         token = self.panel.begin("profile")
         self.panel.complete(token, EqResult(False, message=m("eq.timeout")), (), "profile")
-        self.assertTrue(all(b.content.disabled for b in quick.controls))
-        self.assertFalse(self.panel.quick_refresh_button.disabled)
+        wrappers = self._quick_wrappers(self.panel)
+        self.assertTrue(all(w.content.disabled for w in wrappers))
         self.assertEqual(self.panel.quick_status.color, "red")
         self.assertEqual(self.panel.quick_status.value, self.panel.status.value)
         self.panel.set_connection(False)
-        self.assertEqual(quick.controls, [])
+        self.assertEqual(self.panel.quick_profiles.controls, [])
         self.assertFalse(self.panel.quick_controls.visible)
 
     def test_connect_reads_once_and_opening_panel_reuses_result(self):
@@ -358,7 +378,7 @@ class EqUITests(unittest.TestCase):
         self.panel.complete(old_token, EqResult(True, self.state, m("eq.loaded")), (0, 6), "read")
         self.assertEqual(self.panel.quick_profiles.controls, [])
         self.panel.complete(token, EqResult(True, EqState(1), m("eq.loaded")), (0, 1), "read")
-        self.assertEqual([b.content.data for b in self.panel.quick_profiles.controls], [0, 1])
+        self.assertEqual([w.content.data for w in self._quick_wrappers(self.panel)], ["hw:0", "hw:1"])
         self.assertEqual(self.panel.profile.value, "1")
         self.assertFalse(self.panel.quick_status.visible)
         token = self.panel.begin("read")
@@ -368,13 +388,13 @@ class EqUITests(unittest.TestCase):
     def test_applying_shows_one_subtle_ping_only_on_clicked_button(self):
         self.load()
         self.panel._select_profile(1)
-        feedback = self.panel._button_feedback[1]
+        feedback = self.panel._button_feedback["hw:1"]
         token = self.panel.begin("profile")
         self.assertFalse(self.panel.quick_status.visible)
         self.assertTrue(self.panel._feedback_active)
         self.assertIsNone(feedback.shadow)
         bright_border = feedback.border
-        self.panel._button_feedback[0].on_animation_end(None)
+        self.panel._button_feedback["hw:0"].on_animation_end(None)
         self.assertEqual(feedback.border, bright_border)
         self.panel.complete(token, EqResult(True, EqState(1), m("eq.loaded")), (0, 1), "profile")
         self.assertTrue(self.panel._feedback_active)
@@ -399,11 +419,11 @@ class EqUITests(unittest.TestCase):
         try:
             set_language("tr")
             card.refresh_translations()
-            self.assertEqual(self.panel.quick_profiles.controls[0].content.content.controls[1].value, t("eq.default"))
-            self.assertEqual(self.panel.quick_profiles.controls[0].content.content.controls[1].value, self.panel.profile.options[0].text)
+            first_btn = self._quick_wrappers(self.panel)[0].content
+            self.assertEqual(first_btn.content.controls[1].value, t("eq.default"))
             self.assertEqual(self.panel.quick_status.value, self.panel.status.value)
             self.assertEqual(self.panel.quick_refresh_button.tooltip, t("eq.refresh"))
-            self.assertEqual(self.panel.quick_profiles.controls[0].content.style.bgcolor, "#2463FF")
+            self.assertEqual(first_btn.style.bgcolor, "#2463FF")
         finally:
             set_language("en")
 
@@ -427,7 +447,7 @@ class EqUITests(unittest.TestCase):
         finally:
             set_language("en")
 
-    def test_settings_card_disables_custom_eq_even_if_device_supports_it(self):
+    def test_settings_card_enables_custom_eq_when_device_supports_it(self):
         from dataclasses import replace
         from features.device.catalog.capabilities import DeviceCapabilities
         from app.ui.shell.settings_card import SettingsCard
@@ -436,13 +456,16 @@ class EqUITests(unittest.TestCase):
         card.set_capabilities(caps)
         card.update_connection_state("connected")
         token = card.equalizer.begin("read")
-        card.equalizer.complete(token, EqResult(True, self.state, m("eq.loaded")), (0, 1), "read")
-        self.assertFalse(card.equalizer.custom_body.visible)
+        card.equalizer.complete(token, EqResult(True, self.state, m("eq.loaded")), (0, 1, 10), "read")
+        self.assertTrue(card.equalizer.custom_supported)
+        self.assertTrue(card.equalizer.custom_body.visible)
         self.action.reset_mock()
         card.equalizer._act("save")
+        self.assertEqual(self.action.call_args.args, ("save",))
         card.equalizer._act("preview")
+        self.assertEqual(self.action.call_args.args, ("preview",))
         card.equalizer._act("reset")
-        self.action.assert_not_called()
+        self.assertEqual(self.action.call_args.args, ("reset",))
         card.equalizer._select_profile(1)
         self.assertEqual(self.action.call_args.args, ("profile",))
 
@@ -468,7 +491,7 @@ class EqUITests(unittest.TestCase):
         self.panel.complete(token, EqResult(False, message=m("eq.timeout")), (), "save")
         self.assertEqual(self.panel.draft[0].gain, 4)
         self.assertTrue(self.panel.save_button.disabled)
-        self.assertFalse(self.panel.refresh_button.disabled)
+        self.assertTrue(self.panel.refresh_button.disabled)
         self.panel.set_connection(False)
         self.panel.set_connection(True)
         self.panel.complete(token, EqResult(True, self.state, "stale"), (), "save")

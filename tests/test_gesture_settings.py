@@ -71,7 +71,7 @@ class GestureSettingsTests(unittest.TestCase):
         for side in ("left", "right"):
             selector = self.panel.selectors[(4, side)]
             self.assertEqual(selector.value, "8")
-            self.assertEqual([option.key for option in selector.options], ["8", "1", "4", "5", "2", "3", "9"])
+            self.assertEqual([option.key for option in selector.options], ["8", "1", "4", "5", "2", "3", "9", "0"])
             selector.on_select(SimpleNamespace(control=SimpleNamespace(value="1")))
             self.assign.assert_called_with(4, side, 1)
 

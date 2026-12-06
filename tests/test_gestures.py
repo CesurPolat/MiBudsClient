@@ -76,8 +76,12 @@ class GestureProtocolTests(unittest.TestCase):
 
     def test_exact_model_capabilities_and_unknown_identity(self):
         capabilities = gesture_capabilities("Redmi Buds 6 Play")
-        self.assertEqual(capabilities, {4: (8, 1, 4, 5, 2, 3, 9), 1: (1, 4, 5, 2, 3, 8),
-                                       2: (3, 2, 1, 4, 5, 8), 3: (0, 9, 8)})
+        self.assertEqual(capabilities, {
+            4: (8, 1, 4, 5, 2, 3, 9, 0),
+            1: (1, 4, 5, 2, 3, 8, 9, 0),
+            2: (3, 2, 1, 4, 5, 8, 9, 0),
+            3: (0, 9, 8, 1, 4, 5, 2, 3),
+        })
         self.assertTrue(gesture_capabilities("Redmi Buds 6"))
         self.assertEqual(gesture_capabilities("Redmi Buds 6 Play", DeviceIdentity(0x2717, 20634)), {})
         self.assertEqual(gesture_capabilities("Redmi Buds 6 Play", DeviceIdentity(0xFFFF, 0xFFFF)), {})
