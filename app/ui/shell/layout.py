@@ -155,6 +155,10 @@ class AppLayout(ft.Column):
             self.fit_settings_height()
         else:
             self.page_content.height = None
+            # Re-fit after Home is laid out in case the pre-slide measurement
+            # ran before the compositor/layout settled.
+            if self._on_settings_change:
+                self._on_settings_change(False)
         self._on_update()
         if self._settings_open and self._pending_app_focus:
             self._pending_app_focus = False

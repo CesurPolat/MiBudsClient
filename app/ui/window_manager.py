@@ -34,6 +34,13 @@ class WindowManager:
         self._resize_not_before = 0.0
         self._on_resize_complete = None
         self._work_area = get_work_area_size() if auto_resize else None
+        # Wayland tiling compositors (Hyprland, Sway, etc.) report tiled windows
+        # as maximized, which would disable content fitting.
+        self._ignore_maximized_report = bool(
+            os.environ.get("WAYLAND_DISPLAY")
+            or os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+            or os.environ.get("SWAYSOCK")
+        )
         self._setup_window()
         self._setup_handlers()
     
@@ -100,11 +107,13 @@ class WindowManager:
     async def _fit_content_after_layout(self, revision: int) -> None:
         await asyncio.sleep(max(0.04, self._resize_not_before - time.monotonic()))
         window = self.page.window
-        if (revision != self._fit_revision or self._is_closing
-                or window.maximized or window.minimized or window.full_screen
-                or not window.visible):
+        if revision != self._fit_revision or self._is_closing:
             return
         try:
+            if ((window.maximized and not self._ignore_maximized_report)
+                    or window.minimized or window.full_screen
+                    or not window.visible):
+                return
             # Flet has no control-size query. Capture only this shrink-wrapped
             # Column at 1x and read PNG dimensions in memory; no image is saved.
             if self._settings_open:
@@ -132,7 +141,7 @@ class WindowManager:
         except Exception as error:
             print(f"Content size measurement unavailable: {error}")
         finally:
-            # A failed measurement must not leave navigation disabled.
+            # A failed or skipped measurement must not leave navigation disabled.
             if revision == self._fit_revision and self._on_resize_complete:
                 callback, self._on_resize_complete = self._on_resize_complete, None
                 callback()
