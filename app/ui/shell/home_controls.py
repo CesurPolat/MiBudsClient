@@ -14,11 +14,12 @@ from ..constants import (
 
 
 class HomeControls(ft.Container):
-    def __init__(self, latency, noise, equalizer):
+    def __init__(self, latency, noise, equalizer, spatial=None):
         self.connection_panel = ConnectionPanel()
         self.connection_card = self._card(self.connection_panel, height=HOME_CONTROLS_HEIGHT)
         self.latency_card = self._card(latency)
         self.noise_card = self._card(noise)
+        self.spatial_card = self._card(spatial) if spatial is not None else None
         self.equalizer_card = self._card(equalizer)
         self.connected_controls = ft.Column(
             spacing=8, visible=False, horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
@@ -32,14 +33,17 @@ class HomeControls(ft.Container):
         )
 
     def update_available_controls(
-        self, *, connected: bool, latency: bool, noise: bool, equalizer: bool,
+        self, *, connected: bool, latency: bool, noise: bool, equalizer: bool, spatial: bool = False,
     ) -> None:
         controls = []
-        for card, available in (
+        pairs = [
             (self.latency_card, latency),
             (self.noise_card, noise),
-            (self.equalizer_card, equalizer),
-        ):
+        ]
+        if self.spatial_card is not None:
+            pairs.append((self.spatial_card, spatial))
+        pairs.append((self.equalizer_card, equalizer))
+        for card, available in pairs:
             card.visible = card.content.visible = available
             if available:
                 controls.append(card)

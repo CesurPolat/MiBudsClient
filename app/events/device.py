@@ -20,6 +20,8 @@ from app.events.topics import (
     NoiseNotificationMessage,
     NoiseSettingsMessage,
     PubSubTopic,
+    SpatialNotificationMessage,
+    SpatialSettingsMessage,
     StatusMessage,
 )
 
@@ -66,6 +68,8 @@ class DeviceEvents:
             PubSubTopic.EQ_SETTINGS: self.on_eq_settings,
             PubSubTopic.NOISE_SETTINGS: self.on_noise_settings,
             PubSubTopic.NOISE_NOTIFICATION: self.on_noise_notification,
+            PubSubTopic.SPATIAL_SETTINGS: self.on_spatial_settings,
+            PubSubTopic.SPATIAL_NOTIFICATION: self.on_spatial_notification,
             PubSubTopic.CONFIG_NOTIFICATION: self.on_config_notification,
         }
 
@@ -184,6 +188,16 @@ class DeviceEvents:
         if self._get_session and message["session"] != self._get_session():
             return
         self._settings.noise.notification(message["session"], message["state"])
+        self._commit(fit_content=True)
+
+    def on_spatial_settings(self, message: SpatialSettingsMessage) -> None:
+        self._settings.spatial.complete(message["token"], message["state"], message.get("error"))
+        self._commit(fit_content=True)
+
+    def on_spatial_notification(self, message: SpatialNotificationMessage) -> None:
+        if self._get_session and message["session"] != self._get_session():
+            return
+        self._settings.spatial.notification(message["session"], message["state"])
         self._commit(fit_content=True)
 
     def on_config_notification(self, message: ConfigNotificationMessage) -> None:

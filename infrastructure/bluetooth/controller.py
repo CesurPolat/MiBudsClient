@@ -9,6 +9,7 @@ from features.gestures.transport import GestureTransport
 from features.latency.transport import LatencyTransport
 from features.noise.protocol import noise_backend_enabled
 from features.noise.transport import NoiseTransport
+from features.spatial.transport import SpatialTransport
 from app.i18n import message as m
 
 from .auth.auth_session import AuthPolicy
@@ -52,21 +53,25 @@ class BTController(BluetoothSession):
         self._equalizer = EqTransport(self._gestures)
         self._latency = LatencyTransport(self._gestures)
         self._noise = NoiseTransport(self._gestures)
+        self._spatial = SpatialTransport(self._gestures)
         self._rx_lock = threading.RLock()
         self._battery_callback = battery_callback
         self._check_battery_callback = check_battery_callback
         self.config_callback = None
         self.noise_callback = None
+        self.spatial_callback = None
         self._battery = BatteryPolling(lock=self._state_lock, notify=self._notify_battery)
         self._commands = DeviceCommands(
             link=self, protocol=self._protocol, identity=self._identity, battery=self._battery,
-            gestures=self._gestures, equalizer=self._equalizer, latency=self._latency, noise=self._noise,
+            gestures=self._gestures, equalizer=self._equalizer, latency=self._latency,
+            noise=self._noise, spatial=self._spatial,
         )
         self._dispatcher = PacketDispatcher(
-            gestures=self._gestures, equalizer=self._equalizer, latency=self._latency, noise=self._noise,
+            gestures=self._gestures, equalizer=self._equalizer, latency=self._latency,
+            noise=self._noise, spatial=self._spatial,
             capture_noise=lambda: noise_backend_enabled(self.capabilities),
             on_identity=self._process_identity_packets, on_battery=self._battery.on_statuses,
-            on_noise=self._notify_noise, on_config=self._notify_config,
+            on_noise=self._notify_noise, on_spatial=self._notify_spatial, on_config=self._notify_config,
         )
 
     @property
@@ -100,6 +105,10 @@ class BTController(BluetoothSession):
     @property
     def noise_capabilities(self):
         return self._commands.noise_capabilities
+
+    @property
+    def spatial_capabilities(self):
+        return self._commands.spatial_capabilities
 
     @property
     def gesture_capabilities(self):
@@ -138,6 +147,31 @@ class BTController(BluetoothSession):
 
     def set_noise_settings(self, mode, level=None, *, session, timeout=2.0):
         return self._commands.set_noise_settings(mode, level, session=session, timeout=timeout)
+
+    def current_spatial_state(self, session):
+        return self._commands.current_spatial_state(session)
+
+    def request_spatial_settings(self, *, session, timeout=0.6):
+        return self._commands.request_spatial_settings(session=session, timeout=timeout)
+
+    def set_spatial_config(self, *, session, spatial_enabled=None, preference=None,
+                           head_tracking=None, virtual_surround=None, timeout=2.0):
+        return self._commands.set_spatial_config(
+            session=session, spatial_enabled=spatial_enabled, preference=preference,
+            head_tracking=head_tracking, virtual_surround=virtual_surround, timeout=timeout,
+        )
+
+    def set_spatial_audio_mode(self, mode, *, session, timeout=2.0):
+        return self._commands.set_spatial_audio_mode(mode, session=session, timeout=timeout)
+
+    def set_spatial_scene(self, enabled, scene=None, *, session, timeout=2.0):
+        return self._commands.set_spatial_scene(enabled, scene, session=session, timeout=timeout)
+
+    def set_spatial_notify_sound(self, enabled, *, session, timeout=2.0):
+        return self._commands.set_spatial_notify_sound(enabled, session=session, timeout=timeout)
+
+    def set_legacy_virtual_surround(self, enabled, *, session, timeout=2.0):
+        return self._commands.set_legacy_virtual_surround(enabled, session=session, timeout=timeout)
 
     def request_eq_settings(self, timeout=5.0, *, session=None):
         return self._commands.request_eq_settings(timeout, session=session)
@@ -195,6 +229,10 @@ class BTController(BluetoothSession):
         if self.noise_callback:
             self.noise_callback(session, state)
 
+    def _notify_spatial(self, session, state):
+        if self.spatial_callback:
+            self.spatial_callback(session, state)
+
     def _notify_config(self, session, records, eq, gestures=None):
         if self.config_callback:
             try:
@@ -207,6 +245,7 @@ class BTController(BluetoothSession):
             self._dispatcher.reset()
             self._gestures.reset(m("gesture.connection_changed"))
             self._noise.reset()
+            self._spatial.reset()
             self._identity.reset(reason)
             self._battery.reset()
 

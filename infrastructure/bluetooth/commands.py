@@ -8,10 +8,11 @@ from features.device.catalog.capabilities import DeviceCapabilities, resolve_cap
 from features.equalizer.protocol import EqResult, eq_profiles
 from features.gestures.protocol import GestureResult, gesture_capabilities, gesture_config
 from features.noise.protocol import noise_backend_enabled, noise_capabilities
+from features.spatial.protocol import spatial_backend_enabled, spatial_capabilities
 
 
 class DeviceCommands:
-    def __init__(self, *, link, protocol, identity, battery, gestures, equalizer, latency, noise):
+    def __init__(self, *, link, protocol, identity, battery, gestures, equalizer, latency, noise, spatial=None):
         self._link = link
         self._protocol = protocol
         self._identity = identity
@@ -20,6 +21,7 @@ class DeviceCommands:
         self._equalizer = equalizer
         self._latency = latency
         self._noise = noise
+        self._spatial = spatial
 
     def send_command(self, mode: str = "low") -> tuple[bool, str]:
         """Send latency mode command.
@@ -121,6 +123,47 @@ class DeviceCommands:
     def set_noise_settings(self, mode, level=None, *, session, timeout=2.0):
         self._require_noise_backend()
         return self._noise.apply(self.noise_capabilities, session, mode, level, timeout)
+
+    @property
+    def spatial_capabilities(self):
+        return spatial_capabilities(self.capabilities)
+
+    def _require_spatial_backend(self):
+        if self._spatial is None or not self._link.session_ready or not spatial_backend_enabled(self.capabilities):
+            raise ValueError("Device session is not ready or catalog has no spatial audio feature")
+
+    def current_spatial_state(self, session):
+        return self._spatial.current_state(session) if self._spatial is not None else None
+
+    def request_spatial_settings(self, *, session, timeout=0.6):
+        self._require_spatial_backend()
+        return self._spatial.read_all(self.spatial_capabilities, session, timeout)
+
+    def set_spatial_config(self, *, session, spatial_enabled=None, preference=None,
+                           head_tracking=None, virtual_surround=None, timeout=2.0):
+        self._require_spatial_backend()
+        return self._spatial.set_spatial(
+            self.spatial_capabilities, session,
+            spatial_enabled=spatial_enabled, preference=preference,
+            head_tracking=head_tracking, virtual_surround=virtual_surround,
+            timeout=timeout,
+        )
+
+    def set_spatial_audio_mode(self, mode, *, session, timeout=2.0):
+        self._require_spatial_backend()
+        return self._spatial.set_audio_mode(self.spatial_capabilities, session, mode, timeout)
+
+    def set_spatial_scene(self, enabled, scene=None, *, session, timeout=2.0):
+        self._require_spatial_backend()
+        return self._spatial.set_scene(self.spatial_capabilities, session, enabled, scene, timeout)
+
+    def set_spatial_notify_sound(self, enabled, *, session, timeout=2.0):
+        self._require_spatial_backend()
+        return self._spatial.set_notify_sound(self.spatial_capabilities, session, enabled, timeout)
+
+    def set_legacy_virtual_surround(self, enabled, *, session, timeout=2.0):
+        self._require_spatial_backend()
+        return self._spatial.set_legacy_virtual_surround(self.spatial_capabilities, session, enabled, timeout)
 
     def request_eq_settings(self, timeout=5.0, *, session=None):
         if not self.capabilities.supports("eq"):

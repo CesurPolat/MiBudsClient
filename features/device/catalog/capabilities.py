@@ -86,7 +86,8 @@ FUNCTIONS = {
 # these controls without requiring a source-code allowlist entry.
 COMPONENT_REGISTRY = {"eq": (2006, 2016),
                       "gestures": tuple(GESTURE_FUNCTION_TYPES), "latency": (3011,),
-                      "noise": (1002, 1003, 1004, 1005, 1006, 1007)}
+                      "noise": (1002, 1003, 1004, 1005, 1006, 1007),
+                      "spatial": (2001, 2002, 2003, 2004, 2005, 2007, 2009, 2020)}
 
 
 def normalize(name):

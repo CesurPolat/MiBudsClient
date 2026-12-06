@@ -10,15 +10,18 @@ from .rcsp import RcspStreamParser, is_supported_target, parse_info_fields
 
 class PacketDispatcher:
     def __init__(self, *, gestures, equalizer, latency, noise, capture_noise,
-                 on_identity, on_battery, on_noise, on_config):
+                 on_identity, on_battery, on_noise, on_config,
+                 spatial=None, on_spatial=None):
         self._gestures = gestures
         self._equalizer = equalizer
         self._latency = latency
         self._noise = noise
+        self._spatial = spatial
         self._capture_noise = capture_noise
         self._on_identity = on_identity
         self._on_battery = on_battery
         self._on_noise = on_noise
+        self._on_spatial = on_spatial
         self._on_config = on_config
         self._parser = RcspStreamParser()
         self._battery_parser = BatteryStreamParser()
@@ -56,6 +59,10 @@ class PacketDispatcher:
                 self._latency.notify(session, records)
                 eq = self._equalizer.notify(session, records)
                 self._noise.notify_aux(session, records)
+                if self._spatial is not None:
+                    spatial_state = self._spatial.notify(session, records)
+                    if spatial_state is not None and self._on_spatial is not None:
+                        self._on_spatial(session, spatial_state)
                 try:
                     state = parse_noise_notification(packet)
                 except ValueError:

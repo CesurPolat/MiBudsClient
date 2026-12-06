@@ -29,6 +29,8 @@ class PubSubTopic(str, Enum):
     LATENCY = "latency"
     NOISE_NOTIFICATION = "noise_notification"
     NOISE_SETTINGS = "noise_settings"
+    SPATIAL_NOTIFICATION = "spatial_notification"
+    SPATIAL_SETTINGS = "spatial_settings"
     REPORT_EXCEPTION = "report_exception"
     STATUS = "status"
     TRAY_DEVICE_ACTION = "tray_device_action"
@@ -149,6 +151,17 @@ class NoiseNotificationMessage(TypedDict):
 
 
 class NoiseSettingsMessage(TypedDict):
+    token: Any
+    state: Any
+    error: NotRequired[Any]
+
+
+class SpatialNotificationMessage(TypedDict):
+    session: int | None
+    state: Any
+
+
+class SpatialSettingsMessage(TypedDict):
     token: Any
     state: Any
     error: NotRequired[Any]
@@ -292,6 +305,16 @@ class Publisher(Protocol):
     @overload
     def __call__(
         self, topic: Literal[PubSubTopic.NOISE_SETTINGS], /, **message: Unpack[NoiseSettingsMessage],
+    ) -> None: ...
+
+    @overload
+    def __call__(
+        self, topic: Literal[PubSubTopic.SPATIAL_NOTIFICATION], /, **message: Unpack[SpatialNotificationMessage],
+    ) -> None: ...
+
+    @overload
+    def __call__(
+        self, topic: Literal[PubSubTopic.SPATIAL_SETTINGS], /, **message: Unpack[SpatialSettingsMessage],
     ) -> None: ...
 
     @overload

@@ -17,6 +17,8 @@ from features.latency.auto_mode import AutoModeSettingsAccordion
 from features.latency.view import LowLatencyModeSettingItem
 from features.noise.protocol import noise_capabilities, noise_backend_enabled
 from features.noise.view import NoiseSettings
+from features.spatial.protocol import spatial_capabilities, spatial_backend_enabled
+from features.spatial.view import SpatialSettings
 from features.settings.controller import SettingsController
 from features.settings.view import GeneralSection
 
@@ -44,6 +46,7 @@ class SettingsCard(ft.Container):
         gestures: GestureSettings | None = None,
         equalizer: EqualizerSettings | None = None,
         noise: NoiseSettings | None = None,
+        spatial: SpatialSettings | None = None,
         latency_item: LowLatencyModeSettingItem | None = None,
         auto_settings: AutoModeSettingsAccordion | None = None,
         on_update: Callable[[], None] = lambda: None,
@@ -66,14 +69,17 @@ class SettingsCard(ft.Container):
         self.equalizer = equalizer if equalizer is not None else EqualizerSettings(on_update=on_update)
         self.equalizer.on_home_visibility_change = self._render_capabilities
         self.noise = noise if noise is not None else NoiseSettings(on_update=on_update)
+        self.spatial = spatial if spatial is not None else SpatialSettings(on_update=on_update)
         self.home_controls_card = HomeControls(
             self.latency_item, self.noise.quick_controls, self.equalizer.quick_controls,
+            self.spatial.quick_controls,
         )
         self.connection_panel = self.home_controls_card.connection_panel
         self.connection_card = self.home_controls_card.connection_card
         self.connected_controls = self.home_controls_card.connected_controls
         self.latency_card = self.home_controls_card.latency_card
         self.noise_card = self.home_controls_card.noise_card
+        self.spatial_card = self.home_controls_card.spatial_card
         self.equalizer_card = self.home_controls_card.equalizer_card
         self.device_components = {"gestures": self.gestures}
         general = general if general is not None else GeneralSection()
@@ -88,6 +94,7 @@ class SettingsCard(ft.Container):
             "general": general,
             "battery": self.battery_section,
             "equalizer": self.equalizer,
+            "spatial": self.spatial,
             "auto": self.auto_settings,
             "gestures": self.gestures, "identity": self.identity_section,
         }
@@ -124,6 +131,7 @@ class SettingsCard(ft.Container):
             self.gestures.set_connection(False)
             self.equalizer.set_connection(False)
             self.noise.set_connection(False)
+            self.spatial.set_connection(False)
         self._capabilities = capabilities
         self._render_capabilities()
 
@@ -138,13 +146,17 @@ class SettingsCard(ft.Container):
         }
         self.noise.capabilities = noise_capabilities(caps)
         noise_available = self._connected and bool(self.noise.capabilities.modes)
+        self.spatial.capabilities = spatial_capabilities(caps)
+        spatial_available = self._connected and self.spatial.capabilities.supported
         self.equalizer.set_connection(available["eq"], capabilities=caps, device_connected=self._connected)
         self.home_controls_card.update_available_controls(
             connected=self._connected, latency=available["latency"],
             noise=noise_available,
+            spatial=False,
             equalizer=available["eq"] or self.equalizer.software_home_visible,
         )
         self.noise.set_connection(noise_available, noise_backend_enabled(caps))
+        self.spatial.set_connection(spatial_available, spatial_backend_enabled(caps))
         self.battery_section.set_connected(self._connected and caps.supports("battery"))
         for feature, panel in self.device_components.items():
             panel.visible = available[feature]
@@ -154,6 +166,7 @@ class SettingsCard(ft.Container):
             "general": True,
             "battery": True,
             "equalizer": True,
+            "spatial": spatial_available,
             "auto": available["latency"],
             "gestures": available["gestures"],
             "identity": True,
@@ -167,6 +180,7 @@ class SettingsCard(ft.Container):
             "general": (ft.Icons.SETTINGS_OUTLINED, "settings.general"),
             "battery": (ft.Icons.BATTERY_STD, "settings.battery"),
             "equalizer": (ft.Icons.GRAPHIC_EQ, "eq.title"),
+            "spatial": (ft.Icons.SURROUND_SOUND, "spatial.title"),
             "auto": (ft.Icons.SPORTS_ESPORTS, "auto.title"),
             "gestures": (ft.Icons.TOUCH_APP, "gesture.title"),
             "identity": (ft.Icons.INFO_OUTLINE, "settings.device_info"),
@@ -226,6 +240,8 @@ class SettingsCard(ft.Container):
             self.battery_section.refresh()
         elif section == "equalizer":
             self.equalizer.refresh()
+        elif section == "spatial":
+            self.spatial.refresh()
         self._render_sections()
         self._on_update()
 
@@ -323,6 +339,7 @@ def create_settings_card(
         gestures=GestureSettings.for_device(controller, publish, on_update),
         equalizer=EqualizerSettings.for_device(controller, publish, on_update, software_eq=software_eq),
         noise=NoiseSettings.for_device(controller, publish, on_update),
+        spatial=SpatialSettings.for_device(controller, publish, on_update),
         latency_item=LowLatencyModeSettingItem.for_controller(latency),
         auto_settings=AutoModeSettingsAccordion.for_controller(latency),
         on_update=on_update,
