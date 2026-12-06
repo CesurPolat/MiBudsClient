@@ -2,6 +2,7 @@
 
 import asyncio
 import inspect
+import runpy
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -204,11 +205,23 @@ class AppSubscriptionTests(unittest.TestCase):
         self.assertFalse(snack.open)
 
     def test_startup_mounts_home_controls_before_subscribing(self):
+        self._check_startup_tray('linux', False)
+
+    def test_windows_startup_selects_flet_tray(self):
+        self._check_startup_tray('win32', True)
+
+    def _check_startup_tray(self, platform, expected_flet):
         from app import application as main
 
+        # Evaluate the actual platform selection without reloading the shared
+        # application module or starting a Flet session.
+        with patch('sys.platform', platform):
+            use_flet = runpy.run_path(main.__file__)['USE_FLET_TRAY']
+        self.assertEqual(use_flet, expected_flet)
         self.page.reset_mock()
         with ExitStack() as stack:
-            for name in ("WindowManager", "FletSystemTray", "DebugConsoleManager",
+            stack.enter_context(patch.object(main, 'USE_FLET_TRAY', use_flet))
+            for name in ("WindowManager", "SystemTray", "FletSystemTray", "DebugConsoleManager",
                          "BTController", "FullscreenGameMonitor", "start_instance_listener",
                          "start_update_check", "CatalogSync", "ReportQueue", "ErrorReportManager",
                          "ErrorReportDialog"):
@@ -228,6 +241,17 @@ class AppSubscriptionTests(unittest.TestCase):
             asyncio.run(main.main(self.page))
             main.WindowManager.assert_called_once_with(
                 self.page, auto_resize=True, on_shutdown=main.application_shutdown.stop)
+            selected = main.FletSystemTray if expected_flet else main.SystemTray
+            unused = main.SystemTray if expected_flet else main.FletSystemTray
+            selected.assert_called_once()
+            unused.assert_not_called()
+            tray_kwargs = selected.call_args.kwargs
+            if expected_flet:
+                self.assertIs(tray_kwargs['page'], self.page)
+                self.assertIs(tray_kwargs['on_error'], self.page.on_error)
+            else:
+                self.assertNotIn('page', tray_kwargs)
+                self.assertNotIn('on_error', tray_kwargs)
 
         subscriber = self.page.pubsub.subscribe_topic.call_args.args[1]
         self.assertTrue(inspect.iscoroutinefunction(subscriber))
