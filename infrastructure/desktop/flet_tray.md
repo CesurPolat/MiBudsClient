@@ -8,9 +8,10 @@ pystray/Pillow dependencies without introducing another UI framework.
 
 ## MiBudsClient integration
 
-`USE_FLET_TRAY = True` in `app/application.py` selects the Flet tray panel. Set
-it to `False` to return to the original `app/ui/system_tray.py` native menu
-implementation. `FletSystemTray` subclasses `SystemTray` and reuses its native
+`USE_FLET_TRAY` in `app/application.py` selects the Flet tray panel on non-Linux
+platforms. Linux uses the original `app/ui/system_tray.py` native menu because
+AppIndicator hosts handle context clicks through their own menu.
+`FletSystemTray` subclasses `SystemTray` and reuses its native
 icon, Linux host monitoring, notifications, battery decoding, and device
 snapshots.
 
