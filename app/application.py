@@ -1,5 +1,6 @@
 """Compose the Flet window, device features, and background services."""
 
+import sys
 import threading
 
 import flet as ft
@@ -37,8 +38,8 @@ application_shutdown = ApplicationShutdown()
 # Temporary manual QA switch: show the report form on every application launch.
 SHOW_STARTUP_TEST_ERROR = False
 
-# Keep the original native menu available by switching this off.
-USE_FLET_TRAY = True
+# Linux uses the original native menu; other platforms use the Flet panel.
+USE_FLET_TRAY = not sys.platform.startswith("linux")
 
 async def main(page: ft.Page):
     """Main application entry point."""
