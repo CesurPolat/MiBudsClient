@@ -1,6 +1,10 @@
 """Platform-specific audio activity detection and OS-level Bluetooth audio disconnect."""
 
 import ctypes
+import logging
+import math
+import os
+import struct
 import re
 import shutil
 import subprocess
@@ -26,7 +30,7 @@ def is_device_audio_active(device_address: str | None = None, device_name: str |
     """Return True when non-trivial audio is actively playing or recording on the earbuds."""
     if sys.platform.startswith("win"):
         return _win_is_device_audio_active(device_address, device_name)
-    return _linux_is_device_audio_active()
+    return _linux_is_device_audio_active(device_address, device_name)
 
 
 def disconnect_bluetooth_audio(device_address: str | None = None, device_name: str | None = None) -> bool:
@@ -47,39 +51,95 @@ def reconnect_bluetooth_audio(device_address: str | None = None, device_name: st
 # Linux backend (PipeWire/PulseAudio via pactl + BlueZ via bluetoothctl)
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _linux_is_device_audio_active() -> bool:
-    pactl = shutil.which("pactl")
-    if not pactl:
-        return False
+def _linux_audio_blocks(pactl: str, kind: str) -> list[str]:
+    # Parse stable English field names regardless of the desktop language.
+    result = subprocess.run(
+        [pactl, "list", kind], capture_output=True, text=True,
+        timeout=3, check=True, env={**os.environ, "LC_ALL": "C.UTF-8"},
+    )
+    return re.split(r"(?m)^(?:Sink|Source|Source Output) #", result.stdout)[1:]
+
+
+def _linux_field(block: str, field: str) -> str:
+    match = re.search(r"(?m)^\s*" + re.escape(field) + r":\s*(.+)$", block)
+    return match.group(1).strip() if match else ""
+
+
+def _linux_matches_device(block: str, address: str | None, name: str | None) -> bool:
+    mac = _normalize_mac_hex(address)
+    if len(mac) == 12:
+        # Match endpoint identity, never a substring in an application's metadata.
+        endpoint = _linux_field(block, "Name")
+        if mac in re.sub(r"[^0-9A-Fa-f]", "", endpoint).upper():
+            return True
+        addresses = re.findall(r'(?:api\.bluez5\.address|device\.string) = "([^"]+)"', block)
+        return any(_normalize_mac_hex(value) == mac for value in addresses)
+    return bool(name and _linux_field(block, "Description").casefold() == name.casefold())
+
+
+def _linux_monitor_has_audio(parec: str, monitor: str) -> bool:
+    # Take a bounded stereo sample in memory. Do not save audio or use the mic.
+    # Stereo avoids cancelling opposite-phase channels when downmixing to mono.
+    process = subprocess.Popen(
+        [parec, "--raw", "--format=float32le", "--rate=48000", "--channels=2",
+         "--latency-msec=50", "--client-name=MiBudsClient Idle Meter",
+         "--stream-name=MiBudsClient Idle Meter", "--device=" + monitor],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    )
     try:
-        out = subprocess.run(
-            [pactl, "list", "sink-inputs"],
-            capture_output=True, text=True, timeout=3, check=False,
-        )
-        if out.returncode == 0 and _parse_pactl_active_streams(out.stdout, ignore_events=True):
-            return True
-        mic = subprocess.run(
-            [pactl, "list", "source-outputs"],
-            capture_output=True, text=True, timeout=3, check=False,
-        )
-        if mic.returncode == 0 and _parse_pactl_active_streams(mic.stdout, ignore_events=False):
-            return True
-    except Exception:
-        return False
-    return False
+        try:
+            data, _ = process.communicate(timeout=0.35)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            data, _ = process.communicate(timeout=1)
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=1)
+    if len(data) < 8:
+        raise RuntimeError("No audio samples from the selected Bluetooth output")
+    # The probe is intentionally killed after the sampling window, so its exit
+    # code is not an indication of failure when valid PCM has been received.
+    samples = struct.iter_unpack("<f", data[:len(data) - len(data) % 4])
+    peak = 0.0
+    for (value,) in samples:
+        if not math.isfinite(value):
+            raise RuntimeError("Invalid audio sample from Bluetooth output")
+        peak = max(peak, abs(value))
+    return peak >= _PEAK_THRESHOLD
 
 
-def _parse_pactl_active_streams(output: str, *, ignore_events: bool) -> bool:
-    blocks = re.split(r"(?m)^(?:Sink Input|Source Output) #\d+", output)
-    for block in blocks[1:]:
-        if re.search(r"Corked:\s*yes", block, re.IGNORECASE):
-            continue
-        if ignore_events:
-            role_match = re.search(r'media\.role\s*=\s*"([^"]+)"', block, re.IGNORECASE)
-            if role_match and role_match.group(1).strip().lower() in {"event", "notification"}:
-                continue
+def _linux_is_device_audio_active(address: str | None = None, name: str | None = None) -> bool:
+    pactl, parec = shutil.which("pactl"), shutil.which("parec")
+    # Unknown activity must not disconnect someone during music or a call.
+    if not pactl or not parec:
+        logging.getLogger(__name__).debug("Idle audio measurement requires pactl and parec")
         return True
-    return False
+    try:
+        sinks = _linux_audio_blocks(pactl, "sinks")
+        selected = next((block for block in sinks if _linux_matches_device(block, address, name)), None)
+        if selected is None:
+            raise RuntimeError("Selected Bluetooth audio output not found")
+        monitor = _linux_field(selected, "Monitor Source")
+        if not monitor or monitor == "n/a":
+            raise RuntimeError("Selected Bluetooth output has no monitor source")
+
+        sources = _linux_audio_blocks(pactl, "sources")
+        microphone_ids = {
+            block.splitlines()[0].strip() for block in sources
+            if _linux_matches_device(block, address, name)
+            and _linux_field(block, "Monitor of Sink") == "n/a"
+            and not _linux_field(block, "Name").endswith(".monitor")
+        }
+        if microphone_ids:
+            recordings = _linux_audio_blocks(pactl, "source-outputs")
+            if any(_linux_field(block, "Source") in microphone_ids
+                   and _linux_field(block, "Corked") == "no" for block in recordings):
+                return True
+        return _linux_monitor_has_audio(parec, monitor)
+    except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as exc:
+        logging.getLogger(__name__).debug("Idle audio measurement unavailable: %s", exc)
+        return True
 
 
 def _linux_bluetoothctl_action(action: str, device_address: str | None) -> bool:
