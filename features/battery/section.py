@@ -40,7 +40,6 @@ from .view import BATTERY_LOW_THRESHOLD
 TIME_RANGES = (
     ("6h", 6 * 3600, "battery.range_6h"),
     ("24h", 24 * 3600, "battery.range_24h"),
-    ("7d", 7 * 24 * 3600, "battery.range_7d"),
 )
 DEFAULT_RANGE_KEY = "24h"
 
