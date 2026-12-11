@@ -63,9 +63,10 @@ to an expired AppImage mount or PyInstaller extraction directory. The launch
 command uses `APPIMAGE` when available, otherwise the frozen executable or the
 source interpreter and script. The existing single-instance guard runs first.
 
-Flet 1.x applies `FLET_APP_ID=dev.mibuds.client` to the window. Older packages
-with Flet 0.x use the shared `com.appveyor.flet` identity, which can cause
-their window label and icon to be shared with other Flet 0.x apps.
+MiBudsClient sets `FLET_APP_ID=dev.mibuds.client`. The prebuilt GTK runner
+shipped with Flet 1.1.3 still advertises `com.appveyor.flet`, as did Flet 0.x.
+For these runners MiBudsClient also registers a temporary desktop entry under
+that ID when it is available. The shared ID can group prebuilt Flet windows.
 
 Owned runtime entries are removed on normal shutdown, unless modified by the
 user while the app was running. This enables the running-window icon; it does

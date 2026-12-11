@@ -33,15 +33,14 @@ def _data_home():
 
 
 def _legacy_client():
-    # The 0.x prebuilt GTK runner hardcodes com.appveyor.flet. FLET_APP_ID
-    # support was added in Flet 1.0; setting it alone cannot fix old clients.
-    # The version module is bundled by PyInstaller; dist-info metadata need not
-    # be present in a frozen executable.
+    # The prebuilt 1.1.3 runner sets both GLib's program name and the GTK
+    # application ID to com.appveyor.flet, even when FLET_APP_ID changes argv[0].
+    # PyInstaller bundles the version module without needing dist-info metadata.
     from flet_desktop.version import version
     match = re.match(r"(\d+)\.", version)
     if not match:
         raise ValueError("Unknown Flet desktop version")
-    return int(match.group(1)) < 1
+    return int(match.group(1)) < 1 or version == "1.1.3"
 
 
 def setup_linux_desktop():
