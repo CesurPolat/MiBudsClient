@@ -1,0 +1,74 @@
+<section class="features wrap" id="features" aria-labelledby="features-title">
+  <p class="kicker"><span></span> LISTENING CONTROLS</p>
+  <h2 id="features-title">Find your listening mode.</h2>
+  <div class="showcase" data-reveal>
+    <div class="acoustic" [class.adaptive]="mode() === 1" [class.ambient]="mode() === 2">
+      <div class="rings" aria-hidden="true"></div>
+      <img ngSrc="media/kulaklik.webp" fill alt="Detail of a Redmi earbud and its silicone tip">
+    </div>
+    <div class="sound-copy">
+      <p class="kicker">NOISE CONTROL</p>
+      <h3>
+        @switch (mode()) {
+          @case (0) { Quiet the room. }
+          @case (1) { Adapt to noise. }
+          @default { Let the room in. }
+        }
+      </h3>
+      <p>
+        @switch (mode()) {
+          @case (0) { Select active noise cancellation (ANC) and pick the level your earbuds offer. }
+          @case (1) { Adjust noise reduction automatically as your surroundings change, where supported. }
+          @default { Switch to transparency mode to hear your surroundings while keeping your earbuds in. }
+        }
+      </p>
+      <div class="choices" role="group" aria-label="Explore noise control modes">
+        <button type="button" [attr.aria-pressed]="mode()===0" (click)="mode.set(0)">ANC</button>
+        <button type="button" [attr.aria-pressed]="mode()===1" (click)="mode.set(1)">Adaptive</button>
+        <button type="button" [attr.aria-pressed]="mode()===2" (click)="mode.set(2)">Transparency</button>
+      </div>
+      <small>Available on supported models. Hardware compatibility varies.</small>
+    </div>
+  </div>
+  <div class="cards" data-reveal>
+    <article class="feature battery">
+      <div class="batteries" aria-hidden="true">
+        <i>L</i><i>R</i><i>Case</i>
+        <span class="spark">@for (pct of history; track $index) {<b [style.height.%]="pct"></b>}</span>
+      </div>
+      <h3>Battery &amp; history</h3>
+      <p>Separate readings for both earbuds and the charging case, charging indicators, manual refresh, and a battery history chart.</p>
+    </article>
+    <article class="feature profiles">
+      <div class="equalizer" aria-hidden="true">@for (height of levels; track $index) {<i [style.height.px]="height"></i>}</div>
+      <h3>Sound profiles &amp; EQ</h3>
+      <p>Switch EQ presets, adjust bands, and save custom profiles using earbud EQ or software EQ on your desktop.</p>
+    </article>
+    <article class="feature gaming">
+      <div class="latency" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h3>Low latency</h3>
+      <p>Toggle Game Mode manually or automatically on fullscreen apps, with Include/Exclude lists and wait-until-close support.</p>
+    </article>
+    <article class="feature spatial">
+      <div class="orbit" aria-hidden="true"><i></i><i></i><span></span></div>
+      <h3>Spatial audio</h3>
+      <p>Control spatial audio, head tracking, and virtual surround sound directly from your desktop on supported models.</p>
+    </article>
+    <article class="feature gestures">
+      <div class="taps" aria-hidden="true"><i>L</i><i>R</i></div>
+      <h3>Touch controls</h3>
+      <p>Read and edit left and right assignments for single, double, and triple tap, long press, and swipe gestures.</p>
+    </article>
+    <article class="feature idle">
+      <div class="sleep" aria-hidden="true"><i></i><span>15m</span></div>
+      <h3>Idle disconnect</h3>
+      <p>Automatically disconnect your earbuds after a configurable period without continuous audio playback.</p>
+    </article>
+  </div>
+  <ul class="desktop-strip" data-reveal aria-label="Additional desktop capabilities">
+    <li><strong>System tray</strong><span>Background controls for battery, ANC, EQ, and Game Mode</span></li>
+    <li><strong>Desktop notifications</strong><span>Connect, disconnect, and case alerts with battery info</span></li>
+    <li><strong>24 languages · 27 locales</strong><span>Instant language switching and Arabic RTL layout</span></li>
+    <li><strong>Everyday conveniences</strong><span>Auto-connect, run at startup, and built-in update checker</span></li>
+  </ul>
+</section>

@@ -42,3 +42,10 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Python / main-branch leftovers when switching branches
+__pycache__/
+*.py[cod]
+/build/
+/brag-output/
+*.spec

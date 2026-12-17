@@ -4,7 +4,9 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "seo:check": "ngx-seo-kit check --strict",
+    "seo:generate": "ngx-seo-kit generate",
+    "build": "npm run seo:generate && ng build",
     "watch": "ng build --watch --configuration development"
   },
   "prettier": {
@@ -31,6 +33,7 @@
     "@angular/router": "^21.0.0",
     "@angular/ssr": "^21.0.4",
     "gsap": "^3.13.0",
+    "ngx-seo-kit": "file:../ngx-seo-kit",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

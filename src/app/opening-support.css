@@ -37,3 +37,21 @@
   .issue-actions { justify-items: start; }
   .issue-icon { width: 44px; height: 44px; }
 }
+
+.portfolio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #39445a;
+  border-radius: 7px;
+  color: #e4ecfa;
+  font-weight: 550;
+  transition: background .18s, border-color .18s, color .18s;
+}
+
+.portfolio:hover {
+  background: #192438;
+  border-color: #5b79a8;
+  color: #fff;
+}

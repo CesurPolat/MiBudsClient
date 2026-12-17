@@ -227,8 +227,11 @@ footer {
   font-size: 1.08rem;
 }
 
-.foot>a:last-child {
+.foot-links {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
   color: #b0bfd4;
 }
 

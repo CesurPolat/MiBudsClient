@@ -53,7 +53,8 @@
               "src/styles.css"
             ],
             "server": "src/main.server.ts",
-            "outputMode": "static"
+            "outputMode": "static",
+            "preserveSymlinks": true
           },
           "configurations": {
             "production": {

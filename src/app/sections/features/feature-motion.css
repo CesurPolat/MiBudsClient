@@ -21,4 +21,16 @@
   .gaming:hover .latency i:nth-child(3) { animation-delay: .10s; }
   .gaming:hover .latency i:nth-child(4) { animation-delay: .15s; }
   .gaming:hover .latency i:nth-child(5) { animation-delay: .20s; }
+  .spark b { transition: transform .28s ease-out, filter .28s; transform-origin: bottom; }
+  .battery:hover .spark b { transform: scaleY(1.12); filter: brightness(1.16); }
+  .orbit i, .orbit span { transition: transform .45s ease-out; }
+  .spatial:hover .orbit i:first-child { transform: rotate(-6deg) scale(1.08); }
+  .spatial:hover .orbit i:nth-child(2) { transform: rotate(36deg) scale(1.06); }
+  .spatial:hover .orbit span { transform: scale(1.18); }
+  .taps i, .taps i::after { transition: transform .3s ease-out, border-color .3s, opacity .3s; }
+  .gestures:hover .taps i { transform: translateY(-2px); border-color: #b88fe6; }
+  .gestures:hover .taps i::after { transform: scale(1.1); border-color: #d4b6f88c; }
+  .sleep i, .sleep span { transition: transform .35s ease-out, border-color .3s; }
+  .idle:hover .sleep i { transform: rotate(-18deg); }
+  .idle:hover .sleep span { border-color: #6ea2ef; }
 }

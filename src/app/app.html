@@ -21,7 +21,7 @@
       <p>Choose your desktop build from GitHub Releases, pair your earbuds over Bluetooth and open the app.</p>
       <div class="download-actions">
         <a class="button install" target="_blank" rel="noopener noreferrer" [href]="repo+'/releases'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download for desktop</a>
-        <a class="guide" target="_blank" rel="noopener noreferrer" [href]="repo+'#getting-started'">Setup guide</a>
+        <a class="guide" target="_blank" rel="noopener noreferrer" [href]="repo+'#development'">Setup guide</a>
       </div>
     </div>
   </section>
@@ -37,7 +37,7 @@
     </div>
     <div class="issue-copy">
       <h2 id="issue-title">Report an issue.</h2>
-      <p>Something went wrong? Include your earbud model, operating system, app version and the steps that led to the problem.</p>
+      <p>Something went wrong? Include the app version, OS and desktop session, earbud model, steps to reproduce, and any errors. Press F12 in MiBudsClient for runtime logs.</p>
     </div>
     <div class="issue-actions">
       <a class="button primary" target="_blank" rel="noopener noreferrer" [href]="repo+'/issues/new?template=bug_report.md'">Report on GitHub</a>
@@ -47,5 +47,9 @@
 </main>
 <footer><div class="wrap foot">
   <a class="brand" href="#top"><img ngSrc="media/mibuds.png" width="27" height="27" alt="">MiBuds<span>Client</span></a>
-  <p>An independent community project.</p><a target="_blank" rel="noopener noreferrer" [href]="repo+'/blob/main/LICENSE'">GPL-3.0 license</a>
+  <p>An independent community project, not affiliated with Xiaomi.</p>
+  <div class="foot-links">
+    <a class="portfolio" target="_blank" rel="noopener noreferrer" href="https://cesurpolat.dev">cesurpolat.dev <span aria-hidden="true">↗</span></a>
+    <a target="_blank" rel="noopener noreferrer" [href]="repo+'/blob/main/LICENSE'">GPL-3.0 license</a>
+  </div>
 </div></footer>
