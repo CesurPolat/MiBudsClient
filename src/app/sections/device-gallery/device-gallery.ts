@@ -1,10 +1,11 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgOptimizedImage } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
 import { devices } from './devices';
 
 @Component({
   selector: 'app-device-gallery',
-  imports: [NgOptimizedImage],
+  imports: [TranslatePipe, NgOptimizedImage],
   templateUrl: './device-gallery.html',
   styleUrl: './device-gallery.css',
   changeDetection: ChangeDetectionStrategy.OnPush

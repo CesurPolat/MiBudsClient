@@ -23,7 +23,7 @@ header {
 nav {
   display: flex;
   gap: 30px;
-  margin-left: auto;
+  margin-inline-start: auto;
   color: #bfcbdd;
   font-size: .91rem;
 }
@@ -228,7 +228,7 @@ footer {
 }
 
 .foot-links {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -325,5 +325,5 @@ footer {
 @media (max-width:600px) {
   .bar { height: auto; flex-wrap: wrap; padding-block: 12px 9px; gap: 11px; }
   .bar nav { order: 3; width: 100%; margin: 0; justify-content: space-between; }
-  .bar .github { margin-left: auto; display: flex; }
+  .bar .github { margin-inline-start: auto; display: flex; }
 }

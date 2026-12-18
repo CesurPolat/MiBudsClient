@@ -1,0 +1,39 @@
+:host {
+  position: relative;
+  flex: none;
+  font-size: .88rem;
+}
+
+summary {
+  cursor: pointer;
+  padding: 7px 9px;
+  border: 1px solid #39445a;
+  border-radius: 7px;
+}
+
+ul {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 3;
+  display: grid;
+  gap: 2px;
+  min-width: 9rem;
+  margin-block-start: 6px;
+  padding: 5px;
+  border: 1px solid #39445a;
+  border-radius: 7px;
+  background: #101827;
+  list-style: none;
+}
+
+a {
+  display: block;
+  padding: 5px 9px;
+  border-radius: 4px;
+}
+
+a:hover,
+a:focus-visible,
+[aria-current="page"] {
+  background: #223149;
+}

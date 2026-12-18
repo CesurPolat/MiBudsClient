@@ -1,9 +1,9 @@
 <section id="devices" class="catalog wrap" aria-labelledby="devices-title" (focusin)="restAfterInput()">
   <div class="heading" data-reveal>
     <div>
-      <p class="kicker"><span></span> DEVICE CATALOG</p>
-      <h2 id="devices-title">Supported devices.</h2>
-      <p class="scope">Explore the {{ devices.length }} models MiBudsClient recognizes. Redmi Buds 6 Play is the hardware reference. Connection and controls vary by model and firmware.</p>
+      <p class="kicker"><span></span> {{ 'ui.app.sections.device-gallery.device-gallery.809e48cb0b87' | translate }}</p>
+      <h2 id="devices-title">{{ 'ui.app.sections.device-gallery.device-gallery.032db2e8ac01' | translate }}</h2>
+      <p class="scope">{{ 'devices.scope' | translate: { count: devices.length } }}</p>
     </div>
     <div class="arrows" role="group" aria-label="Browse device gallery">
       <button type="button" aria-label="Previous models" aria-controls="device-rail" (click)="move(-1)">‹</button>

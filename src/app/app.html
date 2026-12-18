@@ -1,10 +1,11 @@
-<a class="skip" href="#hero-title">Skip to content</a>
+<a class="skip" href="#hero-title">{{ 'ui.app.app.ac432de85a0a' | translate }}</a>
 <div #opening class="opening-track" id="top">
   <div #frame class="opening-frame">
     <header><div class="wrap bar">
-      <a class="brand" href="#top" aria-label="MiBudsClient home"><img ngSrc="media/mibuds.png" width="32" height="32" alt="" priority>MiBuds<span>Client</span></a>
-      <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#devices">Supported devices</a><a href="#download">Download</a><a href="#faq">FAQ</a></nav>
-      <a class="github" target="_blank" rel="noopener noreferrer" [href]="repo"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .8a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.78-1.33-3.78-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.55 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.97 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.69.11 2.97.73.79 1.16 1.79 1.16 3.02 0 4.31-2.63 5.26-5.13 5.54.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg> GitHub</a>
+      <a class="brand" href="#top" aria-label="MiBudsClient home"><img ngSrc="media/mibuds.png" width="32" height="32" alt="" priority>{{ 'ui.app.app.185c3b5cf82f' | translate }}<span>{{ 'ui.app.app.a598c3fa0c70' | translate }}</span></a>
+      <nav aria-label="Main navigation"><a href="#features">{{ 'ui.app.app.eae7a13a27a4' | translate }}</a><a href="#devices">{{ 'ui.app.app.7644749dc6a1' | translate }}</a><a href="#download">{{ 'ui.app.app.dc957d439e80' | translate }}</a><a href="#faq">{{ 'ui.app.app.952ac1081770' | translate }}</a></nav>
+      <a class="github" target="_blank" rel="noopener noreferrer" [href]="repo"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .8a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.78-1.33-3.78-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.55 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.97 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.69.11 2.97.73.79 1.16 1.79 1.16 3.02 0 4.31-2.63 5.26-5.13 5.54.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg> {{ 'ui.app.app.aef1c0517c3b' | translate }}</a>
+      <app-language-menu />
     </div></header>
     <app-hero [opening]="opening" [frame]="frame"/>
   </div>
@@ -16,19 +17,19 @@
     <div class="grooves" aria-hidden="true"></div>
     <img class="app-icon" ngSrc="media/mibuds.png" width="146" height="146" alt="">
     <div class="download-copy" data-reveal>
-      <p class="kicker"><span></span> WINDOWS &amp; LINUX</p>
-      <h2 id="download-title">Get MiBudsClient.</h2>
-      <p>Choose your desktop build from GitHub Releases, pair your earbuds over Bluetooth and open the app.</p>
+      <p class="kicker"><span></span> {{ 'ui.app.app.6586ecc82430' | translate }}</p>
+      <h2 id="download-title">{{ 'ui.app.app.ab5fabdfcbcf' | translate }}</h2>
+      <p>{{ 'ui.app.app.7c546d06898f' | translate }}</p>
       <div class="download-actions">
-        <a class="button install" target="_blank" rel="noopener noreferrer" [href]="repo+'/releases'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download for desktop</a>
-        <a class="guide" target="_blank" rel="noopener noreferrer" [href]="repo+'#development'">Setup guide</a>
+        <a class="button install" target="_blank" rel="noopener noreferrer" [href]="repo+'/releases'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>{{ 'ui.app.app.69486399ff25' | translate }}</a>
+        <a class="guide" target="_blank" rel="noopener noreferrer" [href]="repo+'#development'">{{ 'ui.app.app.4767ecd53862' | translate }}</a>
       </div>
     </div>
   </section>
   <section class="faq wrap" id="faq" aria-labelledby="faq-title">
-    <div data-reveal><p class="kicker"><span></span> SUPPORT</p><h2 id="faq-title">Common questions.</h2></div>
+    <div data-reveal><p class="kicker"><span></span> {{ 'ui.app.app.c0649aec7d89' | translate }}</p><h2 id="faq-title">{{ 'ui.app.app.84219ac005c9' | translate }}</h2></div>
     <div>@for (item of questions; track item.q) {
-      <details><summary>{{item.q}}<span aria-hidden="true"></span></summary><p>{{item.a}}</p></details>
+      <details><summary>{{ item.q | translate }}<span aria-hidden="true"></span></summary><p>{{ item.a | translate }}</p></details>
     }</div>
   </section>
   <section class="issue-panel wrap" aria-labelledby="issue-title">
@@ -36,20 +37,20 @@
       <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/></svg>
     </div>
     <div class="issue-copy">
-      <h2 id="issue-title">Report an issue.</h2>
-      <p>Something went wrong? Include the app version, OS and desktop session, earbud model, steps to reproduce, and any errors. Press F12 in MiBudsClient for runtime logs.</p>
+      <h2 id="issue-title">{{ 'ui.app.app.1e3f063359bc' | translate }}</h2>
+      <p>{{ 'ui.app.app.0aafcf2a408d' | translate }}</p>
     </div>
     <div class="issue-actions">
-      <a class="button primary" target="_blank" rel="noopener noreferrer" [href]="repo+'/issues/new?template=bug_report.md'">Report on GitHub</a>
-      <a class="guide" target="_blank" rel="noopener noreferrer" [href]="repo+'/issues'">Browse existing issues</a>
+      <a class="button primary" target="_blank" rel="noopener noreferrer" [href]="repo+'/issues/new?template=bug_report.md'">{{ 'ui.app.app.45458e121ddb' | translate }}</a>
+      <a class="guide" target="_blank" rel="noopener noreferrer" [href]="repo+'/issues'">{{ 'ui.app.app.dd263508fde7' | translate }}</a>
     </div>
   </section>
 </main>
 <footer><div class="wrap foot">
-  <a class="brand" href="#top"><img ngSrc="media/mibuds.png" width="27" height="27" alt="">MiBuds<span>Client</span></a>
-  <p>An independent community project, not affiliated with Xiaomi.</p>
+  <a class="brand" href="#top"><img ngSrc="media/mibuds.png" width="27" height="27" alt="">{{ 'ui.app.app.0f3fd0080781' | translate }}<span>{{ 'ui.app.app.ef6c29477b77' | translate }}</span></a>
+  <p>{{ 'ui.app.app.81dbd6a874ca' | translate }}</p>
   <div class="foot-links">
-    <a class="portfolio" target="_blank" rel="noopener noreferrer" href="https://cesurpolat.dev">cesurpolat.dev <span aria-hidden="true">↗</span></a>
-    <a target="_blank" rel="noopener noreferrer" [href]="repo+'/blob/main/LICENSE'">GPL-3.0 license</a>
+    <a class="portfolio" target="_blank" rel="noopener noreferrer" href="https://cesurpolat.dev">{{ 'ui.app.app.136bd7b83cf1' | translate }} <span aria-hidden="true">↗</span></a>
+    <a target="_blank" rel="noopener noreferrer" [href]="repo+'/blob/main/LICENSE'">{{ 'ui.app.app.ce853f4566f0' | translate }}</a>
   </div>
 </div></footer>

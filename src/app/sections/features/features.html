@@ -1,74 +1,74 @@
 <section class="features wrap" id="features" aria-labelledby="features-title">
-  <p class="kicker"><span></span> LISTENING CONTROLS</p>
-  <h2 id="features-title">Find your listening mode.</h2>
+  <p class="kicker"><span></span> {{ 'ui.app.sections.features.features.ff16283db46e' | translate }}</p>
+  <h2 id="features-title">{{ 'ui.app.sections.features.features.356301c29f46' | translate }}</h2>
   <div class="showcase" data-reveal>
     <div class="acoustic" [class.adaptive]="mode() === 1" [class.ambient]="mode() === 2">
       <div class="rings" aria-hidden="true"></div>
       <img ngSrc="media/kulaklik.webp" fill alt="Detail of a Redmi earbud and its silicone tip">
     </div>
     <div class="sound-copy">
-      <p class="kicker">NOISE CONTROL</p>
+      <p class="kicker">{{ 'ui.app.sections.features.features.39caa5e3f811' | translate }}</p>
       <h3>
         @switch (mode()) {
-          @case (0) { Quiet the room. }
-          @case (1) { Adapt to noise. }
-          @default { Let the room in. }
+          @case (0) { {{ 'features.noise.anc.title' | translate }} }
+          @case (1) { {{ 'features.noise.adaptive.title' | translate }} }
+          @default { {{ 'features.noise.transparency.title' | translate }} }
         }
       </h3>
       <p>
         @switch (mode()) {
-          @case (0) { Select active noise cancellation (ANC) and pick the level your earbuds offer. }
-          @case (1) { Adjust noise reduction automatically as your surroundings change, where supported. }
-          @default { Switch to transparency mode to hear your surroundings while keeping your earbuds in. }
+          @case (0) { {{ 'features.noise.anc.description' | translate }} }
+          @case (1) { {{ 'features.noise.adaptive.description' | translate }} }
+          @default { {{ 'features.noise.transparency.description' | translate }} }
         }
       </p>
       <div class="choices" role="group" aria-label="Explore noise control modes">
-        <button type="button" [attr.aria-pressed]="mode()===0" (click)="mode.set(0)">ANC</button>
-        <button type="button" [attr.aria-pressed]="mode()===1" (click)="mode.set(1)">Adaptive</button>
-        <button type="button" [attr.aria-pressed]="mode()===2" (click)="mode.set(2)">Transparency</button>
+        <button type="button" [attr.aria-pressed]="mode()===0" (click)="mode.set(0)">{{ 'ui.app.sections.features.features.ed4fc5724981' | translate }}</button>
+        <button type="button" [attr.aria-pressed]="mode()===1" (click)="mode.set(1)">{{ 'ui.app.sections.features.features.c73b0c759038' | translate }}</button>
+        <button type="button" [attr.aria-pressed]="mode()===2" (click)="mode.set(2)">{{ 'ui.app.sections.features.features.fea3199e8266' | translate }}</button>
       </div>
-      <small>Available on supported models. Hardware compatibility varies.</small>
+      <small>{{ 'ui.app.sections.features.features.51219e310652' | translate }}</small>
     </div>
   </div>
   <div class="cards" data-reveal>
     <article class="feature battery">
       <div class="batteries" aria-hidden="true">
-        <i>L</i><i>R</i><i>Case</i>
+        <i>{{ 'ui.app.sections.features.features.9f3057c3a9fb' | translate }}</i><i>{{ 'ui.app.sections.features.features.55f878ad8a93' | translate }}</i><i>{{ 'ui.app.sections.features.features.605e3490790c' | translate }}</i>
         <span class="spark">@for (pct of history; track $index) {<b [style.height.%]="pct"></b>}</span>
       </div>
-      <h3>Battery &amp; history</h3>
-      <p>Separate readings for both earbuds and the charging case, charging indicators, manual refresh, and a battery history chart.</p>
+      <h3>{{ 'ui.app.sections.features.features.09f903dd58bb' | translate }}</h3>
+      <p>{{ 'ui.app.sections.features.features.f50549318adf' | translate }}</p>
     </article>
     <article class="feature profiles">
       <div class="equalizer" aria-hidden="true">@for (height of levels; track $index) {<i [style.height.px]="height"></i>}</div>
-      <h3>Sound profiles &amp; EQ</h3>
-      <p>Switch EQ presets, adjust bands, and save custom profiles using earbud EQ or software EQ on your desktop.</p>
+      <h3>{{ 'ui.app.sections.features.features.9873e8ea9689' | translate }}</h3>
+      <p>{{ 'ui.app.sections.features.features.948226d108e9' | translate }}</p>
     </article>
     <article class="feature gaming">
       <div class="latency" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <h3>Low latency</h3>
-      <p>Toggle Game Mode manually or automatically on fullscreen apps, with Include/Exclude lists and wait-until-close support.</p>
+      <h3>{{ 'ui.app.sections.features.features.1aeb486e7950' | translate }}</h3>
+      <p>{{ 'ui.app.sections.features.features.bfc84b3334c7' | translate }}</p>
     </article>
     <article class="feature spatial">
       <div class="orbit" aria-hidden="true"><i></i><i></i><span></span></div>
-      <h3>Spatial audio</h3>
-      <p>Control spatial audio, head tracking, and virtual surround sound directly from your desktop on supported models.</p>
+      <h3>{{ 'ui.app.sections.features.features.2047bb43f524' | translate }}</h3>
+      <p>{{ 'ui.app.sections.features.features.7134b46a89c7' | translate }}</p>
     </article>
     <article class="feature gestures">
-      <div class="taps" aria-hidden="true"><i>L</i><i>R</i></div>
-      <h3>Touch controls</h3>
-      <p>Read and edit left and right assignments for single, double, and triple tap, long press, and swipe gestures.</p>
+      <div class="taps" aria-hidden="true"><i>{{ 'ui.app.sections.features.features.9f3057c3a9fb' | translate }}</i><i>{{ 'ui.app.sections.features.features.55f878ad8a93' | translate }}</i></div>
+      <h3>{{ 'ui.app.sections.features.features.7623f3a431c8' | translate }}</h3>
+      <p>{{ 'ui.app.sections.features.features.600a441ebf6a' | translate }}</p>
     </article>
     <article class="feature idle">
-      <div class="sleep" aria-hidden="true"><i></i><span>15m</span></div>
-      <h3>Idle disconnect</h3>
-      <p>Automatically disconnect your earbuds after a configurable period without continuous audio playback.</p>
+      <div class="sleep" aria-hidden="true"><i></i><span>{{ 'ui.app.sections.features.features.ebba5cf2493e' | translate }}</span></div>
+      <h3>{{ 'ui.app.sections.features.features.38be57467a6b' | translate }}</h3>
+      <p>{{ 'ui.app.sections.features.features.140621b9e36d' | translate }}</p>
     </article>
   </div>
   <ul class="desktop-strip" data-reveal aria-label="Additional desktop capabilities">
-    <li><strong>System tray</strong><span>Background controls for battery, ANC, EQ, and Game Mode</span></li>
-    <li><strong>Desktop notifications</strong><span>Connect, disconnect, and case alerts with battery info</span></li>
-    <li><strong>24 languages · 27 locales</strong><span>Instant language switching and Arabic RTL layout</span></li>
-    <li><strong>Everyday conveniences</strong><span>Auto-connect, run at startup, and built-in update checker</span></li>
+    <li><strong>{{ 'ui.app.sections.features.features.e4ef110c8b17' | translate }}</strong><span>{{ 'ui.app.sections.features.features.92237b6ee1b1' | translate }}</span></li>
+    <li><strong>{{ 'ui.app.sections.features.features.f11cdb5d7163' | translate }}</strong><span>{{ 'ui.app.sections.features.features.30f8d7245439' | translate }}</span></li>
+    <li><strong>{{ 'ui.app.sections.features.features.c6e78116ff0a' | translate }}</strong><span>{{ 'ui.app.sections.features.features.bccad4d0c955' | translate }}</span></li>
+    <li><strong>{{ 'ui.app.sections.features.features.e0000f597578' | translate }}</strong><span>{{ 'ui.app.sections.features.features.bac3f666ad9a' | translate }}</span></li>
   </ul>
 </section>

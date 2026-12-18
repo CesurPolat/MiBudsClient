@@ -1,7 +1,114 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://mibuds.cesurpolat.dev/</loc>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://mibuds.cesurpolat.dev/"/>
+    <xhtml:link rel="alternate" hreflang="tr-TR" href="https://mibuds.cesurpolat.dev/tr"/>
+    <xhtml:link rel="alternate" hreflang="de-DE" href="https://mibuds.cesurpolat.dev/de"/>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://mibuds.cesurpolat.dev/fr"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://mibuds.cesurpolat.dev/es"/>
+    <xhtml:link rel="alternate" hreflang="ru-RU" href="https://mibuds.cesurpolat.dev/ru"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://mibuds.cesurpolat.dev/ar"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mibuds.cesurpolat.dev/zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mibuds.cesurpolat.dev/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1</priority>
+  </url>
+  <url>
+    <loc>https://mibuds.cesurpolat.dev/tr</loc>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://mibuds.cesurpolat.dev/"/>
+    <xhtml:link rel="alternate" hreflang="tr-TR" href="https://mibuds.cesurpolat.dev/tr"/>
+    <xhtml:link rel="alternate" hreflang="de-DE" href="https://mibuds.cesurpolat.dev/de"/>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://mibuds.cesurpolat.dev/fr"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://mibuds.cesurpolat.dev/es"/>
+    <xhtml:link rel="alternate" hreflang="ru-RU" href="https://mibuds.cesurpolat.dev/ru"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://mibuds.cesurpolat.dev/ar"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mibuds.cesurpolat.dev/zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mibuds.cesurpolat.dev/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1</priority>
+  </url>
+  <url>
+    <loc>https://mibuds.cesurpolat.dev/de</loc>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://mibuds.cesurpolat.dev/"/>
+    <xhtml:link rel="alternate" hreflang="tr-TR" href="https://mibuds.cesurpolat.dev/tr"/>
+    <xhtml:link rel="alternate" hreflang="de-DE" href="https://mibuds.cesurpolat.dev/de"/>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://mibuds.cesurpolat.dev/fr"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://mibuds.cesurpolat.dev/es"/>
+    <xhtml:link rel="alternate" hreflang="ru-RU" href="https://mibuds.cesurpolat.dev/ru"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://mibuds.cesurpolat.dev/ar"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mibuds.cesurpolat.dev/zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mibuds.cesurpolat.dev/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1</priority>
+  </url>
+  <url>
+    <loc>https://mibuds.cesurpolat.dev/fr</loc>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://mibuds.cesurpolat.dev/"/>
+    <xhtml:link rel="alternate" hreflang="tr-TR" href="https://mibuds.cesurpolat.dev/tr"/>
+    <xhtml:link rel="alternate" hreflang="de-DE" href="https://mibuds.cesurpolat.dev/de"/>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://mibuds.cesurpolat.dev/fr"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://mibuds.cesurpolat.dev/es"/>
+    <xhtml:link rel="alternate" hreflang="ru-RU" href="https://mibuds.cesurpolat.dev/ru"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://mibuds.cesurpolat.dev/ar"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mibuds.cesurpolat.dev/zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mibuds.cesurpolat.dev/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1</priority>
+  </url>
+  <url>
+    <loc>https://mibuds.cesurpolat.dev/es</loc>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://mibuds.cesurpolat.dev/"/>
+    <xhtml:link rel="alternate" hreflang="tr-TR" href="https://mibuds.cesurpolat.dev/tr"/>
+    <xhtml:link rel="alternate" hreflang="de-DE" href="https://mibuds.cesurpolat.dev/de"/>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://mibuds.cesurpolat.dev/fr"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://mibuds.cesurpolat.dev/es"/>
+    <xhtml:link rel="alternate" hreflang="ru-RU" href="https://mibuds.cesurpolat.dev/ru"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://mibuds.cesurpolat.dev/ar"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mibuds.cesurpolat.dev/zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mibuds.cesurpolat.dev/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1</priority>
+  </url>
+  <url>
+    <loc>https://mibuds.cesurpolat.dev/ru</loc>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://mibuds.cesurpolat.dev/"/>
+    <xhtml:link rel="alternate" hreflang="tr-TR" href="https://mibuds.cesurpolat.dev/tr"/>
+    <xhtml:link rel="alternate" hreflang="de-DE" href="https://mibuds.cesurpolat.dev/de"/>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://mibuds.cesurpolat.dev/fr"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://mibuds.cesurpolat.dev/es"/>
+    <xhtml:link rel="alternate" hreflang="ru-RU" href="https://mibuds.cesurpolat.dev/ru"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://mibuds.cesurpolat.dev/ar"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mibuds.cesurpolat.dev/zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mibuds.cesurpolat.dev/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1</priority>
+  </url>
+  <url>
+    <loc>https://mibuds.cesurpolat.dev/ar</loc>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://mibuds.cesurpolat.dev/"/>
+    <xhtml:link rel="alternate" hreflang="tr-TR" href="https://mibuds.cesurpolat.dev/tr"/>
+    <xhtml:link rel="alternate" hreflang="de-DE" href="https://mibuds.cesurpolat.dev/de"/>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://mibuds.cesurpolat.dev/fr"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://mibuds.cesurpolat.dev/es"/>
+    <xhtml:link rel="alternate" hreflang="ru-RU" href="https://mibuds.cesurpolat.dev/ru"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://mibuds.cesurpolat.dev/ar"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mibuds.cesurpolat.dev/zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mibuds.cesurpolat.dev/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1</priority>
+  </url>
+  <url>
+    <loc>https://mibuds.cesurpolat.dev/zh</loc>
+    <xhtml:link rel="alternate" hreflang="en-US" href="https://mibuds.cesurpolat.dev/"/>
+    <xhtml:link rel="alternate" hreflang="tr-TR" href="https://mibuds.cesurpolat.dev/tr"/>
+    <xhtml:link rel="alternate" hreflang="de-DE" href="https://mibuds.cesurpolat.dev/de"/>
+    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://mibuds.cesurpolat.dev/fr"/>
+    <xhtml:link rel="alternate" hreflang="es-ES" href="https://mibuds.cesurpolat.dev/es"/>
+    <xhtml:link rel="alternate" hreflang="ru-RU" href="https://mibuds.cesurpolat.dev/ru"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://mibuds.cesurpolat.dev/ar"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://mibuds.cesurpolat.dev/zh"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mibuds.cesurpolat.dev/"/>
     <changefreq>weekly</changefreq>
     <priority>1</priority>
   </url>

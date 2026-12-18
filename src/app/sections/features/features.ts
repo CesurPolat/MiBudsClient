@@ -1,8 +1,9 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
 @Component({
-  selector: 'app-features', imports: [NgOptimizedImage], templateUrl: './features.html',
+  selector: 'app-features', imports: [TranslatePipe, NgOptimizedImage], templateUrl: './features.html',
   styleUrls: ['./features.css', './feature-extras.css', './feature-motion.css'], changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Features {

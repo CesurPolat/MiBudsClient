@@ -1,5 +1,6 @@
 import { createSoftwareApplicationJsonLd, defineSeoConfig } from 'ngx-seo-kit/config';
 
+import { siteLocales, defaultLocale, homePaths } from './src/app/site-locales';
 export default defineSeoConfig({
   siteUrl: 'https://mibuds.cesurpolat.dev',
   metadata: {
@@ -11,6 +12,12 @@ export default defineSeoConfig({
     ogType: 'website',
     siteName: 'MiBudsClient',
     locale: 'en_US',
+    i18n: {
+      provider: 'ngx-translate',
+      defaultLocale: defaultLocale.code,
+      locales: siteLocales.map(({ code }) => code),
+      pages: { home: homePaths },
+    },
     twitterCard: 'summary_large_image',
     jsonLd: [
       createSoftwareApplicationJsonLd({
@@ -49,7 +56,7 @@ export default defineSeoConfig({
   },
   sitemap: {
     output: 'public/sitemap.xml',
-    routes: [{ path: '/', changefreq: 'weekly', priority: 1.0 }],
+    routes: Object.values(homePaths).map(path => ({ path, changefreq: 'weekly', priority: 1.0 })),
   },
   robots: {
     output: 'public/robots.txt',

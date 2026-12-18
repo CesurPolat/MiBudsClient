@@ -1,3 +1,4 @@
+import { TranslatePipe } from '@ngx-translate/core';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal, viewChild } from '@angular/core';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -5,7 +6,7 @@ import { BudsViewer } from './buds-viewer';
 import { SoundWaves } from './sound-waves';
 
 @Component({
-  selector: 'app-hero', imports: [BudsViewer, SoundWaves],
+  selector: 'app-hero', imports: [TranslatePipe, BudsViewer, SoundWaves],
   templateUrl: './hero.html', styleUrl: './hero.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
