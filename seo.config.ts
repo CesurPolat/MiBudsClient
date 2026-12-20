@@ -6,7 +6,7 @@ export default defineSeoConfig({
   metadata: {
     title: 'Xiaomi Earbuds & Redmi Buds PC App (Win 11/10) – MiBudsClient',
     description:
-      'Free, open-source Xiaomi Earbuds & Redmi Buds app for PC (Windows 11/10 & Linux). Control ANC, battery, EQ, touch gestures & Game Mode—no emulator needed.',
+      'Free, open-source Xiaomi Earbuds & Redmi Buds app for PC (Windows 11/10 & Linux). Control ANC, battery, EQ, touch gestures & Game Mode natively.',
     canonical: 'https://mibuds.cesurpolat.dev/',
     robots: 'index, follow, max-image-preview:large',
     image: 'https://mibuds.cesurpolat.dev/media/acik.webp',
@@ -28,7 +28,7 @@ export default defineSeoConfig({
         sameAs: ['https://github.com/CesurPolat/MiBudsClient'],
         image: 'https://mibuds.cesurpolat.dev/media/acik.webp',
         description:
-          'Free, open-source Xiaomi Earbuds and Redmi Buds PC app for Windows 11, Windows 10, and Linux—native Bluetooth control with no Android emulator needed.',
+          'Free, open-source Xiaomi Earbuds and Redmi Buds PC app for Windows 11, Windows 10, and Linux—native Bluetooth control for ANC, battery, EQ, touch gestures, and Game Mode.',
         operatingSystem: 'Windows 11, Windows 10, Linux',
         applicationCategory: 'UtilitiesApplication',
         softwareVersion: '0.4.0',
