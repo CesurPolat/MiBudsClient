@@ -11,7 +11,7 @@
 Pil seviyelerini takip et; gürültü kontrolünü, EQ ön ayarlarını, dokunmatik hareketleri ve düşük gecikme modunu yönet.<br>
 Windows ve Linux için Python ve Flet ile geliştirildi.
 
-[**İndir**](https://github.com/CesurPolat/MiBudsClient/releases) · [Başlangıç](#başlangıç) · [Kaynak koddan çalıştırma](#kaynak-koddan-çalıştırma) · [Sorun bildir](https://github.com/CesurPolat/MiBudsClient/issues)
+[**Web Sitesi**](https://mibuds.cesurpolat.dev/tr/) · [**İndir**](https://github.com/CesurPolat/MiBudsClient/releases) · [Başlangıç](#başlangıç) · [Kaynak koddan çalıştırma](#kaynak-koddan-çalıştırma) · [Sorun bildir](https://github.com/CesurPolat/MiBudsClient/issues)
 
 <a href="https://github.com/CesurPolat/MiBudsClient/releases"><img src="../MiBudsClientPreview.png" alt="MiBudsClient arayüzü önizlemesi" width="720"></a>
 

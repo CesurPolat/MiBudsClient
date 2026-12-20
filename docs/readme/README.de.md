@@ -11,7 +11,7 @@
 Akkustände überwachen und Geräuschkontrolle, EQ-Voreinstellungen, Touch-Gesten und den Modus für niedrige Latenz verwalten.<br>
 Mit Python und Flet für Windows und Linux entwickelt.
 
-[**Download**](https://github.com/CesurPolat/MiBudsClient/releases) · [Erste Schritte](#erste-schritte) · [Aus dem Quellcode starten](#aus-dem-quellcode-starten) · [Problem melden](https://github.com/CesurPolat/MiBudsClient/issues)
+[**Website**](https://mibuds.cesurpolat.dev/de/) · [**Download**](https://github.com/CesurPolat/MiBudsClient/releases) · [Erste Schritte](#erste-schritte) · [Aus dem Quellcode starten](#aus-dem-quellcode-starten) · [Problem melden](https://github.com/CesurPolat/MiBudsClient/issues)
 
 <a href="https://github.com/CesurPolat/MiBudsClient/releases"><img src="../MiBudsClientPreview.png" alt="Vorschau der MiBudsClient-Oberfläche" width="720"></a>
 

@@ -11,7 +11,7 @@
 Следите за зарядом аккумуляторов и управляйте шумоподавлением, предустановками эквалайзера, сенсорными жестами и режимом низкой задержки.<br>
 Разработано на Python и Flet для Windows и Linux.
 
-[**Скачать**](https://github.com/CesurPolat/MiBudsClient/releases) · [Начало работы](#начало-работы) · [Запуск из исходного кода](#запуск-из-исходного-кода) · [Сообщить о проблеме](https://github.com/CesurPolat/MiBudsClient/issues)
+[**Сайт**](https://mibuds.cesurpolat.dev/ru/) · [**Скачать**](https://github.com/CesurPolat/MiBudsClient/releases) · [Начало работы](#начало-работы) · [Запуск из исходного кода](#запуск-из-исходного-кода) · [Сообщить о проблеме](https://github.com/CesurPolat/MiBudsClient/issues)
 
 <a href="https://github.com/CesurPolat/MiBudsClient/releases"><img src="../MiBudsClientPreview.png" alt="Предварительный просмотр интерфейса MiBudsClient" width="720"></a>
 

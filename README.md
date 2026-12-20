@@ -11,7 +11,7 @@
 Monitor battery levels and manage noise control, EQ presets, touch gestures, and low-latency mode.<br>
 Built with Python and Flet for Windows and Linux.
 
-[**Download**](https://github.com/CesurPolat/MiBudsClient/releases) · [Development](#development) · [Report an issue](https://github.com/CesurPolat/MiBudsClient/issues)
+[**Website**](https://mibuds.cesurpolat.dev/) · [**Download**](https://github.com/CesurPolat/MiBudsClient/releases) · [Development](#development) · [Report an issue](https://github.com/CesurPolat/MiBudsClient/issues)
 
 <a href="https://github.com/CesurPolat/MiBudsClient/releases"><img src="docs/MiBudsClientPreview.png" alt="MiBudsClient desktop interface preview" width="720"></a>
 

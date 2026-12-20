@@ -11,7 +11,7 @@
 Consulta los niveles de batería y gestiona el control de ruido, los ajustes predefinidos del ecualizador, los gestos táctiles y el modo de baja latencia.<br>
 Creado con Python y Flet para Windows y Linux.
 
-[**Descargar**](https://github.com/CesurPolat/MiBudsClient/releases) · [Primeros pasos](#primeros-pasos) · [Ejecutar desde el código fuente](#ejecutar-desde-el-código-fuente) · [Informar de un problema](https://github.com/CesurPolat/MiBudsClient/issues)
+[**Sitio web**](https://mibuds.cesurpolat.dev/es/) · [**Descargar**](https://github.com/CesurPolat/MiBudsClient/releases) · [Primeros pasos](#primeros-pasos) · [Ejecutar desde el código fuente](#ejecutar-desde-el-código-fuente) · [Informar de un problema](https://github.com/CesurPolat/MiBudsClient/issues)
 
 <a href="https://github.com/CesurPolat/MiBudsClient/releases"><img src="../MiBudsClientPreview.png" alt="Vista previa de la interfaz de MiBudsClient" width="720"></a>
 

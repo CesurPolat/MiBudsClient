@@ -11,7 +11,7 @@
 查看电量，管理噪声控制、均衡器预设、触控手势和低延迟模式。<br>
 使用 Python 和 Flet 开发，适用于 Windows 和 Linux。
 
-[**下载**](https://github.com/CesurPolat/MiBudsClient/releases) · [快速开始](#快速开始) · [从源码运行](#从源码运行) · [反馈问题](https://github.com/CesurPolat/MiBudsClient/issues)
+[**官网**](https://mibuds.cesurpolat.dev/zh/) · [**下载**](https://github.com/CesurPolat/MiBudsClient/releases) · [快速开始](#快速开始) · [从源码运行](#从源码运行) · [反馈问题](https://github.com/CesurPolat/MiBudsClient/issues)
 
 <a href="https://github.com/CesurPolat/MiBudsClient/releases"><img src="../MiBudsClientPreview.png" alt="MiBudsClient 桌面界面预览" width="720"></a>
 
