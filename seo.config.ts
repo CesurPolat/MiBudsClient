@@ -59,6 +59,7 @@ export default defineSeoConfig({
   },
   sitemap: {
     output: 'public/sitemap.xml',
+    stylesheet: true,
     routes: Object.values(homePaths).map(path => ({ path, changefreq: 'weekly', priority: 1.0 })),
   },
   robots: {
