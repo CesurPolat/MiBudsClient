@@ -16,6 +16,7 @@ from ..auth.raw_auth import RawAuthSession
 
 SOCKET_TIMEOUT = 2
 SDP_LOOKUP_TIMEOUT = 8
+SDP_BATCH_LOOKUP_TIMEOUT = 12
 RECV_BUFFER_SIZE = 1024
 
 
@@ -145,40 +146,104 @@ class BluetoothConnection:
                             self._sock = None
                     raise
 
-            for uuid in SERVICE_UUIDS:
-                self.trace("resolution", service_uuid=uuid, source=source)
-                lookup_timeout = budget(SDP_LOOKUP_TIMEOUT)
+            batch_channels = None
+            if getattr(self._backend, "supports_batch_sdp", False) is True:
+                batch_timeout = budget(SDP_BATCH_LOOKUP_TIMEOUT)
                 try:
-                    channel = self._backend.resolve_rfcomm_channel(address, uuid, lookup_timeout, cancel)
+                    batch_channels = self._backend.resolve_rfcomm_channels(
+                        address, SERVICE_UUIDS, batch_timeout, cancel
+                    )
                 except ConnectionCancelled:
                     raise
                 except OSError as exc:
                     last_error = exc
                     self.trace("resolution", error=f"{type(exc).__name__}: {exc}")
-                    log.warning("RFCOMM stage=resolution uuid=%s source=%s error=%s", uuid, source, exc)
-                    continue
+                    log.warning("RFCOMM stage=resolution batch=True source=%s error=%s", source, exc)
+                    batch_channels = {}
+
+            command_auth_channels = set()
+            for uuid in SERVICE_UUIDS:
+                self.trace("resolution", service_uuid=uuid, source=source)
+                if batch_channels is not None:
+                    entry = batch_channels.get(uuid)
+                    if isinstance(entry, OSError):
+                        last_error = entry
+                        self.trace("resolution", error=f"{type(entry).__name__}: {entry}")
+                        log.warning("RFCOMM stage=resolution uuid=%s source=%s error=%s", uuid, source, entry)
+                        continue
+                    channel = entry
+                else:
+                    lookup_timeout = budget(SDP_LOOKUP_TIMEOUT)
+                    try:
+                        channel = self._backend.resolve_rfcomm_channel(address, uuid, lookup_timeout, cancel)
+                    except ConnectionCancelled:
+                        raise
+                    except OSError as exc:
+                        last_error = exc
+                        self.trace("resolution", error=f"{type(exc).__name__}: {exc}")
+                        log.warning("RFCOMM stage=resolution uuid=%s source=%s error=%s", uuid, source, exc)
+                        continue
                 if channel is None:
                     self.trace("resolution", service_uuid=uuid, channel=None)
                     log.info("RFCOMM stage=resolution uuid=%s channel=None", uuid)
                     continue
-                if type(channel) is not int or not 1 <= channel <= 30:
-                    raise ValueError("Backend returned invalid RFCOMM channel")
-                try:
-                    result = open_channel(uuid, channel, source)
-                except ConnectionCancelled:
-                    raise
-                except OSError as exc:
-                    last_error = exc
-                    self.trace("connection", error=f"{type(exc).__name__}: {exc}")
-                    log.warning("RFCOMM stage=connection uuid=%s channel=%s source=%s error=%s", uuid, channel, source, exc)
-                    if exc.errno == errno.EAFNOSUPPORT:
+                if isinstance(channel, tuple):
+                    if not channel or any(type(ch) is not int or not 1 <= ch <= 30 for ch in channel):
+                        raise ValueError("Backend returned invalid RFCOMM channel")
+                    candidate_channels = channel
+                else:
+                    if type(channel) is not int or not 1 <= channel <= 30:
+                        raise ValueError("Backend returned invalid RFCOMM channel")
+                    candidate_channels = (channel,)
+
+                if uuid == SERVICE_UUIDS[0]:
+                    command_auth_channels.update(candidate_channels)
+
+                for idx, ch in enumerate(candidate_channels):
+                    effective_uuid = uuid
+                    if uuid in SERVICE_UUIDS[1:] and ch in command_auth_channels:
+                        if session_policy == AuthPolicy.RAW:
+                            self.trace("connection", service_uuid=uuid, channel=ch, skipped="command_auth_channel")
+                            continue
+                        effective_uuid = SERVICE_UUIDS[0]
+                    try:
+                        result = open_channel(effective_uuid, ch, source)
+                    except ConnectionCancelled:
                         raise
-                    continue
-                return self._activate_session(result, session_policy, cancel)
+                    except OSError as exc:
+                        last_error = exc
+                        self.trace("connection", error=f"{type(exc).__name__}: {exc}")
+                        log.warning("RFCOMM stage=connection uuid=%s channel=%s source=%s error=%s", effective_uuid, ch, source, exc)
+                        if exc.errno == errno.EAFNOSUPPORT:
+                            raise
+                        continue
+                    can_retry_next = (
+                        effective_uuid == SERVICE_UUIDS[2]
+                        and idx + 1 < len(candidate_channels)
+                    )
+                    try:
+                        return self._activate_session(
+                            result,
+                            session_policy,
+                            cancel,
+                            preserve_cancel_on_auth_error=can_retry_next,
+                        )
+                    except AuthError as exc:
+                        if (
+                            can_retry_next
+                            and not cancel.is_set()
+                            and "Unexpected raw auth message or stage" in str(exc)
+                        ):
+                            last_error = exc
+                            self.trace("authentication", service_uuid=effective_uuid, channel=ch, retry_next_channel=True)
+                            continue
+                        if can_retry_next:
+                            self.disconnect()
+                        raise
             budget(SOCKET_TIMEOUT)
             raise ConnectionError("No usable RFCOMM service for selected device") from last_error
 
-    def _activate_session(self, result, policy, cancel):
+    def _activate_session(self, result, policy, cancel, *, preserve_cancel_on_auth_error=False):
         """Single reader handoff: auth here, existing listener after publication."""
         prefetched = bytearray()
         try:
@@ -234,7 +299,7 @@ class BluetoothConnection:
                 print(f"[Bluetooth] Session policy={policy.value} ready={self.session_ready} authenticated={self.session_authenticated}")
             self.trace("ready", authenticated=self.session_authenticated)
             return result
-        except BaseException:
+        except BaseException as exc:
             session = self.auth_session
             if session is not None:
                 self.auth_diagnostics = (getattr(session, "failure_diagnostics", None)
@@ -242,9 +307,33 @@ class BluetoothConnection:
                 self.auth_diagnostics.update(service_uuid=result.service_uuid, channel=result.channel,
                                              resolution_source=result.resolution_source,
                                              auth_policy=policy.value)
-            print("[Bluetooth] Session failed; closing transport (no auth fallback)")
-            self.disconnect()
+            if preserve_cancel_on_auth_error and isinstance(exc, AuthError) and not cancel.is_set():
+                print("[Bluetooth] SPP channel rejected raw auth; closing socket before trying next candidate")
+                self._close_transport_only()
+            else:
+                print("[Bluetooth] Session failed; closing transport (no auth fallback)")
+                self.disconnect()
             raise
+
+    def _close_transport_only(self) -> None:
+        """Close the active socket and reset session flags without tripping _cancel."""
+        with self._state_lock:
+            self._connected = False
+            self.result = None
+            self.session_ready = False
+            self.session_authenticated = False
+            self._prefetched = b""
+            sock = self._sock
+            self._sock = None
+            auth_session = self.auth_session
+            self.auth_session = None
+        if auth_session is not None:
+            auth_session.abort()
+        if sock is not None:
+            try:
+                sock.close()
+            except Exception:
+                pass
 
     def stop(self) -> None:
         """Permanently reject queued connects and cancel the current session."""

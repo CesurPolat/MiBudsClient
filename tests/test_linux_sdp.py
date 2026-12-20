@@ -149,3 +149,40 @@ class LinuxQueryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 PlatformBackend().resolve_rfcomm_channel(address, uuid, 1, self.cancel)
         self.popen.assert_not_called()
+
+    def test_l2cap_sdp_fallback_resolves_channel_when_sdptool_missing(self):
+        import struct
+        from uuid import UUID
+
+        def build_record(uuid_str, channel):
+            u = UUID(uuid_str)
+            if str(u)[8:] == '-0000-1000-8000-00805f9b34fb' and int(str(u)[:8], 16) <= 0xFFFF:
+                uuid_elem = struct.pack('!BH', 0x19, int(str(u)[:8], 16))
+            else:
+                uuid_elem = b'\x1c' + u.bytes
+            svc_list = bytes([0x35, len(uuid_elem)]) + uuid_elem
+            rfcomm_desc = bytes([0x35, 5, 0x19, 0x00, 0x03, 0x08, channel])
+            proto_list = bytes([0x35, len(rfcomm_desc)]) + rfcomm_desc
+            body = b'\x09\x00\x01' + svc_list + b'\x09\x00\x04' + proto_list
+            return bytes([0x35, len(body)]) + body
+
+        def build_response(tx_id, records_bytes):
+            attr_lists = bytes([0x35, len(records_bytes)]) + records_bytes
+            params = struct.pack('!H', len(attr_lists)) + attr_lists + b'\x00'
+            return struct.pack('!BHH', 0x07, tx_id, len(params)) + params
+
+        self.popen.side_effect = FileNotFoundError()
+        fake_sock = MagicMock()
+        fake_sock.recv.side_effect = [
+            build_response(1, build_record(SERVICE_UUIDS[0], 24)),
+            build_response(1, build_record(SERVICE_UUIDS[1], 7)),
+            build_response(1, build_record(SERVICE_UUIDS[2], 17) + build_record(SERVICE_UUIDS[2], 12)),
+        ]
+        with patch('infrastructure.bluetooth.sdp.socket.AF_BLUETOOTH', 31, create=True), \
+             patch('infrastructure.bluetooth.sdp.socket.BTPROTO_L2CAP', 0, create=True), \
+             patch('infrastructure.bluetooth.sdp.socket.socket', return_value=fake_sock):
+            self.assertEqual(PlatformBackend().resolve_rfcomm_channel(ADDRESS, SERVICE_UUIDS[0], 1, self.cancel), 24)
+            self.assertEqual(PlatformBackend().resolve_rfcomm_channel(ADDRESS, SERVICE_UUIDS[1], 1, self.cancel), 7)
+            self.assertEqual(PlatformBackend().resolve_rfcomm_channel(ADDRESS, SERVICE_UUIDS[2], 1, self.cancel), (17, 12))
+        self.assertEqual(fake_sock.connect.call_args.args[0], (ADDRESS, 0x0001))
+        self.assertEqual(fake_sock.close.call_count, 3)

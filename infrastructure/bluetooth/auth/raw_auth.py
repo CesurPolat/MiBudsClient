@@ -124,7 +124,11 @@ class RawAuthSession:
         self._buffer.extend(data)
         while self._buffer:
             kind = self._buffer[0]
-            self._last_rx = {"type": kind, "buffered_bytes": len(self._buffer)}
+            self._last_rx = {
+                "type": kind,
+                "buffered_bytes": len(self._buffer),
+                "rx_head_hex": bytes(self._buffer[:4]).hex(),
+            }
             # Only exact repeats of an already verified message are idempotent.
             # Different data and new out-of-order requests still fail below.
             cached = ((self._own_answer, AUTH_PASS) if kind == 1 else
