@@ -35,6 +35,14 @@ export class App {
     });
   }
 
+  protected readonly comparisonRows = [
+    { feature: 'compare.row.1.feature', mibuds: 'compare.row.1.mibuds', emulators: 'compare.row.1.emulators', windows: 'compare.row.1.windows' },
+    { feature: 'compare.row.2.feature', mibuds: 'compare.row.2.mibuds', emulators: 'compare.row.2.emulators', windows: 'compare.row.2.windows' },
+    { feature: 'compare.row.3.feature', mibuds: 'compare.row.3.mibuds', emulators: 'compare.row.3.emulators', windows: 'compare.row.3.windows' },
+    { feature: 'compare.row.4.feature', mibuds: 'compare.row.4.mibuds', emulators: 'compare.row.4.emulators', windows: 'compare.row.4.windows' },
+    { feature: 'compare.row.5.feature', mibuds: 'compare.row.5.mibuds', emulators: 'compare.row.5.emulators', windows: 'compare.row.5.windows' },
+  ];
+
   protected readonly questions = [
     { q: 'faq.1.q', a: 'faq.1.a' },
     { q: 'faq.2.q', a: 'faq.2.a' },
@@ -42,5 +50,7 @@ export class App {
     { q: 'faq.4.q', a: 'faq.4.a' },
     { q: 'faq.5.q', a: 'faq.5.a' },
     { q: 'faq.6.q', a: 'faq.6.a' },
+    { q: 'faq.7.q', a: 'faq.7.a' },
+    { q: 'faq.8.q', a: 'faq.8.a' },
   ];
 }

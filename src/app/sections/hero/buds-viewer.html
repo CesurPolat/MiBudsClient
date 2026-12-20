@@ -2,7 +2,7 @@
   <div class="halo" aria-hidden="true"></div>
   <img class="plinth" ngSrc="media/basalt.webp" width="1200" height="396" priority alt="">
   <div class="contact" aria-hidden="true"></div>
-  <img class="poster" [class.hidden]="ready()" [ngSrc]="views[active()].poster" fill priority [alt]="views[active()].alt">
+  <img class="poster" [class.hidden]="ready()" [ngSrc]="views[active()].poster" width="820" height="680" priority [alt]="views[active()].alt">
   <canvas #surface [class.visible]="ready()" [attr.aria-hidden]="ready() ? null : true"
           role="img" [attr.aria-label]="views[active()].alt"></canvas>
 </div>

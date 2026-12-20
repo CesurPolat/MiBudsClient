@@ -44,6 +44,10 @@ h2 {
 }
 
 .acoustic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   transform: scale(.83) rotate(-14deg);
   filter: drop-shadow(0 20px 15px #010913a1);

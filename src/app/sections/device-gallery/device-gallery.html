@@ -15,7 +15,7 @@
     @for (device of devices; track device.id) {
       <li class="device">
         <div class="visual">
-          <img [ngSrc]="'media/devices/' + device.id + '.webp'" width="480" height="360" alt="">
+          <img [ngSrc]="'media/devices/' + device.id + '.webp'" width="480" height="360" [alt]="device.brand + ' ' + device.name + ' earbuds'">
         </div>
         <div class="caption">
           <span class="maker">{{device.brand}}</span>

@@ -4,10 +4,11 @@ import { siteLocales, defaultLocale, homePaths } from './src/app/site-locales';
 export default defineSeoConfig({
   siteUrl: 'https://mibuds.cesurpolat.dev',
   metadata: {
-    title: 'MiBudsClient – Xiaomi and Redmi earbud control for Windows and Linux',
+    title: 'Xiaomi Earbuds & Redmi Buds PC App (Win 11/10) – MiBudsClient',
     description:
-      'Monitor battery levels and manage noise control, EQ presets, touch gestures, spatial audio, and low-latency mode for Xiaomi and Redmi earbuds on Windows and Linux.',
+      'Free, open-source Xiaomi Earbuds & Redmi Buds app for PC (Windows 11/10 & Linux). Control ANC, battery, EQ, touch gestures & Game Mode—no emulator needed.',
     canonical: 'https://mibuds.cesurpolat.dev/',
+    robots: 'index, follow, max-image-preview:large',
     image: 'https://mibuds.cesurpolat.dev/media/acik.webp',
     ogType: 'website',
     siteName: 'MiBudsClient',
@@ -22,11 +23,13 @@ export default defineSeoConfig({
     jsonLd: [
       createSoftwareApplicationJsonLd({
         name: 'MiBudsClient',
+        alternateName: ['Xiaomi Earbuds PC App', 'Redmi Buds PC App'],
         url: 'https://mibuds.cesurpolat.dev/',
+        sameAs: ['https://github.com/CesurPolat/MiBudsClient'],
         image: 'https://mibuds.cesurpolat.dev/media/acik.webp',
         description:
-          'An open-source Python and Flet desktop client for Xiaomi and Redmi earbuds on Windows and Linux.',
-        operatingSystem: 'Windows, Linux',
+          'Free, open-source Xiaomi Earbuds and Redmi Buds PC app for Windows 11, Windows 10, and Linux—native Bluetooth control with no Android emulator needed.',
+        operatingSystem: 'Windows 11, Windows 10, Linux',
         applicationCategory: 'UtilitiesApplication',
         softwareVersion: '0.4.0',
         downloadUrl: 'https://github.com/CesurPolat/MiBudsClient/releases',

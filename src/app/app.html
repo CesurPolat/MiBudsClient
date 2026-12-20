@@ -13,6 +13,35 @@
 <main id="main">
   <app-features/>
   <app-device-gallery/>
+  <section class="compare wrap" id="compare" aria-labelledby="compare-title">
+    <div data-reveal>
+      <p class="kicker"><span></span> {{ 'compare.kicker' | translate }}</p>
+      <h2 id="compare-title">{{ 'compare.title' | translate }}</h2>
+    </div>
+    <div class="table-scroll" role="region" aria-labelledby="compare-title" tabindex="0">
+      <table class="compare-table">
+        <caption>{{ 'compare.caption' | translate }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'compare.col.feature' | translate }}</th>
+            <th scope="col" class="highlight">{{ 'compare.col.mibuds' | translate }}</th>
+            <th scope="col">{{ 'compare.col.emulators' | translate }}</th>
+            <th scope="col">{{ 'compare.col.windows' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of comparisonRows; track row.feature) {
+            <tr>
+              <th scope="row">{{ row.feature | translate }}</th>
+              <td class="highlight">{{ row.mibuds | translate }}</td>
+              <td>{{ row.emulators | translate }}</td>
+              <td>{{ row.windows | translate }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
   <section id="download" class="download wrap" aria-labelledby="download-title">
     <div class="grooves" aria-hidden="true"></div>
     <img class="app-icon" ngSrc="media/mibuds.png" width="146" height="146" alt="">
@@ -23,6 +52,9 @@
       <div class="download-actions">
         <a class="button install" target="_blank" rel="noopener noreferrer" [href]="repo+'/releases'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>{{ 'ui.app.app.69486399ff25' | translate }}</a>
         <a class="guide" target="_blank" rel="noopener noreferrer" [href]="repo+'#development'">{{ 'ui.app.app.4767ecd53862' | translate }}</a>
+      </div>
+      <div class="version-meta">
+        <span class="version-badge">{{ 'ui.app.app.versionBadge' | translate }}</span>
       </div>
     </div>
   </section>
