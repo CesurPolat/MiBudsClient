@@ -13,4 +13,4 @@ export type SiteLocale = typeof siteLocales[number];
 export type LocaleCode = SiteLocale['code'];
 
 export const defaultLocale = siteLocales[0];
-export const homePaths = Object.fromEntries(siteLocales.map(({ code, segment }) => [code, '/' + segment]));
+export const homePaths = Object.fromEntries(siteLocales.map(({ code, segment }) => [code, segment ? `/${segment}/` : '/']));
