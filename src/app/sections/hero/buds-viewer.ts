@@ -1,7 +1,12 @@
 import { NgOptimizedImage } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { gsap } from 'gsap';
-import { createRenderer, presets } from './buds-renderer';
+import type { Pose } from './buds-renderer';
+
+const PRESETS: Pose[] = [
+  { open: 0, lift: 0 },
+  { open: 103, lift: 0 },
+  { open: 108, lift: 1 }
+];
 
 @Component({
   selector: 'app-buds-viewer', imports: [NgOptimizedImage],
@@ -11,11 +16,10 @@ import { createRenderer, presets } from './buds-renderer';
 export class BudsViewer {
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('surface');
   private readonly lifetime = inject(DestroyRef);
-  private readonly pose = { ...presets[0] };
-  private readonly sequence = gsap.timeline({ paused: true })
-    .to(this.pose, { ...presets[1], duration: .48, ease: 'sine.out' })
-    .to(this.pose, { ...presets[2], duration: .52, ease: 'sine.inOut' });
-  private renderer?: Awaited<ReturnType<typeof createRenderer>>;
+  private readonly pose: Pose = { ...PRESETS[0] };
+  private renderer?: { draw(p: Pose): void; destroy(): void };
+  private loadStarted = false;
+  private abort?: AbortController;
   protected readonly ready = signal(false);
   protected readonly active = signal(0);
   protected readonly views = [
@@ -25,30 +29,66 @@ export class BudsViewer {
   ];
 
   constructor() {
-    this.lifetime.onDestroy(() => { this.sequence.kill(); });
-    afterNextRender(async () => {
-      const canvas = this.canvas().nativeElement;
+    afterNextRender(() => {
       const abort = new AbortController();
-      const resize = new ResizeObserver(() => this.paint());
+      this.abort = abort;
       this.lifetime.onDestroy(() => {
-        abort.abort(); resize.disconnect(); this.renderer?.destroy();
+        abort.abort();
+        this.renderer?.destroy();
       });
-      canvas.addEventListener('webglcontextlost', () => { this.ready.set(false); }, {signal: abort.signal});
-      try {
-        this.renderer = await createRenderer(canvas, abort.signal);
-        if (abort.signal.aborted) { this.renderer.destroy(); return; }
-        resize.observe(canvas);
-        this.paint();
-        this.ready.set(true);
-      } catch { /* The three photographed model poses remain available. */ }
+
+      if (window.scrollY > 0) {
+        void this.ensureRenderer();
+        return;
+      }
+
+      const trigger = () => {
+        void this.ensureRenderer();
+      };
+      const opts: AddEventListenerOptions = { once: true, passive: true, signal: abort.signal };
+      window.addEventListener('scroll', trigger, opts);
+      window.addEventListener('wheel', trigger, opts);
+      window.addEventListener('touchstart', trigger, opts);
+      window.addEventListener('pointerdown', trigger, opts);
+      window.addEventListener('keydown', trigger, { once: true, signal: abort.signal });
     });
   }
 
+  private async ensureRenderer() {
+    if (this.loadStarted || !this.abort || this.abort.signal.aborted) return;
+    this.loadStarted = true;
+    const abort = this.abort;
+    const canvas = this.canvas().nativeElement;
+    const resize = new ResizeObserver(() => this.paint());
+    this.lifetime.onDestroy(() => resize.disconnect());
+    canvas.addEventListener('webglcontextlost', () => { this.ready.set(false); }, { signal: abort.signal });
+    try {
+      const { createRenderer } = await import('./buds-renderer');
+      if (abort.signal.aborted) return;
+      this.renderer = await createRenderer(canvas, abort.signal);
+      if (abort.signal.aborted) { this.renderer.destroy(); return; }
+      resize.observe(canvas);
+      this.paint();
+      this.ready.set(true);
+    } catch { /* The three photographed model poses remain available. */ }
+  }
+
   seek(progress: number) {
-    this.sequence.progress(progress);
-    this.active.set(progress < .24 ? 0 : progress < .74 ? 1 : 2);
+    const p = Math.max(0, Math.min(1, progress));
+    if (p <= 0.48) {
+      const t = Math.sin((p / 0.48) * (Math.PI / 2));
+      this.pose.open = PRESETS[0].open + (PRESETS[1].open - PRESETS[0].open) * t;
+      this.pose.lift = 0;
+    } else {
+      const t = -(Math.cos(Math.PI * ((p - 0.48) / 0.52)) - 1) / 2;
+      this.pose.open = PRESETS[1].open + (PRESETS[2].open - PRESETS[1].open) * t;
+      this.pose.lift = PRESETS[1].lift + (PRESETS[2].lift - PRESETS[1].lift) * t;
+    }
+    this.active.set(p < .24 ? 0 : p < .74 ? 1 : 2);
+    if (p > 0.01) void this.ensureRenderer();
     this.paint();
   }
+
   private paint() {
     this.renderer?.draw(this.pose);
   }

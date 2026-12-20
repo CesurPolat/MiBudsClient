@@ -1,7 +1,5 @@
 import { TranslatePipe } from '@ngx-translate/core';
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal, viewChild } from '@angular/core';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BudsViewer } from './buds-viewer';
 import { SoundWaves } from './sound-waves';
 
@@ -19,35 +17,63 @@ export class Hero {
 
   constructor() {
     afterNextRender(() => {
-      gsap.registerPlugin(ScrollTrigger);
-      const media = gsap.matchMedia();
-      media.add('(prefers-reduced-motion: no-preference)', () => {
-        this.motionEnabled.set(true);
-        const track = this.opening();
-        const frame = this.frame();
-        track.classList.add('unboxing');
-        const alignFrame = () => {
-          track.style.setProperty('--sticky-top', Math.min(0, window.innerHeight - frame.offsetHeight) + 'px');
-        };
+      const track = this.opening();
+      const frame = this.frame();
+      const media = matchMedia('(prefers-reduced-motion: no-preference)');
+      let raf = 0;
+
+      const alignFrame = () => {
+        track.style.setProperty('--sticky-top', Math.min(0, window.innerHeight - frame.offsetHeight) + 'px');
+      };
+
+      const updateProgress = () => {
+        raf = 0;
+        const max = track.offsetHeight - window.innerHeight;
+        const progress = max > 0 ? Math.max(0, Math.min(1, -track.getBoundingClientRect().top / max)) : 0;
+        this.viewer().seek(progress);
+      };
+
+      const onScroll = () => {
+        if (!raf) raf = requestAnimationFrame(updateProgress);
+      };
+
+      const onResize = () => {
         alignFrame();
-        const playhead = { progress: 0 };
-        gsap.to(playhead, {
-          progress: 1, ease: 'none',
-          onUpdate: () => this.viewer().seek(playhead.progress),
-          scrollTrigger: {
-            trigger: track, start: 'top top', end: 'bottom bottom',
-            scrub: true, invalidateOnRefresh: true, onRefreshInit: alignFrame
-          }
-        });
-        return () => {
-          track.classList.remove('unboxing');
-          track.style.removeProperty('--sticky-top');
-          this.motionEnabled.set(false);
-          this.viewer().seek(.48);
-        };
+        onScroll();
+      };
+
+      const enable = () => {
+        this.motionEnabled.set(true);
+        track.classList.add('unboxing');
+        alignFrame();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onResize, { passive: true });
+        if (window.scrollY > 0) updateProgress();
+      };
+
+      const disable = () => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onResize);
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        track.classList.remove('unboxing');
+        track.style.removeProperty('--sticky-top');
+        this.motionEnabled.set(false);
+        this.viewer().seek(.48);
+      };
+
+      const sync = () => {
+        if (media.matches) enable();
+        else disable();
+      };
+
+      sync();
+      media.addEventListener('change', sync);
+      this.lifetime.onDestroy(() => {
+        media.removeEventListener('change', sync);
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onResize);
+        if (raf) cancelAnimationFrame(raf);
       });
-      if (!this.motionEnabled()) this.viewer().seek(.48);
-      this.lifetime.onDestroy(() => media.revert());
     });
   }
 }
