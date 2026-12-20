@@ -242,7 +242,9 @@ class AuthConnectionTests(unittest.TestCase):
             controller._device_name = name
             controller._connection = Mock(connected=False)
             controller.on_connect_setup = Mock()
-            self.assertTrue(controller.connect())
+            with patch('infrastructure.bluetooth.link.session.BluetoothDiscovery.connection_state',
+                       return_value={'state': 'connected', 'source': 'windows_native'}):
+                self.assertTrue(controller.connect())
             self.assertEqual(controller._connection.connect.call_args.kwargs['session_policy'], expected)
 
 

@@ -43,6 +43,13 @@ class _SearchParams(ctypes.Structure):
     ]
 
 
+_NO_RADIO_OR_ITEMS_WINERRORS = frozenset({
+    6,     # ERROR_INVALID_HANDLE: radio off / service unavailable on some Windows stacks
+    259,   # ERROR_NO_MORE_ITEMS: no matching connected devices
+    1167,  # ERROR_DEVICE_NOT_CONNECTED: Bluetooth adapter/device not connected
+})
+
+
 def get_connected_devices() -> tuple[tuple[str, str], ...]:
     """Return (name, MAC) for connected Classic peers, never just paired ones."""
     api = ctypes.WinDLL("bthprops.cpl", use_last_error=True)
@@ -66,7 +73,7 @@ def get_connected_devices() -> tuple[tuple[str, str], ...]:
     handle = first(ctypes.byref(params), ctypes.byref(info))
     if not handle:
         error = ctypes.get_last_error()
-        if error == 259:  # ERROR_NO_MORE_ITEMS: an empty result is not a failure.
+        if error in _NO_RADIO_OR_ITEMS_WINERRORS:
             return ()
         if error:
             raise ctypes.WinError(error)

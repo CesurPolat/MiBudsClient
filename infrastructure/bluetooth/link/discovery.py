@@ -73,10 +73,26 @@ class BluetoothDiscovery:
         """Check this exact peer; an unavailable OS query is not a disconnect."""
         try:
             if sys.platform == "win32":
-                from .windows_discovery import get_connected_devices
-                connected = any(cls._format_mac(peer) == cls._format_mac(address)
-                                for _, peer in get_connected_devices())
-                return {"state": "connected" if connected else "disconnected", "source": "windows_native"}
+                target = cls._format_mac(address)
+                try:
+                    from .windows_discovery import get_connected_devices
+                    connected = any(cls._format_mac(peer) == target
+                                    for _, peer in get_connected_devices())
+                    return {"state": "connected" if connected else "disconnected", "source": "windows_native"}
+                except OSError as native_exc:
+                    try:
+                        output = cls._run_discovery_script_win()
+                        items = json.loads(output) if output else []
+                        peers = [
+                            item.get("Address", "")
+                            for item in (items if isinstance(items, list) else [items])
+                            if isinstance(item, dict)
+                        ]
+                        connected = any(cls._format_mac(peer) == target for peer in peers if peer)
+                        return {"state": "connected" if connected else "disconnected", "source": "windows_pnp"}
+                    except (OSError, subprocess.SubprocessError, ValueError):
+                        return {"state": "unknown", "source": sys.platform,
+                                "error": f"{type(native_exc).__name__}: {native_exc}"}
             if sys.platform == "linux":
                 output = subprocess.check_output(
                     ["bluetoothctl", "info", address], text=True, timeout=5,

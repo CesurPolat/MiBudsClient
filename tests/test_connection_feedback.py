@@ -151,11 +151,11 @@ class ConnectionFeedbackTests(unittest.TestCase):
         with patch("infrastructure.bluetooth.link.session.BluetoothDiscovery.connection_state",
                    return_value={"state": "unknown"}):
             self.assertFalse(controller.connect())
-        self.assertEqual(feedback.call_args.args[0], "failed")
-        self.assertIn("connection timed out", feedback.call_args.args[1])
-        self.assertIn("timed out", feedback.call_args.args[1])
-        controller._connection.connect.side_effect = None
-        self.assertTrue(controller.connect())
+            self.assertEqual(feedback.call_args.args[0], "failed")
+            self.assertIn("connection timed out", feedback.call_args.args[1])
+            self.assertIn("timed out", feedback.call_args.args[1])
+            controller._connection.connect.side_effect = None
+            self.assertTrue(controller.connect())
         feedback.assert_called_with("connected", "")
 
     def test_discovery_exception_reports_failure(self):

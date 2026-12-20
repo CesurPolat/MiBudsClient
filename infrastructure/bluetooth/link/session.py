@@ -179,6 +179,11 @@ class BluetoothSession(ABC):
                     set_selected_bluetooth_address(device.address)
                 self._device_check = BluetoothDiscovery.connection_state(self._bd_addr)
                 print(f"[Bluetooth] Device check: {redact(self._device_check)}")
+                if self._device_check.get("state") == "disconnected":
+                    reason = m("connection.no_device")
+                    self._update_status(reason, "red")
+                    self._notify_connection_state("failed", reason)
+                    return False
                 self._reset_session_state(m("identity.connection_changed"))
                 policy = self._auth_policy or AuthPolicy.AUTO
                 connected_caps = resolve_capabilities(self._device_name)
